@@ -18,7 +18,7 @@
         </x-slot:actions>
     </x-page-header>
 
-    <div class="row g-4 catalog-page-layout">
+    <div class="row g-4">
         <aside class="col-lg-3">
             <form method="GET" action="{{ route('catalog.index') }}" class="card surface-card reloo-card catalog-filter-card p-3 p-md-4">
                 @if (! empty($filters['q']))

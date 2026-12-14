@@ -8,14 +8,9 @@
         <div class="container py-5 py-lg-6">
             <div class="marketplace-hero-layout">
                 <div class="marketplace-hero-copy">
-                    <div class="marketplace-hero-text">
-                        <span class="small fw-bold text-primary text-uppercase">Marketplace mahasiswa PCR</span>
-                        <h1 class="fw-bold lh-sm mt-2 mb-3">Jual dan temukan di kampus.</h1>
-                        <p class="lead text-muted-reloo mb-4">Tempat sederhana untuk menemukan barang dari sesama mahasiswa Politeknik Caltex Riau. Cari produk, hubungi penjual melalui informasi yang tersedia, lalu bayar tunai saat serah terima.</p>
-                    </div>
-                </div>
-
-                <div class="marketplace-hero-tools">
+                    <span class="small fw-bold text-primary text-uppercase">Marketplace mahasiswa PCR</span>
+                    <h1 class="fw-bold lh-sm mt-2 mb-3">Jual dan temukan di kampus.</h1>
+                    <p class="lead text-muted-reloo mb-4">Tempat sederhana untuk menemukan barang dari sesama mahasiswa Politeknik Caltex Riau. Sepakati waktu dan tempat melalui chat, lalu bayar tunai saat serah terima.</p>
                     <form method="GET" action="{{ route('catalog.index') }}" class="marketplace-search d-flex gap-2 p-2">
                         <label class="visually-hidden" for="home-search">Cari produk</label>
                         <input id="home-search" name="q" type="search" class="form-control border-0 shadow-none" placeholder="Cari buku, elektronik, fashion...">
@@ -27,6 +22,18 @@
                     </div>
                 </div>
 
+                <aside class="marketplace-hero-aside" aria-label="Tentang RELOO">
+                    <div class="marketplace-hero-note">
+                        <span class="brand-mark" aria-hidden="true">R</span>
+                        <p class="h4 fw-bold mt-4 mb-2">Lebih dekat, lebih praktis.</p>
+                        <p class="text-muted-reloo mb-0">Jual beli antar mahasiswa dalam satu lingkungan kampus. Temukan barang yang kamu butuhkan atau beri kesempatan baru untuk barangmu.</p>
+                        <div class="marketplace-promise-list mt-4">
+                            <div><span class="marketplace-promise-dot" aria-hidden="true"></span><span>Komunitas mahasiswa PCR</span></div>
+                            <div><span class="marketplace-promise-dot" aria-hidden="true"></span><span>Komunikasi langsung melalui chat</span></div>
+                            <div><span class="marketplace-promise-dot" aria-hidden="true"></span><span>COD saat serah terima</span></div>
+                        </div>
+                    </div>
+                </aside>
             </div>
         </div>
     </section>

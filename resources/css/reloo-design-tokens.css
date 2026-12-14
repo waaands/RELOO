@@ -1,37 +1,37 @@
 /* RELOO shared design tokens — campus marketplace, green and neutral palette. */
 :root {
-    --reloo-color-primary: #5b50d6;
-    --reloo-color-primary-hover: #4b42bd;
-    --reloo-color-primary-dark: #4037a4;
-    --reloo-color-primary-mid: #6c63e6;
-    --reloo-color-primary-light: #eeecff;
-    --reloo-color-primary-pale: #f5f4ff;
-    --reloo-color-secondary: #596070;
-    --reloo-color-background: #f5f5fc;
+    --reloo-color-primary: #2d6a4f;
+    --reloo-color-primary-hover: #245741;
+    --reloo-color-primary-dark: #1f4f3b;
+    --reloo-color-primary-mid: #3d8063;
+    --reloo-color-primary-light: #eaf3ee;
+    --reloo-color-primary-pale: #f1f7f3;
+    --reloo-color-secondary: #526174;
+    --reloo-color-background: #f8fafc;
     --reloo-color-surface: #ffffff;
-    --reloo-color-surface-muted: #f2f1fb;
-    --reloo-color-text: #24233a;
-    --reloo-color-text-secondary: #73748a;
-    --reloo-color-border: #e2e1ef;
-    --reloo-color-border-subtle: #efeff7;
+    --reloo-color-surface-muted: #f1f5f3;
+    --reloo-color-text: #1e293b;
+    --reloo-color-text-secondary: #64748b;
+    --reloo-color-border: #e2e8f0;
+    --reloo-color-border-subtle: #edf1f5;
 
     --reloo-color-success: #198754;
     --reloo-color-warning: #b7791f;
     --reloo-color-danger: #dc3545;
     --reloo-color-info: #286b82;
-    --reloo-color-primary-focus: rgb(91 80 214 / 34%);
-    --reloo-color-primary-focus-soft: rgb(91 80 214 / 13%);
-    --reloo-color-chat-canvas: #f7f6ff;
+    --reloo-color-primary-focus: rgb(45 106 79 / 34%);
+    --reloo-color-primary-focus-soft: rgb(45 106 79 / 13%);
+    --reloo-color-chat-canvas: #f5f8f6;
 
     /* Bootstrap runtime hooks. */
     --bs-primary: var(--reloo-color-primary);
-    --bs-primary-rgb: 91, 80, 214;
+    --bs-primary-rgb: 45, 106, 79;
     --bs-info: var(--reloo-color-info);
     --bs-info-rgb: 40, 107, 130;
     --bs-link-color: var(--reloo-color-primary);
-    --bs-link-color-rgb: 91, 80, 214;
+    --bs-link-color-rgb: 45, 106, 79;
     --bs-link-hover-color: var(--reloo-color-primary-hover);
-    --bs-link-hover-color-rgb: 75, 66, 189;
+    --bs-link-hover-color-rgb: 36, 87, 65;
     --bs-focus-ring-color: var(--reloo-color-primary-focus-soft);
     --bs-border-color: var(--reloo-color-border);
     --bs-pagination-color: var(--reloo-color-primary);

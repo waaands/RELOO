@@ -36,6 +36,19 @@
         </section>
 
         @if ($user->role === \App\Enums\UserRole::User)
+            <section class="mb-5" aria-labelledby="profile-summary-title">
+                <div class="mb-3">
+                    <h2 id="profile-summary-title" class="h4 fw-bold mb-1">Ringkasan transaksi</h2>
+                    <p class="text-muted-reloo mb-0">Aktivitas jual beli yang tercatat di RELOO.</p>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6 col-lg-3"><x-stat-card label="Transaksi selesai" :value="number_format($summary['completed'])" icon="check-check" tone="success" /></div>
+                    <div class="col-6 col-lg-3"><x-stat-card label="Pesanan aktif" :value="number_format($summary['active'])" icon="clock" tone="warning" /></div>
+                    <div class="col-6 col-lg-3"><x-stat-card label="Pembelian selesai" :value="number_format($summary['purchases'])" icon="shopping-bag" tone="primary" /></div>
+                    <div class="col-6 col-lg-3"><x-stat-card label="Penjualan selesai" :value="number_format($summary['sales'])" icon="wallet" tone="info" /></div>
+                </div>
+            </section>
+
             <section aria-labelledby="profile-shortcuts-title">
                 <div class="mb-3">
                     <h2 id="profile-shortcuts-title" class="h4 fw-bold mb-1">Pintasan aktivitas</h2>
