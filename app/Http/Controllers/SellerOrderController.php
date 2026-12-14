@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\OrderStatus;
+use App\Models\Order;
+use App\Services\OrderStatusTransitionService;
+use App\Services\ConversationService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class SellerOrderController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $orders = Order::query()->where('seller_id', $request->user()->getKey())
+            ->with(['buyer', 'items.product.images', 'meetingPoint'])->latest()->paginate(10);
+
+        return view('orders.seller-index', compact('orders'));
+    }
+
+    public function show(Request $request, Order $order): View
+    {
+        abort_unless((int) $order->seller_id === (int) $request->user()->getKey(), 404);
+        $order->load(['buyer', 'items', 'meetingPoint']);
+
+        return view('orders.seller-show', compact('order'));
+    }
+
+    public function openConversation(Request $request, Order $order, ConversationService $conversations): RedirectResponse
+    {
+        abort_unless((int) $order->seller_id === (int) $request->user()->getKey(), 404);
+
+        $buyer = $order->buyer;
+        abort_unless($buyer !== null && $buyer->is_active, 404);
+
+        $product = $order->items()->with('product')->first()?->product;
+        // Keep the canonical buyer/seller orientation so the existing room is reused.
+        $conversation = $conversations->openForPair($buyer, $request->user(), $product);
+
+        return redirect()->route('conversations.show', $conversation);
+    }
+
+    public function updateStatus(Request $request, Order $order, OrderStatusTransitionService $transitions): RedirectResponse
+    {
+        abort_unless((int) $order->seller_id === (int) $request->user()->getKey(), 404);
+        $validated = $request->validate([
+            'status' => ['required', Rule::enum(OrderStatus::class)],
+            'reason' => ['required_if:status,cancelled', 'string', 'max:1000'],
+        ]);
+
+        $updatedOrder = $transitions->transition($order, $request->user(), OrderStatus::from($validated['status']), $validated['reason'] ?? null);
+
+        return redirect()->route('seller.orders.show', $updatedOrder)->with('success', 'Status pesanan berhasil diperbarui.');
+    }
+}

@@ -1,0 +1,44 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('product_moderation_events', function (Blueprint $table): void {
+            $table->id();
+            $table->foreignId('product_id')->nullable()->constrained()->nullOnDelete();
+            $table->string('product_title');
+            $table->foreignId('actor_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('actor_name');
+            $table->string('action', 30);
+            $table->text('reason')->nullable();
+            $table->timestamps();
+            $table->index(['product_id', 'created_at']);
+        });
+
+        Schema::create('admin_activity_logs', function (Blueprint $table): void {
+            $table->id();
+            $table->foreignId('actor_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('actor_name');
+            $table->string('actor_email');
+            $table->string('action', 50);
+            $table->string('target_type', 50);
+            $table->unsignedBigInteger('target_id')->nullable();
+            $table->string('target_label')->nullable();
+            $table->text('reason')->nullable();
+            $table->timestamps();
+            $table->index(['target_type', 'target_id']);
+            $table->index(['action', 'created_at']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('admin_activity_logs');
+        Schema::dropIfExists('product_moderation_events');
+    }
+};

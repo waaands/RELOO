@@ -1,0 +1,96 @@
+/* RELOO Foundation — satu-satunya palet warna global. */
+:root {
+    --bg-canvas: #F8FAFC;
+    --bg-surface: #FFFFFF;
+    --border-subtle: #E2E8F0;
+    --text-primary: #1F2937;
+    --text-secondary: #64748B;
+    --color-danger: #DC3545;
+    --color-warning: #FFC107;
+
+    /* Compatibility aliases for existing Blade components and stylesheets. */
+    --reloo-color-primary: var(--text-primary);
+    --reloo-color-primary-hover: var(--text-primary);
+    --reloo-color-primary-dark: var(--text-primary);
+    --reloo-color-primary-mid: var(--text-primary);
+    --reloo-color-primary-light: var(--bg-canvas);
+    --reloo-color-primary-pale: var(--bg-canvas);
+    --reloo-color-secondary: var(--text-secondary);
+    --reloo-color-background: var(--bg-canvas);
+    --reloo-color-surface: var(--bg-surface);
+    --reloo-color-surface-muted: var(--bg-canvas);
+    --reloo-color-text: var(--text-primary);
+    --reloo-color-text-secondary: var(--text-secondary);
+    --reloo-color-border: var(--border-subtle);
+    --reloo-color-border-subtle: var(--border-subtle);
+    --reloo-color-success: var(--text-primary);
+    --reloo-color-warning: var(--color-warning);
+    --reloo-color-danger: var(--color-danger);
+    --reloo-color-info: var(--text-secondary);
+    --reloo-color-primary-focus: rgb(31 41 55 / 22%);
+    --reloo-color-primary-focus-soft: rgb(31 41 55 / 10%);
+    --reloo-color-chat-canvas: var(--bg-canvas);
+    --reloo-color-danger-light: var(--bg-canvas);
+
+    --reloo-color-purple-deep: var(--text-primary);
+    --reloo-color-purple-light: var(--bg-canvas);
+    --reloo-color-purple-mid: var(--text-primary);
+    --reloo-color-purple-pale: var(--bg-canvas);
+    --reloo-color-accent: var(--text-primary);
+
+    --bs-primary: var(--text-primary);
+    --bs-primary-rgb: 31, 41, 55;
+    --bs-secondary: var(--text-secondary);
+    --bs-secondary-rgb: 100, 116, 139;
+    --bs-success: var(--text-primary);
+    --bs-success-rgb: 31, 41, 55;
+    --bs-info: var(--text-secondary);
+    --bs-info-rgb: 100, 116, 139;
+    --bs-warning: var(--color-warning);
+    --bs-warning-rgb: 255, 193, 7;
+    --bs-danger: var(--color-danger);
+    --bs-danger-rgb: 220, 53, 69;
+    --bs-body-bg: var(--bg-canvas);
+    --bs-body-color: var(--text-primary);
+    --bs-border-color: var(--border-subtle);
+    --bs-link-color: var(--text-primary);
+    --bs-link-color-rgb: 31, 41, 55;
+    --bs-link-hover-color: var(--text-secondary);
+    --bs-link-hover-color-rgb: 100, 116, 139;
+    --bs-focus-ring-color: rgb(31 41 55 / 12%);
+
+    --reloo-font-sans: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --reloo-font-size-xs: .75rem;
+    --reloo-font-size-sm: .875rem;
+    --reloo-font-size-base: 1rem;
+    --reloo-font-size-lg: 1.125rem;
+    --reloo-font-size-xl: 1.25rem;
+    --reloo-font-size-2xl: 1.5rem;
+    --reloo-font-size-3xl: 2rem;
+
+    --reloo-space-1: .25rem;
+    --reloo-space-2: .5rem;
+    --reloo-space-3: .75rem;
+    --reloo-space-4: 1rem;
+    --reloo-space-6: 1.5rem;
+    --reloo-space-8: 2rem;
+    --reloo-space-12: 3rem;
+    --reloo-space-16: 4rem;
+
+    --reloo-radius-control: .5rem;
+    --reloo-radius-card: .75rem;
+    --reloo-radius-panel: 1rem;
+    --reloo-radius-pill: 9999px;
+    --reloo-shadow-soft: none;
+    --reloo-shadow-hover: none;
+
+    --reloo-container-max: 80rem;
+    --reloo-container-form-max: 56rem;
+    --reloo-page-inline: clamp(1rem, 2vw, 1.75rem);
+    --reloo-page-block: clamp(1.5rem, 4vw, 2.5rem);
+    --reloo-section-gap: clamp(2rem, 4vw, 3rem);
+    --reloo-card-padding: 1.25rem;
+    --reloo-card-padding-lg: 1.5rem;
+    --reloo-sidebar-width: 16.5rem;
+    --reloo-navbar-height: 4rem;
+}

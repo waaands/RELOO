@@ -1,0 +1,14 @@
+@extends('layouts.app')
+@section('title', 'Edit Produk — RELOO')
+@section('content')
+<main class="container reloo-form-page">
+    <a href="{{ route('my-products.index') }}" class="reloo-back-link">← Produk saya</a>
+    <header class="reloo-form-page-header"><span>AREA PENJUAL · KELOLA POSTINGAN</span><h1>Edit produk</h1><p>Perbarui detail dan foto barang yang sedang Anda jual.</p></header>
+    <form method="POST" action="{{ route('my-products.update', $product) }}" enctype="multipart/form-data" class="reloo-product-form">
+        @csrf
+        @method('PUT')
+        @include('products._form', ['product' => $product, 'categories' => $categories, 'conditions' => $conditions])
+        <div class="reloo-form-submit"><a href="{{ route('my-products.index') }}" class="btn reloo-btn-secondary">Batal</a><button class="btn reloo-btn-primary" type="submit">Simpan perubahan</button></div>
+    </form>
+</main>
+@endsection

@@ -1,0 +1,4 @@
+@extends('layouts.admin')
+@section('title', 'Ubah Lokasi — RELOO')
+@section('page-heading', 'Ubah Lokasi')
+@section('content')<div class="container-fluid px-0"><div class="row justify-content-center"><div class="col-xl-8"><x-admin.page-header title="Ubah Lokasi" :description="$meetingPoint->orders_count.' transaksi menggunakan lokasi ini.'" /><form method="POST" action="{{ route('admin.meeting-points.update', $meetingPoint) }}" class="card admin-table-card p-4 p-lg-5">@csrf @method('PUT') @include('admin.meeting-points._form', ['meetingPoint' => $meetingPoint])<div class="d-flex justify-content-end gap-2"><a href="{{ route('admin.meeting-points.index') }}" class="btn btn-light">Batal</a><button class="btn btn-primary" type="submit">Simpan Perubahan</button></div></form></div></div></div>@endsection
