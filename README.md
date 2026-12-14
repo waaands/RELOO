@@ -60,6 +60,6 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 ## License
 
 Anggota Kelompok 
-- Fadhil
-- Dzakwan
-- Tya
+- Ahmad Firqo Dzakwan 
+- Muhammad Fadhil Ramadhan
+- Mutya Zaliani Putri
