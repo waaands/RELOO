@@ -1754,3 +1754,805 @@ button,
 
 .reloo-confirm-badge--danger { background: var(--color-danger-soft); color: var(--color-danger); }
 .reloo-confirm-badge--warning { background: var(--color-warning-soft); color: var(--color-warning-text); }
+
+
+/* ==========================================================================
+   13. Global Mega-Dropdown, Editorial Footer, Catalog, Detail & Auth Polish
+   ========================================================================== */
+
+/* Mega-Dropdown Kategori */
+.reloo-cat-dropdown-btn.is-active {
+    background: var(--reloo-green-pale);
+    border-color: var(--reloo-green);
+    color: var(--reloo-green-dark);
+}
+
+.reloo-mega-dropdown {
+    min-width: 22rem !important;
+}
+
+.reloo-mega-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .25rem;
+}
+
+.reloo-mega-item {
+    display: flex !important;
+    align-items: center;
+    gap: .55rem;
+    padding: .5rem .65rem !important;
+}
+
+.reloo-mega-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.reloo-mega-icon svg {
+    width: 1.55rem;
+    height: 1.55rem;
+}
+
+/* Global Editorial Footer */
+.reloo-footer {
+    padding: 0 0 1.75rem !important;
+}
+
+.reloo-footer-trust-strip {
+    background: #EFF6F1;
+    border-top: 1px solid #D8EADF;
+    border-bottom: 1px solid #D8EADF;
+    padding: 1rem 0;
+    margin-bottom: 2.25rem;
+}
+
+.reloo-footer-trust-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: .85rem;
+}
+
+@media (min-width: 768px) {
+    .reloo-footer-trust-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.25rem;
+    }
+}
+
+.reloo-footer-trust-item {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
+.reloo-footer-trust-icon {
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: .65rem;
+    background: #FFFFFF;
+    border: 1px solid #D8EADF;
+    color: #2D6A4F;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.reloo-footer-trust-item strong {
+    display: block;
+    font-size: .84rem;
+    color: #1F2937;
+}
+
+.reloo-footer-trust-item span {
+    display: block;
+    font-size: .75rem;
+    color: #64748B;
+}
+
+.reloo-footer-main {
+    margin-bottom: 2rem;
+}
+
+.reloo-footer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+}
+
+@media (min-width: 768px) {
+    .reloo-footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .reloo-footer-grid {
+        grid-template-columns: 1.35fr 1fr 1fr 1.1fr;
+        gap: 2rem;
+    }
+}
+
+.reloo-footer-wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.reloo-footer-brand p {
+    color: #64748B;
+    font-size: .84rem;
+    line-height: 1.55;
+    max-width: 22rem;
+}
+
+.reloo-footer-socials {
+    display: flex;
+    gap: .45rem;
+    margin-top: .85rem;
+}
+
+.reloo-footer-social-btn {
+    width: 2rem;
+    height: 2rem;
+    border-radius: .55rem;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #1F2937;
+    font-size: .72rem;
+    font-weight: 750;
+    display: grid;
+    place-items: center;
+    text-decoration: none;
+    transition: background-color 280ms var(--ease-reloo), border-color 280ms var(--ease-reloo), color 280ms var(--ease-reloo);
+}
+
+.reloo-footer-social-btn:hover {
+    background: #EFF6F1;
+    border-color: #2D6A4F;
+    color: #2D6A4F;
+}
+
+.reloo-footer-heading {
+    font-size: .84rem;
+    font-weight: 800;
+    color: #1F2937;
+    margin-bottom: .75rem;
+}
+
+.reloo-footer-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: .45rem;
+}
+
+.reloo-footer-list a {
+    color: #64748B;
+    font-size: .83rem;
+    text-decoration: none;
+}
+
+.reloo-footer-list a:hover {
+    color: #2D6A4F;
+}
+
+.reloo-footer-cta-card {
+    padding: 1.1rem 1.2rem;
+    border-radius: 1rem;
+    background: #EFF6F1;
+    border: 1px solid #D8EADF;
+}
+
+.reloo-footer-cta-pill {
+    display: inline-block;
+    padding: .15rem .5rem;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #245640;
+    font-size: .68rem;
+    font-weight: 700;
+    margin-bottom: .4rem;
+}
+
+.reloo-footer-cta-card h3 {
+    font-size: .95rem;
+    font-weight: 800;
+    color: #1F2937;
+    margin-bottom: .3rem;
+}
+
+.reloo-footer-cta-card p {
+    font-size: .78rem;
+    color: #64748B;
+    margin-bottom: .8rem;
+}
+
+.reloo-footer-bottom {
+    padding-top: 1.25rem;
+    border-top: 1px solid #E2E8F0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .85rem;
+}
+
+.reloo-footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.reloo-footer-legal a {
+    font-size: .8rem;
+    color: #64748B;
+    text-decoration: none;
+}
+
+.reloo-back-to-top {
+    padding: .32rem .75rem;
+    border-radius: 999px;
+    border: 1px solid #D8EADF;
+    background: #EFF6F1;
+    color: #245640;
+    font-size: .76rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.reloo-back-to-top:hover {
+    background: #2D6A4F;
+    border-color: #2D6A4F;
+    color: #FFFFFF;
+}
+
+/* Catalog 2-Column Layout, Sidebar & Chips */
+.reloo-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    font-size: .8rem;
+    color: #64748B;
+    flex-wrap: wrap;
+}
+
+.reloo-breadcrumb a {
+    color: #64748B;
+    text-decoration: none;
+}
+
+.reloo-breadcrumb a:hover {
+    color: #2D6A4F;
+}
+
+.reloo-breadcrumb .is-current {
+    color: #1F2937;
+    font-weight: 650;
+}
+
+.reloo-catalog-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.reloo-catalog-page-title {
+    margin: 0 0 .25rem;
+    font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+    font-weight: 800;
+    letter-spacing: -.025em;
+    color: #1F2937;
+}
+
+.reloo-catalog-count-pill {
+    padding: .35rem .85rem;
+    border-radius: 999px;
+    background: #EFF6F1;
+    border: 1px solid #D8EADF;
+    color: #245640;
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+.reloo-catalog-shell {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+@media (min-width: 992px) {
+    .reloo-catalog-shell {
+        grid-template-columns: 17rem minmax(0, 1fr);
+        gap: 1.75rem;
+    }
+}
+
+.reloo-catalog-sidebar {
+    position: sticky;
+    top: 5.25rem;
+}
+
+.reloo-filter-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 1rem;
+    padding: 1.1rem;
+}
+
+.reloo-filter-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: .75rem;
+    margin-bottom: .85rem;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.reloo-filter-clear-link {
+    font-size: .76rem;
+    font-weight: 700;
+    color: #DC3545;
+    text-decoration: none;
+}
+
+.reloo-filter-group {
+    padding-bottom: .9rem;
+    margin-bottom: .9rem;
+    border-bottom: 1px solid #F1F5F9;
+}
+
+.reloo-filter-group-title {
+    font-size: .78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #64748B;
+    margin-bottom: .55rem;
+}
+
+.reloo-filter-cat-list,
+.reloo-filter-cond-list {
+    display: grid;
+    gap: .3rem;
+}
+
+.reloo-filter-cat-option {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .38rem .55rem;
+    border-radius: .55rem;
+    font-size: .82rem;
+    color: #1F2937;
+    cursor: pointer;
+    transition: background-color 220ms var(--ease-reloo), color 220ms var(--ease-reloo);
+}
+
+.reloo-filter-cat-option input {
+    display: none;
+}
+
+.reloo-filter-cat-dot {
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+    border: 1.5px solid #CBD5E1;
+    flex-shrink: 0;
+}
+
+.reloo-filter-cat-option:hover,
+.reloo-filter-cat-option.is-active {
+    background: #EFF6F1;
+    color: #2D6A4F;
+    font-weight: 650;
+}
+
+.reloo-filter-cat-option.is-active .reloo-filter-cat-dot {
+    background: #2D6A4F;
+    border-color: #2D6A4F;
+}
+
+.reloo-custom-check {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .25rem 0;
+    font-size: .82rem;
+    color: #1F2937;
+    cursor: pointer;
+}
+
+.reloo-custom-check input {
+    accent-color: #2D6A4F;
+    width: 1rem;
+    height: 1rem;
+}
+
+.reloo-price-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+}
+
+.reloo-preset-pill {
+    padding: .24rem .55rem;
+    border-radius: 999px;
+    border: 1px solid #E2E8F0;
+    background: #F8FAFC;
+    color: #1F2937;
+    font-size: .72rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.reloo-preset-pill:hover {
+    border-color: #2D6A4F;
+    background: #EFF6F1;
+    color: #2D6A4F;
+}
+
+.reloo-size-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .38rem;
+}
+
+.reloo-size-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.35rem;
+    padding: .28rem .6rem;
+    border-radius: .5rem;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #1F2937;
+    font-size: .76rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.reloo-size-pill input {
+    display: none;
+}
+
+.reloo-size-pill:hover,
+.reloo-size-pill.is-active {
+    border-color: #2D6A4F;
+    background: #EFF6F1;
+    color: #2D6A4F;
+}
+
+.reloo-switch-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    cursor: pointer;
+}
+
+.reloo-switch-input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.reloo-switch-track {
+    position: relative;
+    width: 2.4rem;
+    height: 1.35rem;
+    border-radius: 999px;
+    background: #CBD5E1;
+    flex-shrink: 0;
+    transition: background-color 240ms var(--ease-reloo);
+}
+
+.reloo-switch-track::after {
+    content: "";
+    position: absolute;
+    top: .175rem;
+    left: .175rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: #FFFFFF;
+    transition: transform 240ms var(--ease-reloo);
+}
+
+.reloo-switch-input:checked + .reloo-switch-track {
+    background: #198754;
+}
+
+.reloo-switch-input:checked + .reloo-switch-track::after {
+    transform: translateX(1.05rem);
+}
+
+.reloo-catalog-toolbar-v2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .75rem .9rem;
+    border-radius: 1rem;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    margin-bottom: 1rem;
+}
+
+.reloo-catalog-search-inline {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex: 1 1 16rem;
+    min-width: 0;
+}
+
+.reloo-catalog-search-inline input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    font-size: .85rem;
+    background: transparent;
+}
+
+.reloo-density-switcher {
+    display: inline-flex;
+    border: 1px solid #E2E8F0;
+    border-radius: .55rem;
+    overflow: hidden;
+}
+
+.reloo-density-btn {
+    padding: .35rem .55rem;
+    border: 0;
+    background: #FFFFFF;
+    color: #64748B;
+    cursor: pointer;
+}
+
+.reloo-density-btn.is-active {
+    background: #EFF6F1;
+    color: #2D6A4F;
+}
+
+@media (min-width: 1024px) {
+    .reloo-catalog-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
+
+    .reloo-catalog-grid.is-dense-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+}
+
+.reloo-active-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .45rem;
+}
+
+.reloo-active-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .28rem .7rem;
+    border-radius: 999px;
+    background: #EFF6F1;
+    border: 1px solid #D8EADF;
+    color: #245640;
+    font-size: .76rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.reloo-active-chip:hover {
+    border-color: #2D6A4F;
+}
+
+.reloo-clear-all-chips {
+    font-size: .78rem;
+    font-weight: 700;
+    color: #64748B;
+    text-decoration: none;
+    padding: .2rem .4rem;
+}
+
+.reloo-clear-all-chips:hover {
+    color: #DC3545;
+}
+
+.reloo-filter-badge {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.3rem;
+    height: 1.3rem;
+    padding: 0 .35rem;
+    border-radius: 999px;
+    background: #2D6A4F;
+    color: #FFFFFF;
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+/* Mobile Filter Bottom Sheet */
+@media (max-width: 991.98px) {
+    .reloo-filter-sheet {
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-height: 88vh;
+        border-left: 0;
+        border-top: 1px solid var(--border-subtle);
+        border-radius: 1.25rem 1.25rem 0 0;
+        transform: translateY(100%);
+    }
+
+    .reloo-filter-sheet.is-open {
+        transform: translateY(0);
+    }
+}
+
+/* Custom RELOO Green Pagination */
+.reloo-pagination .pagination {
+    gap: .35rem;
+    justify-content: center;
+}
+
+.reloo-pagination .page-link {
+    border-radius: .6rem !important;
+    border-color: #E2E8F0;
+    color: #1F2937;
+    font-weight: 600;
+    font-size: .84rem;
+    padding: .42rem .78rem;
+}
+
+.reloo-pagination .page-link:hover {
+    background: #EFF6F1;
+    border-color: #D8EADF;
+    color: #2D6A4F;
+}
+
+.reloo-pagination .page-item.active .page-link {
+    background-color: #2D6A4F !important;
+    border-color: #2D6A4F !important;
+    color: #FFFFFF !important;
+}
+
+.reloo-empty-state-icon {
+    width: 4.5rem;
+    height: 4.5rem;
+    margin: 0 auto 1rem;
+    border-radius: 1.25rem;
+    background: #EFF6F1;
+    border: 1px solid #D8EADF;
+    display: grid;
+    place-items: center;
+}
+
+/* Product Detail Page Polish */
+@media (min-width: 992px) {
+    .reloo-sticky-detail-panel {
+        position: sticky;
+        top: 5.25rem;
+    }
+}
+
+.reloo-product-detail-stage {
+    overflow: hidden;
+    border-radius: 1rem;
+}
+
+.reloo-product-main-image {
+    transition: transform 350ms var(--ease-reloo);
+}
+
+.reloo-product-detail-stage:hover .reloo-product-main-image {
+    transform: scale(1.05);
+}
+
+.reloo-cond-pill {
+    display: inline-flex;
+    padding: .15rem .55rem;
+    border-radius: 999px;
+    background: #EFF6F1;
+    color: #245640;
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+.reloo-minus-note-box {
+    padding: .65rem .8rem;
+    border-radius: .65rem;
+    background: #FFFBEB;
+    border: 1px solid rgba(255, 193, 7, 0.5);
+    color: #1F2937;
+    font-size: .8rem;
+}
+
+.reloo-detail-wishlist-btn {
+    width: 2.85rem;
+    display: grid;
+    place-items: center;
+    border-color: #E2E8F0 !important;
+}
+
+.reloo-detail-wishlist-btn.is-liked {
+    color: #DC3545 !important;
+    border-color: rgba(220, 53, 69, 0.4) !important;
+}
+
+.reloo-detail-wishlist-btn.is-liked svg {
+    fill: #DC3545;
+}
+
+/* Product Create/Edit Workbench + Live Card Preview */
+.reloo-form-workbench {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    align-items: start;
+}
+
+@media (min-width: 992px) {
+    .reloo-form-workbench {
+        grid-template-columns: minmax(0, 1.45fr) minmax(17rem, .75fr);
+    }
+
+    .reloo-form-preview-sticky {
+        position: sticky;
+        top: 5.25rem;
+    }
+}
+
+/* Auth Split-Card & Password Toggle */
+.reloo-auth-card {
+    border-radius: 1.25rem !important;
+    border: 1px solid #E2E8F0 !important;
+    box-shadow: var(--shadow-dropdown) !important;
+}
+
+.reloo-auth-aside {
+    background: linear-gradient(155deg, #EFF6F1 0%, #D8EADF 100%);
+    border-right: 1px solid #D8EADF;
+}
+
+.reloo-password-wrap {
+    position: relative;
+}
+
+.reloo-password-wrap .form-control {
+    padding-right: 4rem;
+}
+
+.reloo-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: .65rem;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    color: #2D6A4F;
+    font-size: .78rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: .2rem .35rem;
+}

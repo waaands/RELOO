@@ -12,10 +12,17 @@
 @endphp
 
 <main class="container reloo-product-page reloo-product-detail-v3 py-4 py-lg-5">
-    <a href="{{ route('catalog.index') }}" class="reloo-product-back-link">
-        <x-reloo-icon name="arrow-left" size="18" />
-        <span>Kembali ke katalog</span>
-    </a>
+    <nav aria-label="Breadcrumb" class="reloo-breadcrumb mb-3">
+        <a href="{{ route('home') }}" class="hover-underline-slide">Beranda</a>
+        <span aria-hidden="true">/</span>
+        <a href="{{ route('catalog.index') }}" class="hover-underline-slide">Katalog</a>
+        @if ($product->category)
+            <span aria-hidden="true">/</span>
+            <a href="{{ route('catalog.index', ['category' => $product->category->slug]) }}" class="hover-underline-slide">{{ $product->category->name }}</a>
+        @endif
+        <span aria-hidden="true">/</span>
+        <span class="is-current text-truncate">{{ $product->title }}</span>
+    </nav>
 
     @if ($product->trashed())
         <section class="product-visibility-panel reloo-product-availability is-removed" role="status">
@@ -94,27 +101,30 @@
             </section>
         </section>
 
-        <aside class="reloo-product-information reloo-product-detail-aside" aria-labelledby="product-title">
+        <aside class="reloo-product-information reloo-product-detail-aside reloo-sticky-detail-panel" aria-labelledby="product-title">
             <div class="reloo-product-information-topline">
                 <span class="reloo-product-tag"><x-reloo-icon name="tags" size="15" />{{ $product->category?->name ?? 'Kategori tidak tersedia' }}</span>
                 @if ($isPubliclyAvailable && $product->stock > 0)
-                    <span class="reloo-product-availability-inline">Tersedia</span>
+                    <span class="reloo-product-availability-inline">✓ Tersedia ({{ $product->stock }})</span>
                 @endif
             </div>
 
             <h1 id="product-title" class="reloo-product-title">{{ $product->title }}</h1>
-            <p class="reloo-product-price">Rp{{ number_format($product->price, 0, ',', '.') }}</p>
+            <p class="reloo-product-price reloo-tabular" style="color: #2D6A4F;">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
 
             <section class="reloo-product-spec-card" aria-label="Spesifikasi produk">
-                <h2>Informasi produk</h2>
+                <h2>Ringkasan Kondisi &amp; Detail</h2>
                 <dl class="reloo-product-spec-grid">
-                    <div><dt>Kondisi</dt><dd>{{ $product->condition->label() }}</dd></div>
-                    <div><dt>Ukuran</dt><dd>Belum dicantumkan</dd></div>
-                    <div><dt>Brand</dt><dd>Belum dicantumkan</dd></div>
+                    <div><dt>Kondisi</dt><dd><span class="reloo-cond-pill">{{ $product->condition->label() }}</span></dd></div>
                     <div><dt>Kategori</dt><dd>{{ $product->category?->name ?? 'Tidak tersedia' }}</dd></div>
-                    <div><dt>Dikirim dari</dt><dd>Belum tersedia</dd></div>
-                    <div><dt>Stok</dt><dd>{{ number_format($product->stock, 0, ',', '.') }} item</dd></div>
+                    <div><dt>Lokasi COD</dt><dd>Kampus PCR</dd></div>
+                    <div><dt>Stok</dt><dd class="reloo-tabular">{{ number_format($product->stock, 0, ',', '.') }} item</dd></div>
                 </dl>
+                @if (\Illuminate\Support\Str::contains(\Illuminate\Support\Str::lower($product->description ?? ''), ['minus', 'cacat', 'lecet', 'noda']))
+                    <div class="reloo-minus-note-box mt-2">
+                        <strong>Catatan Kondisi Jujur:</strong> Penjual mencantumkan detail minus pada deskripsi barang. Periksa foto &amp; deskripsi sebelum membeli.
+                    </div>
+                @endif
             </section>
 
             @auth
@@ -135,10 +145,15 @@
                 @elseif ($canPurchase)
                     <div class="reloo-product-actions-stack">
                         <a href="{{ route('products.buy', $product) }}" class="btn btn-primary reloo-product-action-button"><x-reloo-icon name="shopping-bag" size="19" /><span>Beli Sekarang</span></a>
-                        <form method="POST" action="{{ route('conversations.start', $product) }}" class="reloo-product-chat-action">
-                            @csrf
-                            <button type="submit" class="btn btn-outline-primary reloo-product-action-button"><x-reloo-icon name="message-dots" size="18" /><span>Tawar / Nego</span></button>
-                        </form>
+                        <div class="d-flex gap-2">
+                            <form method="POST" action="{{ route('conversations.start', $product) }}" class="flex-grow-1">
+                                @csrf
+                                <button type="submit" class="btn btn-outline-primary w-100 reloo-product-action-button"><x-reloo-icon name="message-dots" size="18" /><span>Tawar Harga / Chat</span></button>
+                            </form>
+                            <button type="button" class="btn btn-outline-secondary reloo-detail-wishlist-btn" data-wishlist-toggle data-product-id="{{ $product->id }}" aria-label="Simpan ke wishlist" aria-pressed="false" title="Simpan ke Wishlist">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.7c0 5.1-8.8 10.2-8.8 10.2S3.2 13.8 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg>
+                            </button>
+                        </div>
                         <form method="POST" action="{{ route('cart.items.store', $product) }}" id="add-to-cart-form" class="reloo-product-cart-form">
                             @csrf
                             <button type="submit" class="btn btn-outline-secondary reloo-product-cart-button" id="add-to-cart-btn"><x-reloo-icon name="shopping-cart" size="17" /><span>Tambah ke Keranjang</span></button>
@@ -166,8 +181,11 @@
                     <div class="reloo-product-seller-copy">
                         <span>Penjual</span>
                         @if($product->seller->is_active)
-                            <strong><a href="{{ route('sellers.show', $product->seller) }}" class="reloo-seller-profile-link">{{ $product->seller->name }}</a></strong>
-                            <small>Penjual RELOO · <a href="{{ route('sellers.show', $product->seller) }}" class="reloo-seller-profile-link">Lihat etalase</a></small>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <strong><a href="{{ route('sellers.show', $product->seller) }}" class="reloo-seller-profile-link">{{ $product->seller->name }}</a></strong>
+                                <span class="reloo-hero-verified-badge">✓ Verified Seller</span>
+                            </div>
+                            <small>Penjual RELOO · <a href="{{ route('sellers.show', $product->seller) }}" class="reloo-seller-profile-link hover-underline-slide">Lihat etalase</a></small>
                         @else
                             <strong>{{ $product->seller->name }}</strong>
                             <small>Profil seller tidak tersedia</small>
@@ -187,6 +205,20 @@
             @endauth
         </aside>
     </div>
+
+    @if (isset($similarProducts) && $similarProducts->isNotEmpty())
+        <section class="mt-5 pt-4 border-top" aria-labelledby="similar-products-heading">
+            <div class="reloo-section-title-row">
+                <h2 id="similar-products-heading">Produk Serupa</h2>
+                <a href="{{ route('catalog.index', $product->category ? ['category' => $product->category->slug] : []) }}" class="small fw-bold text-decoration-none hover-underline-slide" style="color: var(--reloo-green);">Lihat semua &rarr;</a>
+            </div>
+            <div class="reloo-product-grid">
+                @foreach ($similarProducts as $similar)
+                    @include('components.product-card', ['product' => $similar])
+                @endforeach
+            </div>
+        </section>
+    @endif
 </main>
 
 <script>

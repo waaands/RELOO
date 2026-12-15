@@ -64,6 +64,14 @@
         </div>
         @error('condition')<p class="reloo-field-error">{{ $message }}</p>@enderror
     </div>
+    <div class="reloo-field-group">
+        <label>Ukuran cepat (opsional, sisipkan ke deskripsi)</label>
+        <div class="reloo-size-grid">
+            @foreach (['S', 'M', 'L', 'XL', 'All Size'] as $sizeChoice)
+                <button type="button" class="reloo-size-pill" data-form-size-pill="{{ $sizeChoice }}">{{ $sizeChoice }}</button>
+            @endforeach
+        </div>
+    </div>
     <div class="reloo-field-group reloo-stock-field">
         <label for="stock">Jumlah stok <span>*</span></label>
         <input id="stock" name="stock" type="number" value="{{ old('stock', $product?->stock ?? 1) }}" min="0" max="9999" step="1" required class="form-control @error('stock') is-invalid @enderror" inputmode="numeric">

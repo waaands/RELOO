@@ -1390,6 +1390,167 @@ function initializeScrollReveal() {
     targets.forEach((el) => observer.observe(el));
 }
 
+/**
+ * Back-to-top smooth scroll, Password toggle, Catalog Sheet/Density, and Live Form Preview.
+ */
+function initializeGlobalPolishControls() {
+    // 1. Back to Top
+    document.addEventListener('click', (event) => {
+        const backBtn = event.target.closest('[data-reloo-back-to-top]');
+        if (!backBtn) return;
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // 2. Password Show / Hide Toggle
+    document.addEventListener('click', (event) => {
+        const toggle = event.target.closest('[data-reloo-password-toggle]');
+        if (!toggle) return;
+        const wrap = toggle.closest('.reloo-password-wrap');
+        const input = wrap?.querySelector('input');
+        if (!input) return;
+        const showing = input.type === 'text';
+        input.type = showing ? 'password' : 'text';
+        toggle.textContent = showing ? 'Lihat' : 'Tutup';
+        toggle.setAttribute('aria-pressed', showing ? 'false' : 'true');
+    });
+
+    // 3. Catalog Mobile Filter Bottom Sheet
+    const sheet = document.querySelector('[data-reloo-filter-sheet]');
+    const sheetBackdrop = document.querySelector('[data-reloo-filter-backdrop]');
+    const closeSheet = () => {
+        sheet?.classList.remove('is-open');
+        sheetBackdrop?.classList.remove('is-open');
+    };
+
+    document.addEventListener('click', (event) => {
+        if (event.target.closest('[data-reloo-open-filter-sheet]')) {
+            event.preventDefault();
+            sheetBackdrop?.classList.add('is-open');
+            sheet?.classList.add('is-open');
+            return;
+        }
+        if (event.target.closest('[data-reloo-close-filter-sheet]') || event.target === sheetBackdrop) {
+            closeSheet();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && sheet?.classList.contains('is-open')) closeSheet();
+    });
+
+    // 4. Catalog Price Presets
+    document.addEventListener('click', (event) => {
+        const preset = event.target.closest('[data-price-preset]');
+        if (!preset) return;
+        const form = preset.closest('form');
+        if (!form) return;
+        const [minVal, maxVal] = (preset.dataset.pricePreset || '').split('-');
+        const minInput = form.querySelector('input[name="min_price"]');
+        const maxInput = form.querySelector('input[name="max_price"]');
+        if (minInput) minInput.value = minVal || '';
+        if (maxInput) maxInput.value = maxVal || '';
+        form.submit();
+    });
+
+    // 5. Catalog Grid Density Switcher (4 cols vs 3 cols)
+    const catalogGrid = document.querySelector('[data-reloo-catalog-grid]');
+    if (catalogGrid) {
+        try {
+            const savedDensity = window.localStorage.getItem('reloo_catalog_density');
+            if (savedDensity === '3') {
+                catalogGrid.classList.add('is-dense-3');
+                document.querySelectorAll('[data-density-btn]').forEach((b) => {
+                    const active = b.dataset.densityBtn === '3';
+                    b.classList.toggle('is-active', active);
+                    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+            }
+        } catch {
+            // ignore
+        }
+
+        document.addEventListener('click', (event) => {
+            const btn = event.target.closest('[data-density-btn]');
+            if (!btn) return;
+            const mode = btn.dataset.densityBtn || '4';
+            catalogGrid.classList.toggle('is-dense-3', mode === '3');
+            document.querySelectorAll('[data-density-btn]').forEach((b) => {
+                const active = b === btn;
+                b.classList.toggle('is-active', active);
+                b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            try {
+                window.localStorage.setItem('reloo_catalog_density', mode);
+            } catch {
+                // ignore
+            }
+        });
+    }
+
+    // 6. Product Create/Edit Live Card Preview + Quick Size Pills
+    const productForm = document.querySelector('[data-reloo-product-form]');
+    const previewCard = document.querySelector('[data-live-preview-card]');
+    if (productForm && previewCard) {
+        const titleInput = productForm.querySelector('#title');
+        const priceInput = productForm.querySelector('#price');
+        const catSelect = productForm.querySelector('#category_id');
+        const descInput = productForm.querySelector('#description');
+        const imgInput = productForm.querySelector('input[name="images[]"]');
+
+        const pTitle = previewCard.querySelector('[data-preview-title]');
+        const pPrice = previewCard.querySelector('[data-preview-price]');
+        const pCat = previewCard.querySelector('[data-preview-category]');
+        const pCond = previewCard.querySelector('[data-preview-condition]');
+        const pImg = previewCard.querySelector('[data-preview-img]');
+        const pPlaceholder = previewCard.querySelector('[data-preview-placeholder]');
+
+        const syncPreview = () => {
+            if (pTitle && titleInput) {
+                pTitle.textContent = titleInput.value.trim() || 'Nama barang preloved akan tampil di sini';
+            }
+            if (pPrice && priceInput) {
+                const num = Math.max(0, Number(priceInput.value || 0));
+                pPrice.textContent = `Rp ${num.toLocaleString('id-ID')}`;
+            }
+            if (pCat && catSelect) {
+                const opt = catSelect.options[catSelect.selectedIndex];
+                pCat.textContent = opt && opt.value ? opt.textContent : 'Kategori';
+            }
+            const checkedCond = productForm.querySelector('input[name="condition"]:checked');
+            if (pCond && checkedCond) {
+                const label = checkedCond.closest('label')?.querySelector('span')?.textContent;
+                if (label) pCond.textContent = label;
+            }
+        };
+
+        productForm.addEventListener('input', syncPreview);
+        productForm.addEventListener('change', syncPreview);
+        syncPreview();
+
+        imgInput?.addEventListener('change', () => {
+            const file = imgInput.files?.[0];
+            if (!file || !pImg) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                pImg.src = String(reader.result);
+                pImg.classList.remove('d-none');
+                pPlaceholder?.classList.add('d-none');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.addEventListener('click', (event) => {
+            const sizeBtn = event.target.closest('[data-form-size-pill]');
+            if (!sizeBtn || !descInput) return;
+            const size = sizeBtn.dataset.formSizePill;
+            document.querySelectorAll('[data-form-size-pill]').forEach((b) => b.classList.toggle('is-active', b === sizeBtn));
+            const cleaned = descInput.value.replace(/\n?Ukuran:\s*[^\n]+/i, '').trim();
+            descInput.value = cleaned ? `${cleaned}\nUkuran: ${size}` : `Ukuran: ${size}`;
+        });
+    }
+}
+
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
         initializeNavbarEffects();
@@ -1405,6 +1566,7 @@ if (document.readyState === 'loading') {
         initializeWishlistToggle();
         initializeQuickViewAndRecent();
         initializeScrollReveal();
+        initializeGlobalPolishControls();
     }, { once: true });
 } else {
     initializeNavbarEffects();
@@ -1420,4 +1582,5 @@ if (document.readyState === 'loading') {
     initializeWishlistToggle();
     initializeQuickViewAndRecent();
     initializeScrollReveal();
+    initializeGlobalPolishControls();
 }

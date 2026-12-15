@@ -32,6 +32,8 @@ class CatalogController extends Controller
             'condition' => ['nullable', Rule::enum(ProductCondition::class)],
             'min_price' => ['nullable', 'integer', 'min:0'],
             'max_price' => ['nullable', 'integer', 'min:0'],
+            'size' => ['nullable', 'string', 'max:20'],
+            'verified_only' => ['nullable', 'boolean'],
             'sort' => ['nullable', Rule::in(['latest', 'cheapest', 'expensive'])],
         ]);
 
@@ -48,6 +50,8 @@ class CatalogController extends Controller
             ->when($filters['condition'] ?? null, fn ($query, $condition) => $query->where('condition', $condition))
             ->when(isset($filters['min_price']) && $filters['min_price'] !== null, fn ($query) => $query->where('price', '>=', (int) $filters['min_price']))
             ->when(isset($filters['max_price']) && $filters['max_price'] !== null, fn ($query) => $query->where('price', '<=', (int) $filters['max_price']))
+            ->when($filters['size'] ?? null, fn ($query, $size) => $query->where(fn ($sub) => $sub->where('title', 'like', '%'.$size.'%')->orWhere('description', 'like', '%'.$size.'%')))
+            ->when(! empty($filters['verified_only']), fn ($query) => $query->whereHas('seller', fn ($sellerQuery) => $sellerQuery->where('is_active', true)))
             ->when($sort === 'cheapest', fn ($query) => $query->orderBy('price')->latest(), fn ($query) => $sort === 'expensive' ? $query->orderByDesc('price')->latest() : $query->latest())
             ->paginate(20)
             ->withQueryString();
@@ -65,6 +69,19 @@ class CatalogController extends Controller
         Gate::authorize('view', $product);
         $product->load(['seller', 'category', 'images']);
 
-        return view('catalog.show', ['product' => $product]);
+        $similarProducts = Product::query()
+            ->where('status', ProductStatus::Active->value)
+            ->where('stock', '>', 0)
+            ->whereKeyNot($product->getKey())
+            ->when($product->category_id, fn ($query, $categoryId) => $query->where('category_id', $categoryId))
+            ->with(['seller', 'category', 'images'])
+            ->latest()
+            ->limit(4)
+            ->get();
+
+        return view('catalog.show', [
+            'product' => $product,
+            'similarProducts' => $similarProducts,
+        ]);
     }
 }
