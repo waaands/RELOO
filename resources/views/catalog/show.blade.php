@@ -5,6 +5,7 @@
 @section('content')
 @php
     $primaryImage = $product->images->firstWhere('is_primary', true) ?? $product->images->first();
+    $galleryImages = $product->images->take(5)->values();
     $isOwner = auth()->check() && (int) auth()->id() === (int) $product->user_id;
     $wasRemovedByAdmin = $product->trashed() && $product->moderated_by !== null;
     $isPubliclyAvailable = ! $product->trashed() && $product->status->value === 'active';
@@ -61,7 +62,7 @@
     @endif
 
     <div class="reloo-product-layout">
-        <section class="reloo-product-gallery" aria-label="Galeri foto {{ $product->title }}">
+        <section class="reloo-product-gallery" aria-label="Galeri foto {{ $product->title }}" data-gallery='@json($galleryImages->map(fn ($image) => ["src" => $image->url(), "alt" => $product->title]))'>
             <div class="reloo-product-image-stage">
                 @if ($primaryImage)
                     <div
@@ -255,11 +256,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const lightbox = document.getElementById('relooLightbox');
     const lightboxImage = document.getElementById('relooLightboxImage');
+    const lightboxCounter = document.getElementById('relooLightboxCounter');
+    const gallery = document.querySelector('.reloo-product-gallery');
+    const galleryItems = gallery ? JSON.parse(gallery.dataset.gallery || '[]') : [];
+    let currentIndex = Math.max(0, galleryItems.findIndex((item) => item.src === currentSrc));
+
+    function renderLightbox() {
+        const item = galleryItems[currentIndex];
+        if (!item || !lightboxImage) return;
+        currentSrc = item.src;
+        currentAlt = item.alt;
+        lightboxImage.src = item.src;
+        lightboxImage.alt = item.alt;
+        if (lightboxCounter) lightboxCounter.textContent = `${currentIndex + 1} / ${galleryItems.length}`;
+    }
 
     function openLightbox() {
         if (!lightbox || !lightboxImage || !currentSrc) return;
-        lightboxImage.src = currentSrc;
-        lightboxImage.alt = currentAlt || mainImage.alt;
+        renderLightbox();
         lightbox.classList.add('is-open');
         document.body.classList.add('reloo-lightbox-open');
     }
@@ -286,6 +300,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 mainImage.alt = currentAlt || mainImage.alt;
                 mainImage.dataset.src = currentSrc;
                 mainImage.dataset.alt = currentAlt;
+                currentIndex = Math.max(0, galleryItems.findIndex((item) => item.src === currentSrc));
                 thumbs.forEach((item) => {
                     const active = item === thumb;
                     item.classList.toggle('is-active', active);
@@ -301,6 +316,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (action === 'close-lightbox') {
                 closeLightbox();
             }
+            if (action === 'previous-lightbox' || action === 'next-lightbox') {
+                event.stopPropagation();
+                currentIndex = action === 'next-lightbox'
+                    ? (currentIndex + 1) % galleryItems.length
+                    : (currentIndex - 1 + galleryItems.length) % galleryItems.length;
+                renderLightbox();
+            }
         });
         lightboxImage.addEventListener('click', (event) => {
             event.stopPropagation();
@@ -310,6 +332,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && lightbox?.classList.contains('is-open')) {
             closeLightbox();
+        }
+        if (lightbox?.classList.contains('is-open') && galleryItems.length > 1 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+            currentIndex = event.key === 'ArrowRight'
+                ? (currentIndex + 1) % galleryItems.length
+                : (currentIndex - 1 + galleryItems.length) % galleryItems.length;
+            renderLightbox();
         }
     });
 
@@ -384,6 +412,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 alt=""
                 class="reloo-lightbox-image"
             >
+            <button type="button" class="reloo-lightbox-nav reloo-lightbox-prev" data-action="previous-lightbox" aria-label="Foto sebelumnya">‹</button>
+            <button type="button" class="reloo-lightbox-nav reloo-lightbox-next" data-action="next-lightbox" aria-label="Foto berikutnya">›</button>
+            <div id="relooLightboxCounter" class="reloo-lightbox-counter" aria-live="polite"></div>
         </div>
     </div>
 

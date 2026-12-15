@@ -3,7 +3,7 @@
 @section('title', 'Detail Pesanan '.$order->order_number.' — RELOO')
 
 @section('content')
-<main class="container py-4 py-lg-5">
+<main class="container py-4 py-lg-5 order-detail-page">
     <a href="{{ route('orders.index') }}" class="order-back-link reloo-link small text-decoration-none d-inline-flex align-items-center gap-2 mb-3">
         <x-reloo-icon name="arrow-left" size="17" />
         <span>Kembali ke Pesanan Saya</span>

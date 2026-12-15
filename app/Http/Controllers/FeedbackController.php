@@ -33,6 +33,9 @@ class FeedbackController extends Controller
     public function create(Request $request): View
     {
         $type = $this->normalizeType($request->query('type'));
+        if ($type === FeedbackType::ProductReport->value) {
+            $type = FeedbackType::Suggestion->value;
+        }
         $product = null;
         if ($request->filled('product_id')) {
             $product = Product::withTrashed()->find($request->integer('product_id'));
@@ -44,7 +47,8 @@ class FeedbackController extends Controller
             'productReportCategories' => $this->productReportCategories(),
             'feedbackTypes' => array_values(array_filter(
                 FeedbackType::cases(),
-                fn (FeedbackType $feedbackType): bool => ! $feedbackType->isMessageReport(),
+                fn (FeedbackType $feedbackType): bool => ! $feedbackType->isMessageReport()
+                    && $feedbackType !== FeedbackType::ProductReport,
             )),
         ]);
     }

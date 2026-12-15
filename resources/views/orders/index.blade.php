@@ -25,6 +25,10 @@
             </x-slot:action>
         </x-empty-state>
     @else
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 class="h6 fw-bold mb-0">Daftar pesanan</h2>
+            <span class="small text-muted-reloo">{{ $orders->total() }} pesanan</span>
+        </div>
         <section class="orders-list d-flex flex-column gap-3 gap-lg-4" aria-label="Daftar pesanan">
             @foreach($orders as $order)
                 @php
@@ -66,19 +70,6 @@
                             </div>
                         </div>
                         <div class="order-actions">
-                            @php
-                                $canCancelCard = in_array($order->status, [\App\Enums\OrderStatus::PendingConfirmation, \App\Enums\OrderStatus::Confirmed, \App\Enums\OrderStatus::ReadyForHandover], true);
-                            @endphp
-                            @if ($canCancelCard)
-                                <form method="POST" action="{{ route('orders.update-status', $order) }}" class="order-header-action-form d-grid" data-confirm="Batalkan pesanan {{ $order->order_number }}? Stok akan dikembalikan kepada penjual." data-confirm-reason="true" data-confirm-label="Batalkan Pesanan">
-                                    @csrf @method('PATCH')
-                                    <input type="hidden" name="status" value="cancelled">
-                                    <button type="submit" class="btn btn-outline-danger btn-sm w-100 order-cancel-btn">
-                                        <x-reloo-icon name="x" size="14" class="me-1" />
-                                        Batalkan
-                                    </button>
-                                </form>
-                            @endif
                             @if ($sellerActive)
                                 <form method="POST" action="{{ route('orders.conversation', $order) }}" class="order-chat-form">
                                     @csrf

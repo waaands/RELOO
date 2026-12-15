@@ -3,7 +3,7 @@
 @section('title', 'Detail Laporan — RELOO')
 
 @section('content')
-<main class="container py-5">
+<main class="container py-5 feedback-detail-page">
     <a href="{{ route('feedback.index') }}" class="reloo-link small text-decoration-none">← Kembali ke riwayat</a>
     <x-page-header
         class="mt-3"
@@ -65,7 +65,16 @@
                     <h2 class="h6 fw-bold">Lampiran</h2>
                     <ul class="mb-0 ps-3">
                         @foreach($feedback->attachments as $attachment)
-                            <li><a href="{{ route('feedback.attachments.show', [$feedback, $attachment]) }}" target="_blank" rel="noopener">{{ $attachment->original_name }}</a></li>
+                            <li class="feedback-attachment-item">
+                                <a href="{{ route('feedback.attachments.show', [$feedback, $attachment]) }}" target="_blank" rel="noopener">
+                                    @if (str_starts_with((string) $attachment->mime_type, 'image/'))
+                                        <img class="feedback-attachment-preview" src="{{ route('feedback.attachments.show', [$feedback, $attachment]) }}" alt="{{ $attachment->original_name }}">
+                                    @endif
+                                    @if (! str_starts_with((string) $attachment->mime_type, 'image/'))
+                                        <span>{{ $attachment->original_name }}</span>
+                                    @endif
+                                </a>
+                            </li>
                         @endforeach
                     </ul>
                 </section>

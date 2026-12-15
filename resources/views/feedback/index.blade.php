@@ -3,7 +3,7 @@
 @section('title', 'Laporan & Masukan Saya — RELOO')
 
 @section('content')
-<main class="container py-5">
+<main class="container py-5 feedback-page">
     <x-page-header
         eyebrow="Laporan & Masukan"
         title="Riwayat Laporan Saya"
@@ -11,11 +11,10 @@
     >
         <x-slot:actions>
             <a href="{{ route('feedback.create', ['type' => 'suggestion']) }}" class="btn btn-primary">Buat Masukan</a>
-            <a href="{{ route('feedback.create', ['type' => 'product_report']) }}" class="btn btn-outline-primary">Laporkan Produk</a>
         </x-slot:actions>
     </x-page-header>
 
-    <div class="card surface-card reloo-card overflow-hidden">
+    <div class="card surface-card reloo-card feedback-list-card overflow-hidden">
         <div class="table-responsive">
             <table class="table align-middle mb-0">
                 <thead><tr><th class="ps-4">Judul</th><th>Jenis</th><th>Produk</th><th>Status</th><th>Tanggal</th><th class="pe-4"></th></tr></thead>

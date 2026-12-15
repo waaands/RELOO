@@ -10,10 +10,6 @@
         title="Dashboard Admin"
         description="Ringkasan operasional marketplace RELOO."
     >
-        <x-slot:actions>
-            <a href="{{ route('admin.products.index') }}" class="btn btn-outline-primary btn-sm">Moderasi Produk</a>
-            <a href="{{ route('admin.feedback.index') }}" class="btn btn-primary btn-sm">Tinjau Laporan</a>
-        </x-slot:actions>
     </x-admin.page-header>
 
     {{-- 4 Kartu Statistik Utama --}}
