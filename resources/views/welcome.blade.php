@@ -25,16 +25,25 @@
                             </div>
                         </div>
                         <div class="reloo-hero-visual" aria-hidden="true">
-                            <div class="reloo-hero-editorial-card">
-                                <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span class="small fw-bold" style="color: var(--reloo-green);">Kondisi 9.5/10 • No minus</span>
-                                    <span class="small text-secondary reloo-tabular">COD PCR</span>
+                            <div class="reloo-hero-preview-stack">
+                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--back">
+                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                        <span class="reloo-hero-verified-badge">✓ Verified Seller</span>
+                                        <span class="reloo-hero-price-tag">Rp 115.000</span>
+                                    </div>
+                                    <div class="small fw-semibold text-dark">Varsity Jacket Vintage</div>
                                 </div>
-                                <div class="d-flex align-items-center gap-3">
-                                    <x-category-vector type="pria" />
-                                    <div class="min-w-0">
-                                        <div class="fw-bold text-dark text-truncate">Outerwear &amp; Streetwear</div>
-                                        <div class="small text-secondary text-truncate">Siap kirim atau ketemuan hari ini</div>
+                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--front">
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                        <span class="reloo-hero-verified-badge">✓ Verified Seller</span>
+                                        <span class="reloo-hero-price-tag">Rp 145.000</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <x-category-vector type="pria" />
+                                        <div class="min-w-0">
+                                            <div class="fw-bold text-dark">Outerwear &amp; Streetwear</div>
+                                            <div class="small text-secondary">Kondisi 9.5/10 • COD Kampus PCR hari ini</div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -56,16 +65,25 @@
                             </div>
                         </div>
                         <div class="reloo-hero-visual" aria-hidden="true">
-                            <div class="reloo-hero-editorial-card">
-                                <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span class="badge rounded-pill text-bg-warning">Best Value</span>
-                                    <span class="small text-secondary">Nego Tipis</span>
+                            <div class="reloo-hero-preview-stack">
+                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--back">
+                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                        <span class="badge rounded-pill text-bg-warning">Best Value</span>
+                                        <span class="reloo-hero-price-tag">Rp 85.000</span>
+                                    </div>
+                                    <div class="small fw-semibold text-dark">Tote Bag Kanvas Kuliah</div>
                                 </div>
-                                <div class="d-flex align-items-center gap-3">
-                                    <x-category-vector type="sepatu" />
-                                    <div class="min-w-0">
-                                        <div class="fw-bold text-dark text-truncate">Sneakers &amp; Tas Kuliah</div>
-                                        <div class="small text-secondary text-truncate">Cek fisik langsung saat COD</div>
+                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--front">
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                        <span class="reloo-hero-verified-badge">✓ Verified Seller</span>
+                                        <span class="reloo-hero-price-tag">Rp 120.000</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <x-category-vector type="sepatu" />
+                                        <div class="min-w-0">
+                                            <div class="fw-bold text-dark">Sneakers &amp; Tas Kuliah</div>
+                                            <div class="small text-secondary">Bisa nego tipis &amp; cek fisik langsung saat COD</div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -85,20 +103,29 @@
                                 @if (!auth()->check() || auth()->user()->role === \App\Enums\UserRole::User)
                                     <a href="{{ route('my-products.create') }}" class="btn btn-primary px-4">Jual Barang</a>
                                 @endif
-                                <a href="{{ route('catalog.index') }}" class="btn btn-outline-primary px-4">Lihat Produk</a>
+                                <a href="{{ route('catalog.index') }}" class="btn btn-outline-primary px-4 hover-underline-slide">Lihat Produk</a>
                             </div>
                         </div>
                         <div class="reloo-hero-visual" aria-hidden="true">
-                            <div class="reloo-hero-editorial-card">
-                                <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span class="small fw-bold" style="color: var(--color-success);">✓ Verified Seller</span>
-                                    <span class="small text-secondary">Gratis Listing</span>
+                            <div class="reloo-hero-preview-stack">
+                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--back">
+                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                        <span class="reloo-hero-verified-badge">✓ Verified Seller</span>
+                                        <span class="reloo-hero-price-tag">0% Fee</span>
+                                    </div>
+                                    <div class="small fw-semibold text-dark">Pasang Iklan dalam 1 Menit</div>
                                 </div>
-                                <div class="d-flex align-items-center gap-3">
-                                    <x-category-vector type="tas" />
-                                    <div class="min-w-0">
-                                        <div class="fw-bold text-dark text-truncate">Upload &amp; Nego Langsung</div>
-                                        <div class="small text-secondary text-truncate">Aman sesama komunitas kampus</div>
+                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--front">
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                        <span class="reloo-hero-verified-badge">✓ Verified Seller</span>
+                                        <span class="reloo-hero-price-tag">Gratis Listing</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <x-category-vector type="tas" />
+                                        <div class="min-w-0">
+                                            <div class="fw-bold text-dark">Upload &amp; Nego Langsung</div>
+                                            <div class="small text-secondary">Aman sesama komunitas kampus</div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -153,10 +180,10 @@
             }
         @endphp
 
-        <section aria-labelledby="explore-categories-heading">
+        <section aria-labelledby="explore-categories-heading" class="reloo-explore-section">
             <div class="reloo-section-title-row">
                 <h2 id="explore-categories-heading">Jelajahi kategori</h2>
-                <a href="{{ route('catalog.index') }}" class="small fw-bold text-decoration-none" style="color: var(--reloo-green);">Semua kategori &rarr;</a>
+                <a href="{{ route('catalog.index') }}" class="small fw-bold text-decoration-none hover-underline-slide" style="color: var(--reloo-green);">Semua kategori &rarr;</a>
             </div>
 
             <div class="reloo-cat-carousel-wrap" data-reloo-cat-carousel>

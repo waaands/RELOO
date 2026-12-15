@@ -68,12 +68,60 @@ button,
 .reloo-sell-button,
 .reloo-btn-primary,
 .reloo-btn-secondary,
-.reloo-cat-item {
+.reloo-btn-daftar,
+.reloo-cat-item,
+.reloo-nav-search-loc,
+.form-select {
     transition:
-        background-color 180ms var(--ease-reloo),
-        border-color 180ms var(--ease-reloo),
-        color 180ms var(--ease-reloo),
-        transform 160ms var(--ease-reloo) !important;
+        background-color 280ms var(--ease-reloo),
+        border-color 280ms var(--ease-reloo),
+        color 280ms var(--ease-reloo),
+        box-shadow 280ms var(--ease-reloo),
+        transform 280ms var(--ease-reloo) !important;
+}
+
+/* Dynamic Sliding Underline Utility */
+.hover-underline-slide {
+    position: relative;
+}
+
+.hover-underline-slide:not(.btn) {
+    display: inline-block;
+}
+
+.hover-underline-slide::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    background-color: #2D6A4F;
+    border-radius: 999px;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 300ms var(--ease-reloo);
+    pointer-events: none;
+}
+
+.btn.hover-underline-slide::after {
+    left: .9rem;
+    right: .9rem;
+    bottom: 4px;
+}
+
+.hover-underline-slide:hover::after,
+.hover-underline-slide:focus-visible::after {
+    transform: scaleX(1);
+}
+
+.reloo-chevron {
+    transition: transform 300ms var(--ease-reloo);
+    flex-shrink: 0;
+}
+
+[aria-expanded="true"] .reloo-chevron {
+    transform: rotate(180deg);
 }
 
 .btn,
@@ -89,9 +137,12 @@ button,
 }
 
 .btn:active:not(:disabled),
-.reloo-filter-chip:active,
-.reloo-sell-button:active {
+.reloo-filter-chip:active {
     transform: scale(0.98) !important;
+}
+
+.reloo-sell-button:active {
+    transform: scale(0.97) !important;
 }
 
 .btn {
@@ -114,11 +165,33 @@ button,
 
 .btn-primary:hover,
 .btn-primary:focus-visible,
-.reloo-btn-primary:hover,
-.reloo-sell-button:hover {
+.reloo-btn-primary:hover {
     background-color: var(--reloo-green-dark) !important;
     border-color: var(--reloo-green-dark) !important;
     color: #FFFFFF !important;
+}
+
+.reloo-sell-button:hover,
+.reloo-sell-button:focus-visible {
+    background-color: #245640 !important;
+    border-color: #245640 !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 16px -4px rgba(45, 106, 79, 0.38) !important;
+}
+
+.reloo-btn-daftar {
+    background-color: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    color: #1F2937 !important;
+    font-weight: 600;
+}
+
+.reloo-btn-daftar:hover,
+.reloo-btn-daftar:focus-visible {
+    background-color: #EFF6F1 !important;
+    border-color: #2D6A4F !important;
+    color: #2D6A4F !important;
 }
 
 .btn-outline-primary {
@@ -250,14 +323,45 @@ button,
 .reloo-nav-search-loc {
     display: inline-flex;
     align-items: center;
-    gap: .25rem;
-    padding: .2rem .55rem;
+    gap: .3rem;
+    padding: .25rem .6rem;
+    border: 0;
     border-left: 1px solid var(--border-subtle);
+    background: transparent;
     color: var(--text-secondary);
     font-size: .75rem;
     font-weight: 600;
     white-space: nowrap;
     flex-shrink: 0;
+    cursor: pointer;
+    border-radius: .35rem;
+}
+
+.reloo-nav-search-loc:hover,
+.reloo-nav-search-loc[aria-expanded="true"] {
+    color: var(--reloo-green);
+    background: var(--reloo-green-pale);
+}
+
+.reloo-dropdown-menu {
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: .75rem !important;
+    box-shadow: var(--shadow-dropdown) !important;
+    min-width: 12.5rem;
+}
+
+.reloo-dropdown-menu .dropdown-item {
+    font-size: .83rem;
+    font-weight: 550;
+    padding: .45rem .7rem;
+    transition: background-color 220ms var(--ease-reloo), color 220ms var(--ease-reloo);
+}
+
+.reloo-dropdown-menu .dropdown-item:hover,
+.reloo-dropdown-menu .dropdown-item.is-selected {
+    background-color: var(--reloo-green-pale);
+    color: var(--reloo-green-dark);
+    font-weight: 650;
 }
 
 .reloo-nav-search-submit {
@@ -417,7 +521,7 @@ button,
 /* 4. Compact Editorial Hero Carousel + Auto-Progress Bar ------------------ */
 .reloo-landing-container {
     max-width: 1240px;
-    padding-top: 1rem;
+    padding-top: 1.25rem;
     padding-bottom: 3rem;
 }
 
@@ -427,11 +531,13 @@ button,
     overflow: hidden;
     border: 1px solid var(--reloo-green-light);
     background: var(--reloo-green-pale);
-    margin-bottom: 1.5rem;
+    min-height: 380px;
+    margin-bottom: 2rem;
 }
 
 .reloo-hero-track {
     display: flex;
+    min-height: 380px;
     transition: transform 480ms var(--ease-reloo);
     will-change: transform;
 }
@@ -439,11 +545,24 @@ button,
 .reloo-hero-slide {
     flex: 0 0 100%;
     width: 100%;
+    min-height: 380px;
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, .75fr);
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr);
     align-items: center;
-    gap: 1.5rem;
-    padding: clamp(1.25rem, 2.8vw, 2.15rem) clamp(1.25rem, 3vw, 2.5rem);
+    gap: 2rem;
+    padding: 3rem 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .reloo-hero-carousel,
+    .reloo-hero-track,
+    .reloo-hero-slide {
+        min-height: 430px;
+    }
+
+    .reloo-hero-slide {
+        padding: 4rem 3rem;
+    }
 }
 
 .reloo-hero-pill {
@@ -484,35 +603,92 @@ button,
 .reloo-hero-visual {
     display: flex;
     justify-content: flex-end;
+    pointer-events: none;
+}
+
+.reloo-hero-preview-stack {
+    position: relative;
+    width: min(100%, 22.5rem);
+    padding-top: 1.35rem;
+    padding-left: .95rem;
 }
 
 .reloo-hero-editorial-card {
-    width: min(100%, 20rem);
-    padding: 1rem 1.1rem;
-    border-radius: .875rem;
+    width: 100%;
+    padding: 1.05rem 1.2rem;
+    border-radius: .95rem;
     background: #FFFFFF;
     border: 1px solid var(--reloo-green-light);
+    box-shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(45, 106, 79, 0.08);
+}
+
+.reloo-hero-editorial-card--back {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 1.5rem;
+    padding: .75rem 1rem;
+    background: rgba(255, 255, 255, 0.86);
+    transform: rotate(-2.5deg);
+    box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.08);
+    z-index: 1;
+}
+
+.reloo-hero-editorial-card--front {
+    position: relative;
+    z-index: 2;
+}
+
+.reloo-hero-verified-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    padding: .18rem .55rem;
+    border-radius: 999px;
+    background: var(--reloo-green-pale);
+    color: var(--color-success);
+    font-size: .7rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.reloo-hero-price-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: .2rem .6rem;
+    border-radius: 999px;
+    background: #2D6A4F;
+    color: #FFFFFF;
+    font-size: .72rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .reloo-hero-ctrl {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 2.15rem;
-    height: 2.15rem;
+    width: 2.35rem;
+    height: 2.35rem;
     border-radius: 50%;
     border: 1px solid var(--border-subtle);
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.94);
     color: var(--text-primary);
     display: grid;
     place-items: center;
     opacity: 0;
-    z-index: 4;
+    pointer-events: none;
+    z-index: 6;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+    transition: opacity 280ms var(--ease-reloo), background-color 280ms var(--ease-reloo), border-color 280ms var(--ease-reloo), color 280ms var(--ease-reloo), transform 280ms var(--ease-reloo) !important;
 }
 
 .reloo-hero-carousel:hover .reloo-hero-ctrl,
 .reloo-hero-ctrl:focus-visible {
     opacity: 1;
+    pointer-events: auto;
 }
 
 .reloo-hero-ctrl--prev { left: .65rem; }
@@ -525,25 +701,26 @@ button,
 
 .reloo-hero-dots {
     position: absolute;
-    bottom: .75rem;
-    right: 1.25rem;
+    bottom: .9rem;
+    right: 1.35rem;
     display: flex;
-    gap: .35rem;
-    z-index: 4;
+    gap: .4rem;
+    z-index: 6;
 }
 
 .reloo-hero-dot {
-    width: .45rem;
-    height: .45rem;
+    width: .5rem;
+    height: .5rem;
     padding: 0;
     border: 0;
     border-radius: 999px;
     background: rgba(45, 106, 79, 0.25);
-    transition: width 240ms var(--ease-reloo), background-color 200ms var(--ease-reloo);
+    cursor: pointer;
+    transition: width 280ms var(--ease-reloo), background-color 280ms var(--ease-reloo);
 }
 
 .reloo-hero-dot.is-active {
-    width: 1.35rem;
+    width: 1.45rem;
     background: var(--reloo-green);
 }
 
@@ -556,6 +733,7 @@ button,
     height: 3px;
     background: rgba(45, 106, 79, 0.14);
     z-index: 5;
+    pointer-events: none;
 }
 
 .reloo-hero-progress__bar {
@@ -586,9 +764,13 @@ button,
     letter-spacing: -.02em;
 }
 
+.reloo-explore-section {
+    margin-bottom: 2.35rem;
+}
+
 .reloo-cat-carousel-wrap {
     position: relative;
-    margin-bottom: 2rem;
+    margin-bottom: 0;
 }
 
 .reloo-cat-carousel-wrap::before,
@@ -644,24 +826,32 @@ button,
     flex-direction: column;
     align-items: center;
     gap: .45rem;
-    padding: .55rem .35rem;
-    border-radius: .75rem;
+    padding: .6rem .4rem;
+    border-radius: .85rem;
     border: 1px solid transparent;
     text-decoration: none;
     color: var(--text-primary);
     text-align: center;
     background: transparent;
     cursor: pointer;
+    transition:
+        transform 300ms var(--ease-reloo),
+        background-color 300ms var(--ease-reloo),
+        border-color 300ms var(--ease-reloo),
+        box-shadow 300ms var(--ease-reloo) !important;
 }
 
-.reloo-cat-item:hover {
-    background: var(--bg-surface);
-    border-color: var(--border-subtle);
+.reloo-cat-item:hover,
+.reloo-cat-item:focus-visible {
+    transform: translateY(-4px);
+    background: #EFF6F1;
+    border-color: #2D6A4F;
+    box-shadow: 0 10px 22px -8px rgba(45, 106, 79, 0.18);
 }
 
 .reloo-cat-item.is-active {
     background: var(--reloo-green-pale);
-    border-color: var(--reloo-green-light);
+    border-color: #2D6A4F;
 }
 
 .reloo-cat-icon-box {
@@ -669,14 +859,17 @@ button,
     height: 4.25rem;
     display: grid;
     place-items: center;
-    transition: transform 280ms var(--ease-reloo);
+    transition: transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .reloo-cat-item:hover .reloo-cat-icon-box {
-    transform: translateY(-4px) rotate(3deg);
+    transform: translateY(-3px) rotate(-4deg) scale(1.06);
 }
 
 .reloo-cat-label {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 2px;
     color: var(--text-primary);
     font-size: .78rem;
     font-weight: 600;
@@ -685,11 +878,34 @@ button,
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    transition: color 280ms var(--ease-reloo);
+}
+
+.reloo-cat-label::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background-color: #2D6A4F;
+    border-radius: 999px;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 300ms var(--ease-reloo);
+    pointer-events: none;
 }
 
 .reloo-cat-item.is-active .reloo-cat-label,
-.reloo-cat-item:hover .reloo-cat-label {
+.reloo-cat-item:hover .reloo-cat-label,
+.reloo-cat-item:focus-visible .reloo-cat-label {
     color: var(--reloo-green);
+}
+
+.reloo-cat-item:hover .reloo-cat-label::after,
+.reloo-cat-item:focus-visible .reloo-cat-label::after,
+.reloo-cat-item.is-active .reloo-cat-label::after {
+    transform: scaleX(1);
 }
 
 .reloo-cat-arrow {
@@ -705,13 +921,17 @@ button,
     display: grid;
     place-items: center;
     opacity: 0;
-    z-index: 3;
+    pointer-events: none;
+    z-index: 4;
+    cursor: pointer;
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+    transition: opacity 280ms var(--ease-reloo), background-color 280ms var(--ease-reloo), border-color 280ms var(--ease-reloo), color 280ms var(--ease-reloo) !important;
 }
 
 .reloo-cat-carousel-wrap:hover .reloo-cat-arrow,
 .reloo-cat-arrow:focus-visible {
     opacity: 1;
+    pointer-events: auto;
 }
 
 .reloo-cat-arrow--prev { left: -.25rem; }
@@ -933,6 +1153,7 @@ button,
     font-size: .66rem;
     font-weight: 700;
     z-index: 2;
+    pointer-events: none;
 }
 
 .product-card-condition-badge--like-new {
@@ -958,6 +1179,7 @@ button,
     font-size: .66rem;
     font-weight: 700;
     z-index: 2;
+    pointer-events: none;
 }
 
 .product-card-body {

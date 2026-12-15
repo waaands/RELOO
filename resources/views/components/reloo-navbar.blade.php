@@ -14,10 +14,11 @@
             </a>
 
             <div class="dropdown d-none d-md-block">
-                <button class="reloo-cat-dropdown-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    Kategori
+                <button class="reloo-cat-dropdown-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span>Kategori</span>
+                    <svg class="reloo-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 </button>
-                <ul class="dropdown-menu p-2">
+                <ul class="dropdown-menu reloo-dropdown-menu p-2">
                     <li><a class="dropdown-item rounded-2" href="{{ route('catalog.index') }}">Semua Kategori</a></li>
                     <li><a class="dropdown-item rounded-2" href="{{ route('catalog.index', ['q' => 'pria']) }}">Fesyen Pria</a></li>
                     <li><a class="dropdown-item rounded-2" href="{{ route('catalog.index', ['q' => 'wanita']) }}">Fesyen Wanita</a></li>
@@ -40,10 +41,20 @@
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
                     <label class="visually-hidden" for="reloo-global-search">Cari di RELOO</label>
                     <input id="reloo-global-search" name="q" type="search" value="{{ request('q') }}" autocomplete="off" placeholder="Cari jaket vintage, sneakers, kamera, atau merek..." data-reloo-search-input>
-                    <span class="reloo-nav-search-loc d-none d-xl-inline-flex" title="Area COD Kampus PCR">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.5"/></svg>
-                        Kampus PCR
-                    </span>
+                    <div class="dropdown d-none d-xl-inline-flex">
+                        <button class="reloo-nav-search-loc" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Pilih Area COD Kampus PCR" data-reloo-location-btn>
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.5"/></svg>
+                            <span data-reloo-location-label>Kampus PCR</span>
+                            <svg class="reloo-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end reloo-dropdown-menu p-2">
+                            <li class="px-2 py-1 small fw-bold text-secondary">Titik COD Kampus</li>
+                            <li><button type="button" class="dropdown-item rounded-2 is-selected" data-reloo-location-option="Kampus PCR">Semua Area Kampus PCR</button></li>
+                            <li><button type="button" class="dropdown-item rounded-2" data-reloo-location-option="Lobi Utama PCR">Lobi Gedung Utama PCR</button></li>
+                            <li><button type="button" class="dropdown-item rounded-2" data-reloo-location-option="Gazebo & Kantin">Gazebo &amp; Kantin PCR</button></li>
+                            <li><button type="button" class="dropdown-item rounded-2" data-reloo-location-option="Masjid Kampus">Masjid Kampus PCR</button></li>
+                        </ul>
+                    </div>
                     <button class="reloo-nav-search-submit" type="submit">Cari</button>
                 </form>
 
@@ -60,9 +71,9 @@
                 </a>
 
                 @guest
-                    <a @class(['nav-link px-2', 'active' => request()->routeIs('login')]) href="{{ route('login') }}"
+                    <a @class(['nav-link reloo-nav-login-link hover-underline-slide px-2', 'active' => request()->routeIs('login')]) href="{{ route('login') }}"
                         @if (request()->routeIs('login')) aria-current="page" @endif>Masuk</a>
-                    <a class="btn btn-outline-primary btn-sm px-3" href="{{ route('register') }}">Daftar</a>
+                    <a class="btn reloo-btn-daftar btn-sm px-3" href="{{ route('register') }}">Daftar</a>
                     <a class="btn reloo-sell-button ms-lg-1" href="{{ route('login') }}">Jual Barang</a>
                 @else
                     @if ($isMarketplaceUser)

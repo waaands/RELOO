@@ -545,7 +545,7 @@ function initializeFilterSkeleton() {
         grid.replaceChildren(fragments);
     };
 
-    document.querySelectorAll('.reloo-filter-chip, .reloo-pagination a').forEach((link) => {
+    document.querySelectorAll('a.reloo-filter-chip, .reloo-pagination a').forEach((link) => {
         link.addEventListener('click', (event) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey) return;
             showSkeletons();
@@ -630,11 +630,27 @@ function initializeHeroCarousel() {
         rafId = window.requestAnimationFrame(tick);
     };
 
-    prev?.addEventListener('click', () => goTo(current - 1));
-    next?.addEventListener('click', () => goTo(current + 1));
-    dots.forEach((dot) => {
-        dot.addEventListener('click', () => goTo(Number(dot.dataset.heroDot) || 0));
-    });
+    const handleControlClick = (event) => {
+        const prevBtn = event.target.closest('[data-hero-prev]');
+        if (prevBtn && carousel.contains(prevBtn)) {
+            event.preventDefault();
+            goTo(current - 1);
+            return;
+        }
+        const nextBtn = event.target.closest('[data-hero-next]');
+        if (nextBtn && carousel.contains(nextBtn)) {
+            event.preventDefault();
+            goTo(current + 1);
+            return;
+        }
+        const dotBtn = event.target.closest('[data-hero-dot]');
+        if (dotBtn && carousel.contains(dotBtn)) {
+            event.preventDefault();
+            goTo(Number(dotBtn.dataset.heroDot) || 0);
+        }
+    };
+
+    document.addEventListener('click', handleControlClick);
 
     const pause = () => {
         if (paused) return;
@@ -679,8 +695,19 @@ function initializeCategoryCarousel() {
     };
 
     const scrollStep = () => Math.max(240, track.clientWidth * 0.72);
-    prev?.addEventListener('click', () => track.scrollBy({ left: -scrollStep(), behavior: 'smooth' }));
-    next?.addEventListener('click', () => track.scrollBy({ left: scrollStep(), behavior: 'smooth' }));
+    document.addEventListener('click', (event) => {
+        const prevBtn = event.target.closest('[data-cat-prev]');
+        if (prevBtn && wrap.contains(prevBtn)) {
+            event.preventDefault();
+            track.scrollBy({ left: -scrollStep(), behavior: 'smooth' });
+            return;
+        }
+        const nextBtn = event.target.closest('[data-cat-next]');
+        if (nextBtn && wrap.contains(nextBtn)) {
+            event.preventDefault();
+            track.scrollBy({ left: scrollStep(), behavior: 'smooth' });
+        }
+    });
     track.addEventListener('scroll', syncFades, { passive: true });
     window.addEventListener('resize', syncFades, { passive: true });
     syncFades();
@@ -892,19 +919,26 @@ function initializeLiveProductFilter() {
     const grid = document.querySelector('[data-reloo-live-grid]');
     if (!grid) return;
 
-    const cards = Array.from(grid.querySelectorAll('[data-product-card]'));
+    const getCards = () => Array.from(grid.querySelectorAll('[data-product-card]'));
     const countEl = document.querySelector('[data-reloo-result-count]');
     const emptyEl = document.querySelector('[data-reloo-filter-empty]');
-    const catButtons = Array.from(document.querySelectorAll('[data-cat-filter]'));
-    const pillButtons = Array.from(document.querySelectorAll('[data-pill-filter]'));
     const sortSelect = document.querySelector('[data-reloo-live-sort]');
-    const resetBtn = document.querySelector('[data-reloo-filter-reset]');
 
     let activeCat = 'all';
     let activePill = 'all';
 
-    const applyFilterAndSort = () => {
+    const syncCount = (count) => {
+        if (countEl) countEl.textContent = `${count} barang aktif`;
+    };
+
+    const applyFilterAndSort = (animate = true) => {
+        const cards = getCards();
+        const catButtons = Array.from(document.querySelectorAll('[data-cat-filter]'));
+        const pillButtons = Array.from(document.querySelectorAll('[data-pill-filter]'));
         const sortBy = sortSelect?.value || 'latest';
+
+        catButtons.forEach((b) => b.classList.toggle('is-active', (b.dataset.catFilter || 'all') === activeCat));
+        pillButtons.forEach((b) => b.classList.toggle('is-active', (b.dataset.pillFilter || 'all') === activePill));
 
         const visibleCards = cards.filter((card) => {
             const title = card.dataset.title || '';
@@ -934,42 +968,78 @@ function initializeLiveProductFilter() {
             return timeB - timeA;
         });
 
-        cards.forEach((card) => { card.hidden = true; });
-        visibleCards.forEach((card) => {
+        cards.forEach((card) => {
+            card.hidden = true;
+            card.classList.remove('reloo-animate-in');
+            card.style.animationDelay = '';
+        });
+
+        visibleCards.forEach((card, index) => {
             card.hidden = false;
+            if (animate) {
+                card.style.animationDelay = `${Math.min(index, 12) * 35}ms`;
+                void card.offsetWidth;
+                card.classList.add('reloo-animate-in');
+            }
             grid.append(card);
         });
 
-        if (countEl) countEl.textContent = `${visibleCards.length} barang aktif`;
+        syncCount(visibleCards.length);
         if (emptyEl) emptyEl.hidden = visibleCards.length > 0;
         grid.hidden = visibleCards.length === 0;
     };
 
-    catButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-            activeCat = btn.dataset.catFilter || 'all';
-            catButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
-            applyFilterAndSort();
-        });
+    syncCount(getCards().length);
+
+    document.addEventListener('click', (event) => {
+        const catBtn = event.target.closest('[data-cat-filter]');
+        if (catBtn) {
+            event.preventDefault();
+            activeCat = catBtn.dataset.catFilter || 'all';
+            applyFilterAndSort(true);
+            return;
+        }
+
+        const pillBtn = event.target.closest('[data-pill-filter]');
+        if (pillBtn) {
+            event.preventDefault();
+            activePill = pillBtn.dataset.pillFilter || 'all';
+            applyFilterAndSort(true);
+            return;
+        }
+
+        const resetBtn = event.target.closest('[data-reloo-filter-reset]');
+        if (resetBtn) {
+            event.preventDefault();
+            activeCat = 'all';
+            activePill = 'all';
+            if (sortSelect) sortSelect.value = 'latest';
+            applyFilterAndSort(true);
+        }
     });
 
-    pillButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-            activePill = btn.dataset.pillFilter || 'all';
-            pillButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
-            applyFilterAndSort();
-        });
+    document.addEventListener('change', (event) => {
+        if (event.target.matches('[data-reloo-live-sort]')) {
+            applyFilterAndSort(true);
+        }
     });
+}
 
-    sortSelect?.addEventListener('change', applyFilterAndSort);
-
-    resetBtn?.addEventListener('click', () => {
-        activeCat = 'all';
-        activePill = 'all';
-        if (sortSelect) sortSelect.value = 'latest';
-        catButtons.forEach((b) => b.classList.toggle('is-active', b.dataset.catFilter === 'all'));
-        pillButtons.forEach((b) => b.classList.toggle('is-active', b.dataset.pillFilter === 'all'));
-        applyFilterAndSort();
+/**
+ * Interactive Kampus PCR COD Location Selector in Navbar.
+ */
+function initializeLocationSelector() {
+    document.addEventListener('click', (event) => {
+        const option = event.target.closest('[data-reloo-location-option]');
+        if (!option) return;
+        event.preventDefault();
+        const label = option.dataset.relooLocationOption || 'Kampus PCR';
+        const labelEl = document.querySelector('[data-reloo-location-label]');
+        if (labelEl) labelEl.textContent = label;
+        document.querySelectorAll('[data-reloo-location-option]').forEach((el) => {
+            el.classList.toggle('is-selected', el === option);
+        });
+        showRelooToast(`Area COD dipilih: ${label}`);
     });
 }
 
@@ -1231,6 +1301,7 @@ if (document.readyState === 'loading') {
         initializeCategoryCarousel();
         initializeLiveSearch();
         initializeLiveProductFilter();
+        initializeLocationSelector();
         initializeWishlistToggle();
         initializeQuickViewAndRecent();
     }, { once: true });
@@ -1242,6 +1313,7 @@ if (document.readyState === 'loading') {
     initializeCategoryCarousel();
     initializeLiveSearch();
     initializeLiveProductFilter();
+    initializeLocationSelector();
     initializeWishlistToggle();
     initializeQuickViewAndRecent();
 }
