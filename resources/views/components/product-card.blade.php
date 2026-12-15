@@ -98,6 +98,10 @@
         <span class="product-card-condition-badge {{ $isLikeNew ? 'product-card-condition-badge--like-new' : 'product-card-condition-badge--vintage' }}">
             {{ $conditionLabel }}
         </span>
+
+        <button type="button" class="product-card-media-quickview d-none d-md-inline-flex" data-quickview-trigger data-product-id="{{ $product->id }}" aria-label="Intip cepat {{ $product->title }}">
+            Intip
+        </button>
     </div>
 
     {{-- Detail Produk --}}

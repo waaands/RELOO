@@ -14,29 +14,60 @@
             </a>
 
             <div class="dropdown d-none d-md-block">
-                <button class="reloo-cat-dropdown-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <button @class(['reloo-cat-dropdown-btn', 'is-active' => request()->routeIs('catalog.index')]) type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <span>Kategori</span>
                     <svg class="reloo-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 </button>
-                <ul class="dropdown-menu reloo-dropdown-menu p-2">
-                    <li><a class="dropdown-item rounded-2" href="{{ route('catalog.index') }}">Semua Kategori</a></li>
-                    <li><a class="dropdown-item rounded-2" href="{{ route('catalog.index', ['q' => 'pria']) }}">Fesyen Pria</a></li>
-                    <li><a class="dropdown-item rounded-2" href="{{ route('catalog.index', ['q' => 'wanita']) }}">Fesyen Wanita</a></li>
-                    <li><a class="dropdown-item rounded-2" href="{{ route('catalog.index', ['q' => 'sneakers']) }}">Sepatu &amp; Sneakers</a></li>
-                    <li><a class="dropdown-item rounded-2" href="{{ route('catalog.index', ['q' => 'tas']) }}">Tas &amp; Aksesori</a></li>
-                    <li><a class="dropdown-item rounded-2" href="{{ route('catalog.index', ['condition' => 'baru_dengan_tag']) }}">Like New / Baru</a></li>
-                </ul>
+                <div class="dropdown-menu reloo-dropdown-menu reloo-mega-dropdown p-2">
+                    <div class="reloo-mega-grid">
+                        <a class="dropdown-item reloo-mega-item rounded-2" href="{{ route('catalog.index') }}">
+                            <span class="reloo-mega-icon"><x-category-vector type="untukmu" /></span>
+                            <span>Semua Kategori</span>
+                        </a>
+                        <a class="dropdown-item reloo-mega-item rounded-2" href="{{ route('catalog.index', ['q' => 'pria']) }}">
+                            <span class="reloo-mega-icon"><x-category-vector type="pria" /></span>
+                            <span>Fesyen Pria</span>
+                        </a>
+                        <a class="dropdown-item reloo-mega-item rounded-2" href="{{ route('catalog.index', ['q' => 'wanita']) }}">
+                            <span class="reloo-mega-icon"><x-category-vector type="wanita" /></span>
+                            <span>Fesyen Wanita</span>
+                        </a>
+                        <a class="dropdown-item reloo-mega-item rounded-2" href="{{ route('catalog.index', ['q' => 'sneakers']) }}">
+                            <span class="reloo-mega-icon"><x-category-vector type="sepatu" /></span>
+                            <span>Sepatu &amp; Sneakers</span>
+                        </a>
+                        <a class="dropdown-item reloo-mega-item rounded-2" href="{{ route('catalog.index', ['q' => 'tas']) }}">
+                            <span class="reloo-mega-icon"><x-category-vector type="tas" /></span>
+                            <span>Tas &amp; Aksesori</span>
+                        </a>
+                        <a class="dropdown-item reloo-mega-item rounded-2" href="{{ route('catalog.index', ['condition' => 'baru_dengan_tag']) }}">
+                            <span class="reloo-mega-icon"><x-category-vector type="branded" /></span>
+                            <span>Like New / Baru</span>
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation"
-            aria-controls="mainNavigation" aria-expanded="false" aria-label="Buka navigasi">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+        <div class="d-flex align-items-center gap-1 d-lg-none ms-auto">
+            <button class="reloo-nav-icon-btn" type="button" data-reloo-mobile-search-toggle aria-expanded="false" aria-controls="relooMobileSearchBar" aria-label="Buka pencarian">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            </button>
+            <a class="reloo-nav-icon-btn" href="{{ route('catalog.index') }}" aria-label="Wishlist" title="Wishlist Saya" data-reloo-wishlist-link>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20.8 8.8c0 5.1-8.8 10-8.8 10s-8.8-4.9-8.8-10A4.8 4.8 0 0 1 12 6.4a4.8 4.8 0 0 1 8.8 2.4Z"/>
+                </svg>
+                <span class="reloo-nav-badge" data-reloo-wishlist-count hidden>0</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation"
+                aria-controls="mainNavigation" aria-expanded="false" aria-label="Buka navigasi">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
 
         <div class="collapse navbar-collapse gap-2 gap-lg-3" id="mainNavigation">
-            {{-- Center: Wide Interactive Search Bar + Live Autocomplete & History --}}
-            <div class="reloo-search-wrap my-2 my-lg-0 mx-lg-auto" data-reloo-search-wrap>
+            {{-- Center: Wide Interactive Search Bar + Live Autocomplete & History (Desktop) --}}
+            <div class="reloo-search-wrap d-none d-lg-block my-2 my-lg-0 mx-lg-auto" data-reloo-search-wrap>
                 <form class="reloo-nav-search-bar" method="GET" action="{{ route('catalog.index') }}" role="search" data-reloo-search-form>
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
                     <label class="visually-hidden" for="reloo-global-search">Cari di RELOO</label>
@@ -63,7 +94,7 @@
 
             {{-- Right: Wishlist, Chat, Cart, Notifications, Profile & "Jual Barang" --}}
             <div class="navbar-nav ms-auto align-items-lg-center gap-1 py-2 py-lg-0">
-                <a class="reloo-nav-icon-btn" href="{{ route('catalog.index') }}" aria-label="Wishlist" title="Wishlist Saya" data-reloo-wishlist-link>
+                <a class="reloo-nav-icon-btn d-none d-lg-inline-grid" href="{{ route('catalog.index') }}" aria-label="Wishlist" title="Wishlist Saya" data-reloo-wishlist-link>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M20.8 8.8c0 5.1-8.8 10-8.8 10s-8.8-4.9-8.8-10A4.8 4.8 0 0 1 12 6.4a4.8 4.8 0 0 1 8.8 2.4Z"/>
                     </svg>
@@ -184,6 +215,16 @@
                     @endif
                 @endguest
             </div>
+        </div>
+
+        {{-- Mobile Expandable Search Bar (< 992px) --}}
+        <div class="reloo-mobile-search-panel d-lg-none w-100" id="relooMobileSearchBar" data-reloo-mobile-search-panel hidden>
+            <form class="reloo-nav-search-bar mt-2" method="GET" action="{{ route('catalog.index') }}" role="search">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                <label class="visually-hidden" for="reloo-mobile-search">Cari di RELOO</label>
+                <input id="reloo-mobile-search" name="q" type="search" value="{{ request('q') }}" autocomplete="off" placeholder="Cari jaket vintage, sneakers, atau merek..." data-reloo-mobile-search-input>
+                <button class="reloo-nav-search-submit" type="submit">Cari</button>
+            </form>
         </div>
     </div>
 </nav>

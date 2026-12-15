@@ -231,11 +231,19 @@ button,
 /* 3. Sticky Navbar & Live Search Autocomplete ----------------------------- */
 .navbar-reloo {
     min-height: 4.25rem;
-    background: rgba(255, 255, 255, 0.96) !important;
-    backdrop-filter: blur(10px) !important;
-    -webkit-backdrop-filter: blur(10px) !important;
+    background: rgba(255, 255, 255, 0.90) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
     border-bottom: 1px solid var(--border-subtle) !important;
     z-index: 1030;
+}
+
+.reloo-mobile-search-panel[hidden] {
+    display: none !important;
+}
+
+.reloo-mobile-search-panel {
+    animation: relooFadeSlideUp 220ms var(--ease-reloo) both;
 }
 
 .reloo-brand-logo {
@@ -530,14 +538,27 @@ button,
     border-radius: 1rem;
     overflow: hidden;
     border: 1px solid var(--reloo-green-light);
-    background: var(--reloo-green-pale);
-    min-height: 380px;
+    background: linear-gradient(135deg, #EFF6F1 0%, #F8FAFC 100%);
+    min-height: 400px;
     margin-bottom: 2rem;
 }
 
+.reloo-hero-carousel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(#2D6A4F 1px, transparent 1px);
+    background-size: 22px 22px;
+    opacity: 0.04;
+    pointer-events: none;
+    z-index: 0;
+}
+
 .reloo-hero-track {
+    position: relative;
+    z-index: 1;
     display: flex;
-    min-height: 380px;
+    min-height: 400px;
     transition: transform 480ms var(--ease-reloo);
     will-change: transform;
 }
@@ -545,23 +566,23 @@ button,
 .reloo-hero-slide {
     flex: 0 0 100%;
     width: 100%;
-    min-height: 380px;
+    min-height: 400px;
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, .9fr);
     align-items: center;
     gap: 2rem;
     padding: 3rem 1.5rem;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 992px) {
     .reloo-hero-carousel,
     .reloo-hero-track,
     .reloo-hero-slide {
-        min-height: 430px;
+        min-height: 450px;
     }
 
     .reloo-hero-slide {
-        padding: 4rem 3rem;
+        padding: 3.75rem 3rem;
     }
 }
 
@@ -608,9 +629,9 @@ button,
 
 .reloo-hero-preview-stack {
     position: relative;
-    width: min(100%, 22.5rem);
-    padding-top: 1.35rem;
-    padding-left: .95rem;
+    width: min(100%, 23rem);
+    padding-top: 3.35rem;
+    padding-left: 1.35rem;
 }
 
 .reloo-hero-editorial-card {
@@ -620,23 +641,38 @@ button,
     background: #FFFFFF;
     border: 1px solid var(--reloo-green-light);
     box-shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(45, 106, 79, 0.08);
+    transition: transform 280ms var(--ease-reloo);
+    will-change: transform;
+}
+
+.reloo-hero-editorial-card--back-2 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 2.5rem;
+    padding: .65rem .95rem;
+    background: rgba(255, 255, 255, 0.78);
+    transform: translate(var(--hero-px, 0px), var(--hero-py, 0px)) rotate(-4.5deg);
+    box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.07);
+    z-index: 1;
 }
 
 .reloo-hero-editorial-card--back {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 1.5rem;
+    top: 1.55rem;
+    left: .65rem;
+    right: 1.2rem;
     padding: .75rem 1rem;
-    background: rgba(255, 255, 255, 0.86);
-    transform: rotate(-2.5deg);
-    box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.08);
-    z-index: 1;
+    background: rgba(255, 255, 255, 0.92);
+    transform: translate(var(--hero-px, 0px), var(--hero-py, 0px)) rotate(-2deg);
+    box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.09);
+    z-index: 2;
 }
 
 .reloo-hero-editorial-card--front {
     position: relative;
-    z-index: 2;
+    transform: translate(var(--hero-px, 0px), var(--hero-py, 0px));
+    z-index: 3;
 }
 
 .reloo-hero-verified-badge {
@@ -801,11 +837,12 @@ button,
 
 .reloo-cat-track {
     display: flex;
-    gap: .65rem;
+    gap: .75rem;
     overflow-x: auto;
+    scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
     scrollbar-width: none;
-    padding: .35rem .15rem .5rem;
+    padding: .4rem .15rem .55rem;
     cursor: grab;
     user-select: none;
 }
@@ -821,18 +858,19 @@ button,
 
 .reloo-cat-item {
     flex: 0 0 auto;
-    width: 6.75rem;
+    width: 6.85rem;
+    scroll-snap-align: start;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: .45rem;
-    padding: .6rem .4rem;
-    border-radius: .85rem;
-    border: 1px solid transparent;
+    padding: .65rem .45rem;
+    border-radius: 1rem;
+    border: 1px solid #E2E8F0;
     text-decoration: none;
     color: var(--text-primary);
     text-align: center;
-    background: transparent;
+    background: #FFFFFF;
     cursor: pointer;
     transition:
         transform 300ms var(--ease-reloo),
@@ -942,14 +980,101 @@ button,
     color: #FFFFFF;
 }
 
-/* 6. Filter Bar & Real-Time Product Discovery Grid ----------------------- */
+/* 5B. Editorial Bento Strip (3 Thematic Curation Cards) ------------------- */
+.reloo-bento-strip {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: .85rem;
+    margin-bottom: 2.25rem;
+}
+
+@media (min-width: 768px) {
+    .reloo-bento-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+    }
+}
+
+.reloo-bento-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: .65rem;
+    padding: 1.05rem 1.2rem;
+    border-radius: 1rem;
+    border: 1px solid #D8EADF;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        transform 300ms var(--ease-reloo),
+        border-color 300ms var(--ease-reloo),
+        box-shadow 300ms var(--ease-reloo),
+        background-color 300ms var(--ease-reloo) !important;
+}
+
+.reloo-bento-card--surface {
+    background: #FFFFFF;
+}
+
+.reloo-bento-card--pale {
+    background: #EFF6F1;
+}
+
+.reloo-bento-card:hover,
+.reloo-bento-card:focus-visible {
+    transform: translateY(-3px);
+    border-color: #2D6A4F;
+    box-shadow: var(--shadow-card-hover);
+}
+
+.reloo-bento-eyebrow {
+    display: inline-block;
+    font-size: .7rem;
+    font-weight: 700;
+    color: #245640;
+    letter-spacing: .02em;
+    margin-bottom: .25rem;
+}
+
+.reloo-bento-title {
+    margin: 0 0 .25rem;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #1F2937;
+    letter-spacing: -.015em;
+}
+
+.reloo-bento-desc {
+    margin: 0;
+    font-size: .8rem;
+    line-height: 1.45;
+    color: #64748B;
+}
+
+.reloo-bento-cta {
+    font-size: .78rem;
+    font-weight: 700;
+    color: #2D6A4F;
+}
+
+/* 6. Sticky Frosted Filter Bar & Real-Time Product Discovery Grid --------- */
 .reloo-filter-bar {
+    position: sticky;
+    top: 4.35rem;
+    z-index: 1015;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: .75rem;
-    margin-bottom: 1rem;
+    padding: .65rem .85rem;
+    margin-bottom: 1.15rem;
+    border-radius: .875rem;
+    background: rgba(248, 250, 252, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(226, 232, 240, 0.85);
 }
 
 .reloo-filter-chips {
@@ -986,21 +1111,42 @@ button,
 .reloo-product-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .85rem;
+    gap: .75rem;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 640px) {
     .reloo-product-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 1rem;
     }
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
     .reloo-product-grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 1.05rem;
+        gap: 1.25rem;
     }
+}
+
+@media (min-width: 1280px) {
+    .reloo-product-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 1.25rem;
+    }
+}
+
+/* Scroll Reveal Staggered */
+.reloo-reveal-pending {
+    opacity: 0;
+    transform: translateY(12px);
+}
+
+.is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+        opacity 340ms var(--ease-reloo) var(--reveal-delay, 0ms),
+        transform 340ms var(--ease-reloo) var(--reveal-delay, 0ms);
 }
 
 /* 7. Precision Product Card (Text Hygiene + Dual-Photo Crossfade) --------- */
@@ -1105,12 +1251,47 @@ button,
 }
 
 .product-card:hover .product-card-img-primary {
-    transform: scale(1.03);
+    transform: scale(1.04);
 }
 
 .product-card:hover .product-card-img-secondary {
     opacity: 1;
-    transform: scale(1.03);
+    transform: scale(1.04);
+}
+
+.product-card-media-quickview {
+    position: absolute;
+    right: .5rem;
+    bottom: .5rem;
+    z-index: 3;
+    align-items: center;
+    justify-content: center;
+    padding: .24rem .62rem;
+    border-radius: 999px;
+    border: 1px solid rgba(45, 106, 79, 0.25);
+    background: rgba(255, 255, 255, 0.94);
+    color: #2D6A4F;
+    font-size: .7rem;
+    font-weight: 700;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(4px);
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    transition: opacity 280ms var(--ease-reloo), transform 280ms var(--ease-reloo), background-color 280ms var(--ease-reloo), color 280ms var(--ease-reloo) !important;
+}
+
+.product-card:hover .product-card-media-quickview,
+.product-card-media-quickview:focus-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.product-card-media-quickview:hover {
+    background: #2D6A4F;
+    color: #FFFFFF;
+    border-color: #2D6A4F;
 }
 
 .product-card-wishlist-btn {
@@ -1201,8 +1382,8 @@ button,
     color: var(--text-primary);
     font-size: .84rem;
     font-weight: 600;
-    line-height: 1.4;
-    min-height: 2.35rem;
+    line-height: 1.45;
+    min-height: 2.5rem;
     text-decoration: none;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -1218,7 +1399,7 @@ button,
     margin: .05rem 0 0;
     color: var(--reloo-green) !important;
     font-size: .98rem;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .product-card-footer-meta {
@@ -1427,6 +1608,34 @@ button,
 
 .reloo-drawer.is-open {
     transform: translateX(0);
+}
+
+.reloo-drawer-handle {
+    width: 2.5rem;
+    height: .28rem;
+    border-radius: 999px;
+    background: #CBD5E1;
+    margin: .6rem auto .1rem;
+    flex-shrink: 0;
+}
+
+@media (max-width: 767.98px) {
+    .reloo-drawer {
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-height: 88vh;
+        border-left: 0;
+        border-top: 1px solid var(--border-subtle);
+        border-radius: 1.25rem 1.25rem 0 0;
+        transform: translateY(100%);
+    }
+
+    .reloo-drawer.is-open {
+        transform: translateY(0);
+    }
 }
 
 .reloo-drawer-header {

@@ -2,6 +2,7 @@
 <div class="reloo-drawer-backdrop" data-reloo-drawer-backdrop aria-hidden="true"></div>
 
 <aside class="reloo-drawer" role="dialog" aria-modal="true" aria-labelledby="relooDrawerTitle" data-reloo-drawer>
+    <div class="reloo-drawer-handle d-md-none" aria-hidden="true"></div>
     <div class="reloo-drawer-header">
         <div>
             <span class="small text-secondary d-block">Intip Cepat</span>

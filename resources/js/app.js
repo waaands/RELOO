@@ -1015,6 +1015,22 @@ function initializeLiveProductFilter() {
             activePill = 'all';
             if (sortSelect) sortSelect.value = 'latest';
             applyFilterAndSort(true);
+            return;
+        }
+
+        const bentoBtn = event.target.closest('[data-bento-filter]');
+        if (bentoBtn) {
+            event.preventDefault();
+            const mode = bentoBtn.dataset.bentoFilter || 'latest';
+            activeCat = 'all';
+            if (mode === 'latest') {
+                activePill = 'all';
+                if (sortSelect) sortSelect.value = 'latest';
+            } else {
+                activePill = mode;
+            }
+            applyFilterAndSort(true);
+            document.getElementById('rekomendasi-produk')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     });
 
@@ -1292,28 +1308,116 @@ function initializeQuickViewAndRecent() {
     });
 }
 
+/**
+ * Mobile Expandable Search Bar Toggle (< 992px).
+ */
+function initializeMobileSearch() {
+    document.addEventListener('click', (event) => {
+        const toggle = event.target.closest('[data-reloo-mobile-search-toggle]');
+        if (!toggle) return;
+        const panel = document.querySelector('[data-reloo-mobile-search-panel]');
+        if (!panel) return;
+
+        const isOpen = !panel.hidden;
+        panel.hidden = isOpen;
+        toggle.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+        if (!isOpen) {
+            panel.querySelector('[data-reloo-mobile-search-input]')?.focus();
+        }
+    });
+}
+
+/**
+ * Subtle Cursor Parallax for Hero Layered Showcase Cards.
+ */
+function initializeHeroParallax() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(hover: none)').matches) return;
+
+    const carousel = document.querySelector('[data-reloo-hero-carousel]');
+    if (!carousel) return;
+
+    const layers = Array.from(carousel.querySelectorAll('[data-hero-depth]'));
+    if (layers.length === 0) return;
+
+    carousel.addEventListener('mousemove', (event) => {
+        const rect = carousel.getBoundingClientRect();
+        const nx = (event.clientX - rect.left) / rect.width - 0.5;
+        const ny = (event.clientY - rect.top) / rect.height - 0.5;
+        layers.forEach((el) => {
+            const depth = Number(el.dataset.heroDepth || 1);
+            const tx = (nx * 14 * depth).toFixed(1);
+            const ty = (ny * 10 * depth).toFixed(1);
+            el.style.setProperty('--hero-px', `${tx}px`);
+            el.style.setProperty('--hero-py', `${ty}px`);
+        });
+    });
+
+    carousel.addEventListener('mouseleave', () => {
+        layers.forEach((el) => {
+            el.style.setProperty('--hero-px', '0px');
+            el.style.setProperty('--hero-py', '0px');
+        });
+    });
+}
+
+/**
+ * Lightweight Staggered Scroll Reveal via IntersectionObserver.
+ */
+function initializeScrollReveal() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!('IntersectionObserver' in window)) return;
+
+    const targets = Array.from(document.querySelectorAll('[data-reloo-reveal], [data-reloo-live-grid] [data-product-card]'));
+    if (targets.length === 0) return;
+
+    targets.forEach((el, idx) => {
+        if (el.hasAttribute('data-product-card')) {
+            el.style.setProperty('--reveal-delay', `${Math.min(idx % 8, 7) * 40}ms`);
+        }
+        el.classList.add('reloo-reveal-pending');
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-revealed');
+            entry.target.classList.remove('reloo-reveal-pending');
+            observer.unobserve(entry.target);
+        });
+    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+
+    targets.forEach((el) => observer.observe(el));
+}
+
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
         initializeNavbarEffects();
+        initializeMobileSearch();
         initializeInteractiveTilt();
         initializeFilterSkeleton();
         initializeHeroCarousel();
+        initializeHeroParallax();
         initializeCategoryCarousel();
         initializeLiveSearch();
         initializeLiveProductFilter();
         initializeLocationSelector();
         initializeWishlistToggle();
         initializeQuickViewAndRecent();
+        initializeScrollReveal();
     }, { once: true });
 } else {
     initializeNavbarEffects();
+    initializeMobileSearch();
     initializeInteractiveTilt();
     initializeFilterSkeleton();
     initializeHeroCarousel();
+    initializeHeroParallax();
     initializeCategoryCarousel();
     initializeLiveSearch();
     initializeLiveProductFilter();
     initializeLocationSelector();
     initializeWishlistToggle();
     initializeQuickViewAndRecent();
+    initializeScrollReveal();
 }

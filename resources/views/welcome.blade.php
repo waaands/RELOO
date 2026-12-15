@@ -26,14 +26,21 @@
                         </div>
                         <div class="reloo-hero-visual" aria-hidden="true">
                             <div class="reloo-hero-preview-stack">
-                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--back">
-                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--back-2" data-hero-depth="0.55">
+                                    <div class="d-flex align-items-center justify-content-between gap-2">
+                                        <span class="reloo-hero-verified-badge">✓ Verified Seller</span>
+                                        <span class="reloo-hero-price-tag">Rp 95.000</span>
+                                    </div>
+                                    <div class="small fw-semibold text-dark mt-1">Kemeja Flanel Uniqlo</div>
+                                </div>
+                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--back" data-hero-depth="1.0">
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
                                         <span class="reloo-hero-verified-badge">✓ Verified Seller</span>
                                         <span class="reloo-hero-price-tag">Rp 115.000</span>
                                     </div>
                                     <div class="small fw-semibold text-dark">Varsity Jacket Vintage</div>
                                 </div>
-                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--front">
+                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--front" data-hero-depth="1.5">
                                     <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
                                         <span class="reloo-hero-verified-badge">✓ Verified Seller</span>
                                         <span class="reloo-hero-price-tag">Rp 145.000</span>
@@ -66,14 +73,21 @@
                         </div>
                         <div class="reloo-hero-visual" aria-hidden="true">
                             <div class="reloo-hero-preview-stack">
-                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--back">
-                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--back-2" data-hero-depth="0.55">
+                                    <div class="d-flex align-items-center justify-content-between gap-2">
+                                        <span class="badge rounded-pill text-bg-warning">Hemat</span>
+                                        <span class="reloo-hero-price-tag">Rp 65.000</span>
+                                    </div>
+                                    <div class="small fw-semibold text-dark mt-1">Hoodie Kampus Terawat</div>
+                                </div>
+                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--back" data-hero-depth="1.0">
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
                                         <span class="badge rounded-pill text-bg-warning">Best Value</span>
                                         <span class="reloo-hero-price-tag">Rp 85.000</span>
                                     </div>
                                     <div class="small fw-semibold text-dark">Tote Bag Kanvas Kuliah</div>
                                 </div>
-                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--front">
+                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--front" data-hero-depth="1.5">
                                     <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
                                         <span class="reloo-hero-verified-badge">✓ Verified Seller</span>
                                         <span class="reloo-hero-price-tag">Rp 120.000</span>
@@ -108,14 +122,21 @@
                         </div>
                         <div class="reloo-hero-visual" aria-hidden="true">
                             <div class="reloo-hero-preview-stack">
-                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--back">
-                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--back-2" data-hero-depth="0.55">
+                                    <div class="d-flex align-items-center justify-content-between gap-2">
+                                        <span class="reloo-hero-verified-badge">✓ Verified Seller</span>
+                                        <span class="reloo-hero-price-tag">COD PCR</span>
+                                    </div>
+                                    <div class="small fw-semibold text-dark mt-1">Chat Nego Real-Time</div>
+                                </div>
+                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--back" data-hero-depth="1.0">
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
                                         <span class="reloo-hero-verified-badge">✓ Verified Seller</span>
                                         <span class="reloo-hero-price-tag">0% Fee</span>
                                     </div>
                                     <div class="small fw-semibold text-dark">Pasang Iklan dalam 1 Menit</div>
                                 </div>
-                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--front">
+                                <div class="reloo-hero-editorial-card reloo-hero-editorial-card--front" data-hero-depth="1.5">
                                     <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
                                         <span class="reloo-hero-verified-badge">✓ Verified Seller</span>
                                         <span class="reloo-hero-price-tag">Gratis Listing</span>
@@ -212,8 +233,38 @@
             </div>
         </section>
 
+        {{-- 2B. EDITORIAL BENTO STRIP (3 KURASI TEMATIK INTERAKTIF) --}}
+        <section class="reloo-bento-strip" aria-label="Sorotan kurasi cepat" data-reloo-reveal>
+            <button type="button" class="reloo-bento-card reloo-bento-card--surface" data-bento-filter="latest">
+                <div>
+                    <span class="reloo-bento-eyebrow">Update Kampus</span>
+                    <h3 class="reloo-bento-title">Baru Masuk Hari Ini</h3>
+                    <p class="reloo-bento-desc">Temuan preloved terbaru yang baru saja diunggah mahasiswa PCR.</p>
+                </div>
+                <span class="reloo-bento-cta hover-underline-slide">Tampilkan terbaru &rarr;</span>
+            </button>
+
+            <button type="button" class="reloo-bento-card reloo-bento-card--pale" data-bento-filter="under_150k">
+                <div>
+                    <span class="reloo-bento-eyebrow">Ramah Kantong</span>
+                    <h3 class="reloo-bento-title">Kurasi Under 150K</h3>
+                    <p class="reloo-bento-desc">Barang terawat di bawah Rp 150.000, siap nego tipis saat COD.</p>
+                </div>
+                <span class="reloo-bento-cta hover-underline-slide">Filter Under 150K &rarr;</span>
+            </button>
+
+            <button type="button" class="reloo-bento-card reloo-bento-card--surface" data-bento-filter="like_new">
+                <div>
+                    <span class="reloo-bento-eyebrow">✓ Terkurasi</span>
+                    <h3 class="reloo-bento-title">Pilihan Terverifikasi</h3>
+                    <p class="reloo-bento-desc">Kondisi mulus &amp; like new dari penjual terverifikasi komunitas.</p>
+                </div>
+                <span class="reloo-bento-cta hover-underline-slide">Lihat Like New &rarr;</span>
+            </button>
+        </section>
+
         {{-- 3. REKOMENDASI UNTUKMU — REAL-TIME MULTI-FILTER & AUTO-SORTING --}}
-        <section id="rekomendasi-produk" aria-labelledby="recommendations-heading">
+        <section id="rekomendasi-produk" aria-labelledby="recommendations-heading" data-reloo-reveal>
             <div class="reloo-section-title-row">
                 <h2 id="recommendations-heading">Rekomendasi Untukmu</h2>
                 <span class="small text-secondary reloo-tabular" data-reloo-result-count>{{ $latestProducts->count() }} barang aktif</span>
