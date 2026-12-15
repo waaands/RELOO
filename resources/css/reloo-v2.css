@@ -841,7 +841,7 @@ textarea:focus-visible {
 }
 
 .item .p s {
-    font-family: 'DM Sans', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-weight: 400;
     font-size: 13px;
     color: var(--mut);
@@ -981,7 +981,7 @@ textarea:focus-visible {
 
 .steps b {
     display: block;
-    font: 800 52px/1 'Bricolage Grotesque', sans-serif;
+    font: 800 52px/1 'Poppins', sans-serif;
     color: var(--pri);
     margin-bottom: 12px;
 }
@@ -1068,7 +1068,7 @@ textarea:focus-visible {
 }
 
 .pl b {
-    font: 800 24px/1.1 'Bricolage Grotesque', sans-serif;
+    font: 800 24px/1.1 'Poppins', sans-serif;
     letter-spacing: -.03em;
 }
 
@@ -1102,7 +1102,7 @@ textarea:focus-visible {
     align-items: center;
     gap: 16px;
     padding: 20px 0;
-    font: 800 20px/1.25 'Bricolage Grotesque', sans-serif;
+    font: 800 20px/1.25 'Poppins', sans-serif;
     letter-spacing: -.02em;
     transition: color .25s;
 }
@@ -1113,7 +1113,7 @@ textarea:focus-visible {
 
 .faq summary::after {
     content: "+";
-    font: 400 28px/1 'DM Sans', sans-serif;
+    font: 400 28px/1 'Poppins', sans-serif;
     color: var(--pri);
     transition: rotate .35s var(--ease);
     flex: none;
@@ -1280,13 +1280,13 @@ dialog.qv::backdrop {
 }
 
 .qb .pr {
-    font: 800 28px/1 'Bricolage Grotesque', sans-serif;
+    font: 800 28px/1 'Poppins', sans-serif;
     color: var(--pri);
     letter-spacing: -.03em;
 }
 
 .qb .pr s {
-    font: 400 15px 'DM Sans', sans-serif;
+    font: 400 15px 'Poppins', sans-serif;
     color: var(--mut);
     margin-left: 8px;
 }

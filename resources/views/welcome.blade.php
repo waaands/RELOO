@@ -13,7 +13,7 @@
                 <div class="reloo-reference-actions">
                     <a class="reloo-v2-btn k" href="{{ route('catalog.index') }}">Jelajahi Barang</a>
                     <a class="reloo-v2-btn" href="{{ route('my-products.create') }}">Jual Barang</a>
-                    <a class="reloo-reference-text-link" href="{{ route('catalog.index') }}">Lihat Produk <span aria-hidden="true">&rarr;</span></a>
+                    <a class="reloo-reference-text-link" href="{{ route('catalog.index') }}">Lihat Produk</a>
                 </div>
                 <div class="reloo-reference-points">
                     <span><svg class="ic" aria-hidden="true"><use href="#pin"/></svg> COD area kampus</span>
