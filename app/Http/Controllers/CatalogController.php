@@ -4,11 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Enums\ProductCondition;
 use App\Enums\ProductStatus;
+use App\Models\Category;
 use App\Models\MeetingPoint;
 use App\Models\Product;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Str;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CatalogController extends Controller
@@ -19,10 +22,10 @@ class CatalogController extends Controller
             ->where('status', ProductStatus::Active->value)
             ->where('stock', '>', 0)
             ->whereHas('category', fn ($query) => $query->where('is_active', true))
-            ->when(auth()->id(), fn ($query, $userId) => $query->where('user_id', '!=', $userId))
             ->with(['seller', 'category', 'images'])
             ->latest()
             ->get();
+        $categories = Category::query()->where('is_active', true)->orderBy('sort_order')->orderBy('name')->get(['name', 'slug']);
 
         $spots = MeetingPoint::query()
             ->where('is_active', true)
@@ -63,14 +66,7 @@ class CatalogController extends Controller
             }
 
             $isDemo = Str::endsWith($product->seller?->email ?? '', '@reloo.local');
-            $category = match ($product->category?->slug) {
-                'buku-dan-alat-tulis' => 'buku',
-                'hobi-dan-olahraga' => 'hobi',
-                'kos-dan-rumah-tangga' => 'rt',
-                'fashion' => 'branded',
-                default => $product->category?->slug,
-            };
-            $supportedCategories = ['pria', 'wanita', 'sepatu', 'tas', 'elektronik', 'hobi', 'buku', 'rt', 'branded'];
+            $isOwner = (int) auth()->id() === (int) $product->user_id;
             $minutes = max(0, (int) ($product->created_at?->diffInMinutes(now()) ?? 0));
             $ago = $minutes < 60
                 ? $minutes.' menit'
@@ -79,10 +75,12 @@ class CatalogController extends Controller
             return [
                 'id' => $product->id,
                 'url' => route('products.show', $product),
-                'buyUrl' => route('products.buy', $product),
-                'chatUrl' => route('conversations.start', $product),
+                'buyUrl' => $isOwner ? null : route('products.buy', $product),
+                'chatUrl' => $isOwner ? null : route('conversations.start', $product),
+                'isOwner' => $isOwner,
                 't' => $product->title,
-                'cat' => in_array($category, $supportedCategories, true) ? $category : 'branded',
+                'cat' => $product->category?->slug,
+                'icon' => 'branded',
                 'p' => (int) $product->price,
                 'c' => $conditionScores[$product->condition->value] ?? 6,
                 'nego' => $isDemo && $product->id % 2 === 0,
@@ -97,18 +95,82 @@ class CatalogController extends Controller
             'marketplaceImages' => $marketplaceImages,
             'marketplaceProducts' => $marketplaceProducts,
             'marketplaceSpots' => $spots->all(),
+            'marketplaceCategories' => $categories->map(fn (Category $category) => [
+                'slug' => $category->slug,
+                'name' => $category->name,
+            ])->all(),
         ]);
     }
 
-    public function index(): RedirectResponse
+    public function index(Request $request): View|JsonResponse
     {
-        return redirect('/#katalog');
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'category' => ['nullable', 'string', 'exists:categories,slug'],
+            'condition' => ['nullable', Rule::enum(ProductCondition::class)],
+            'min_price' => ['nullable', 'integer', 'min:0'],
+            'max_price' => ['nullable', 'integer', 'min:0'],
+            'verified_only' => ['nullable', 'boolean'],
+            'sort' => ['nullable', Rule::in(['latest', 'cheapest', 'expensive'])],
+        ]);
+        $categories = Category::query()->where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
+        $filters['sort'] ??= 'latest';
+
+        $products = Product::query()
+            ->where('status', ProductStatus::Active->value)
+            ->where('stock', '>', 0)
+            ->whereHas('category', fn ($query) => $query->where('is_active', true))
+            ->when($filters['q'] ?? null, fn ($query, $search) => $query->where('title', 'like', '%'.$search.'%'))
+            ->when($filters['category'] ?? null, fn ($query, $slug) => $query->whereHas('category', fn ($category) => $category->where('slug', $slug)))
+            ->when($filters['condition'] ?? null, fn ($query, $condition) => $query->where('condition', $condition))
+            ->when(isset($filters['min_price']), fn ($query) => $query->where('price', '>=', $filters['min_price']))
+            ->when(isset($filters['max_price']), fn ($query) => $query->where('price', '<=', $filters['max_price']))
+            ->when($filters['verified_only'] ?? false, fn ($query) => $query->whereHas('seller', fn ($seller) => $seller->where('is_active', true)))
+            ->with(['seller', 'category', 'images'])
+            ->when($filters['sort'] === 'cheapest', fn ($query) => $query->orderBy('price')->orderByDesc('created_at'))
+            ->when($filters['sort'] === 'expensive', fn ($query) => $query->orderByDesc('price')->orderByDesc('created_at'))
+            ->when($filters['sort'] === 'latest', fn ($query) => $query->latest())
+            ->paginate(16)
+            ->withQueryString();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'html' => view('catalog._results', compact('products', 'filters', 'categories'))->render(),
+                'total' => $products->total(),
+            ]);
+        }
+
+        return view('catalog.index', [
+            'products' => $products,
+            'categories' => $categories,
+            'conditions' => ProductCondition::cases(),
+            'filters' => $filters,
+        ]);
     }
 
-    public function show(Product $product): View
+    public function show(Request $request, Product $product): View|JsonResponse
     {
         Gate::authorize('view', $product);
         $product->load(['seller', 'category', 'images']);
+
+        if ($request->expectsJson()) {
+            $isOwner = (int) $request->user()?->getKey() === (int) $product->user_id;
+
+            return response()->json([
+                'data' => [
+                    'id' => $product->getKey(),
+                    'title' => $product->title,
+                    'description' => $product->description,
+                    'price' => (int) $product->price,
+                    'condition' => $product->condition?->value,
+                    'category' => $product->category?->name,
+                    'seller' => $product->seller?->name,
+                    'images' => $product->images->map(fn ($image) => $image->url())->values(),
+                    'is_owner' => $isOwner,
+                    'can_purchase' => ! $isOwner && $product->canBePurchasedBy($request->user()),
+                ],
+            ]);
+        }
 
         $similarProducts = Product::query()
             ->where('status', ProductStatus::Active->value)

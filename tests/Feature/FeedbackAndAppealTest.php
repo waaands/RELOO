@@ -275,7 +275,7 @@ class FeedbackAndAppealTest extends TestCase
 
         $this->actingAs($seller)->get(route('my-products.index'))
             ->assertOk()
-            ->assertSee('Banding');
+            ->assertSee('Ajukan banding');
 
         $this->actingAs($seller)->get(route('appeals.create', $product))
             ->assertOk()

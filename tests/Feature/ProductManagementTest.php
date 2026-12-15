@@ -290,17 +290,29 @@ class ProductManagementTest extends TestCase
         $product = $this->createProduct($seller, $this->createCategory());
         $detailUrl = route('products.show', $product);
 
-        foreach ([route('home'), route('catalog.index')] as $listingUrl) {
-            $this->get($listingUrl)
-                ->assertOk()
-                ->assertSee('<a href="'.$detailUrl.'" class="product-card-link">', false)
-                ->assertDontSee('>Beli</a>', false);
-        }
+        $this->actingAs($seller)->get(route('home'))->assertOk()
+            ->assertSee($product->title)
+            ->assertSee('"isOwner":true', false)
+            ->assertSee('Produk Anda')
+            ->assertSee('p.isOwner?', false);
+        $this->actingAs($seller)->get(route('catalog.index'))->assertOk()
+            ->assertSee('<a href="'.$detailUrl.'" class="product-card-link">', false)
+            ->assertSee('Produk Anda')
+            ->assertSee('&quot;buyUrl&quot;:null', false)
+            ->assertSee('&quot;chatUrl&quot;:null', false)
+            ->assertDontSee('Beli COD');
 
-        $this->get($detailUrl)
+        $this->actingAs($seller)->get($detailUrl)
+            ->assertOk()
+            ->assertDontSee(route('products.buy', $product), false)
+            ->assertDontSee(route('conversations.start', $product), false)
+            ->assertDontSee('Beli Sekarang');
+
+        $buyer = User::factory()->create();
+        $this->actingAs($buyer)->get($detailUrl)
             ->assertOk()
             ->assertSee(route('products.buy', $product), false)
-            ->assertSee('>Beli</a>', false);
+            ->assertSee('Beli Sekarang');
     }
 
     public function test_all_six_conditions_can_be_created_filtered_and_displayed(): void

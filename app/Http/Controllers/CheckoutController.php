@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Services\OrderNotificationService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,7 @@ use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
-    public function store(Request $request, OrderNotificationService $notifications): RedirectResponse
+    public function store(Request $request, OrderNotificationService $notifications): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'item_ids' => ['required_without:product_id', 'array', 'min:1'],
@@ -122,6 +123,10 @@ class CheckoutController extends Controller
                 ]);
 
                 $product->stock = (int) $product->stock - $item->quantity;
+                if ($product->stock === 0) {
+                    $product->status = ProductStatus::Inactive;
+                    $product->moderated_by = null;
+                }
                 $product->save();
             }
 
@@ -133,6 +138,13 @@ class CheckoutController extends Controller
 
             return (int) $order->getKey();
         });
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Pesanan berhasil dibuat.',
+                'data' => ['order_id' => $orderId, 'url' => route('orders.show', $orderId)],
+            ], 201);
+        }
 
         return redirect()->route('orders.checkout-result')->with('checkout_order_ids', [$orderId]);
     }

@@ -4,8 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Enums\OrderStatus;
 use App\Models\Order;
-use App\Services\OrderStatusTransitionService;
 use App\Services\ConversationService;
+use App\Services\OrderStatusTransitionService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -43,7 +44,7 @@ class SellerOrderController extends Controller
         return redirect()->route('conversations.show', $conversation);
     }
 
-    public function updateStatus(Request $request, Order $order, OrderStatusTransitionService $transitions): RedirectResponse
+    public function updateStatus(Request $request, Order $order, OrderStatusTransitionService $transitions): JsonResponse|RedirectResponse
     {
         abort_unless((int) $order->seller_id === (int) $request->user()->getKey(), 404);
         $validated = $request->validate([
@@ -52,6 +53,13 @@ class SellerOrderController extends Controller
         ]);
 
         $updatedOrder = $transitions->transition($order, $request->user(), OrderStatus::from($validated['status']), $validated['reason'] ?? null);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Status pesanan berhasil diperbarui.',
+                'data' => ['order_id' => $updatedOrder->getKey(), 'status' => $updatedOrder->status->value],
+            ]);
+        }
 
         return redirect()->route('seller.orders.show', $updatedOrder)->with('success', 'Status pesanan berhasil diperbarui.');
     }

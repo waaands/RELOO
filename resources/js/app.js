@@ -1293,9 +1293,11 @@ function initializeQuickViewAndRecent() {
         timeEl.textContent = product.postedAgo;
         priceEl.textContent = product.priceFormatted;
         sellerEl.textContent = `@${product.seller}`;
-        sellerEl.href = product.sellerUrl;
+        sellerEl.href = product.sellerUrl || product.url;
         descEl.textContent = product.description;
         fullLink.href = product.url;
+        fullLink.textContent = product.isOwner ? 'Lihat Produk Anda' : 'Lihat Detail & Chat Penjual';
+        offerForm.hidden = Boolean(product.isOwner);
 
         const imgs = Array.isArray(product.images) && product.images.length > 0 ? product.images : [''];
         mainImg.src = imgs[0];
@@ -1620,6 +1622,61 @@ function initializeGlobalPolishControls() {
     }
 }
 
+function initializeAjaxCatalog() {
+    const results = document.querySelector('#catalog-results');
+    if (!results) return;
+
+    const load = async (url, updateHistory = true) => {
+        results.setAttribute('aria-busy', 'true');
+        try {
+            const response = await fetch(url, {
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            });
+            if (!response.ok) throw new Error('Katalog gagal dimuat.');
+            const data = await response.json();
+            results.innerHTML = data.html;
+            const urlObject = new URL(url, location.href);
+            document.querySelectorAll('#kside [name]').forEach((input) => {
+                if (input.type === 'checkbox') input.checked = urlObject.searchParams.has(input.name);
+                else input.value = urlObject.searchParams.get(input.name) || '';
+            });
+            document.querySelector('#kcnt')?.replaceChildren(String(data.total));
+            if (updateHistory) history.pushState({}, '', url);
+        } catch (error) {
+            showRelooToast(error.message || 'Katalog gagal dimuat.');
+        } finally {
+            results.removeAttribute('aria-busy');
+        }
+    };
+
+    document.addEventListener('submit', (event) => {
+        const form = event.target.closest('form[data-catalog-ajax]');
+        if (!form) return;
+        event.preventDefault();
+        const url = new URL(form.action, location.href);
+        new FormData(form).forEach((value, key) => {
+            if (value !== '') url.searchParams.set(key, value);
+            else url.searchParams.delete(key);
+        });
+        url.searchParams.delete('page');
+        load(url);
+    });
+
+    document.addEventListener('change', (event) => {
+        const form = event.target.closest('form[data-catalog-ajax]');
+        if (form) form.requestSubmit();
+    });
+
+    document.addEventListener('click', (event) => {
+        const link = event.target.closest('#catalog-results .pagination a');
+        if (!link) return;
+        event.preventDefault();
+        load(link.href);
+    });
+
+    window.addEventListener('popstate', () => load(location.href, false));
+}
+
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
         initializeNavbarEffects();
@@ -1637,6 +1694,7 @@ if (document.readyState === 'loading') {
         initializeQuickViewAndRecent();
         initializeScrollReveal();
         initializeGlobalPolishControls();
+        initializeAjaxCatalog();
     }, { once: true });
 } else {
     initializeNavbarEffects();
@@ -1654,4 +1712,5 @@ if (document.readyState === 'loading') {
     initializeQuickViewAndRecent();
     initializeScrollReveal();
     initializeGlobalPolishControls();
+    initializeAjaxCatalog();
 }

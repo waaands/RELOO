@@ -5,8 +5,11 @@ namespace Tests\Feature;
 use App\Enums\UserRole;
 use App\Models\User;
 use Database\Seeders\AdminSeeder;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -21,6 +24,7 @@ class AuthenticationTest extends TestCase
 
     public function test_student_can_register_with_a_pcr_email_and_is_assigned_user_role(): void
     {
+        Notification::fake();
         $response = $this->post(route('register.store'), [
             'name' => 'Mahasiswa PCR',
             'email' => 'student@mahasiswa.pcr.ac.id',
@@ -29,13 +33,31 @@ class AuthenticationTest extends TestCase
             'role' => 'admin',
         ]);
 
-        $response->assertRedirect(route('home'));
+        $response->assertRedirect(route('verification.notice'));
         $this->assertAuthenticated();
         $this->assertDatabaseHas('users', ['email' => 'student@mahasiswa.pcr.ac.id', 'role' => 'user']);
 
         $user = User::where('email', 'student@mahasiswa.pcr.ac.id')->firstOrFail();
+        $this->assertFalse($user->hasVerifiedEmail());
+        Notification::assertSentTo($user, VerifyEmail::class);
         $this->assertTrue(Hash::check('StrongPass123', $user->password));
         $this->assertNotSame('StrongPass123', $user->password);
+    }
+
+    public function test_unverified_user_must_verify_before_selling_or_transacting(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $this->actingAs($user)->get(route('my-products.create'))->assertRedirect(route('verification.notice'));
+        $this->get(route('cart.index'))->assertRedirect(route('verification.notice'));
+
+        $verifyUrl = URL::temporarySignedRoute('verification.verify', now()->addHour(), [
+            'id' => $user->id,
+            'hash' => sha1($user->getEmailForVerification()),
+        ]);
+        $this->get($verifyUrl)->assertRedirect(route('cart.index'));
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
+        $this->get(route('my-products.create'))->assertOk();
     }
 
     public function test_registration_rejects_email_outside_the_pcr_student_domain(): void

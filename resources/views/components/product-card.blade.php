@@ -28,9 +28,11 @@
         'condition' => $conditionLabel,
         'category' => $categoryName,
         'seller' => $sellerHandle ?: 'reloo',
+        'sellerUrl' => $product->seller ? route('sellers.show', $product->seller) : null,
         'url' => route('products.show', $product),
-        'buyUrl' => route('products.buy', $product),
-        'chatUrl' => route('conversations.start', $product),
+        'isOwner' => auth()->id() !== null && (int) auth()->id() === (int) $product->user_id,
+        'buyUrl' => auth()->id() !== null && (int) auth()->id() === (int) $product->user_id ? null : route('products.buy', $product),
+        'chatUrl' => auth()->id() !== null && (int) auth()->id() === (int) $product->user_id ? null : route('conversations.start', $product),
         'images' => $galleryUrls,
         'svgSymbol' => $svgSymbol,
         'description' => \Illuminate\Support\Str::limit(strip_tags($product->description ?? 'Kondisi terawat, siap COD area kampus PCR.'), 180),
@@ -55,11 +57,13 @@
             @if ($isSold)
                 <span class="bdg" style="background: var(--dng); color: #fff;">Terjual</span>
             @endif
+            @if (auth()->id() !== null && (int) auth()->id() === (int) $product->user_id)
+                <span class="bdg">Produk Anda</span>
+            @endif
 
+            <div class="tg"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#{{ $svgSymbol }}"/></svg></div>
             @if ($cardImage)
-                <img src="{{ $cardImage->url() }}" alt="{{ $product->title }}" loading="lazy">
-            @else
-                <div class="tg"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#{{ $svgSymbol }}"/></svg></div>
+                <img src="{{ $cardImage->url() }}" alt="{{ $product->title }}" loading="lazy" onerror="this.remove()">
             @endif
             <span class="cn"><i></i>{{ $conditionLabel }}</span>
         </div>

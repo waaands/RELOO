@@ -7,6 +7,7 @@ use App\Models\Conversation;
 use App\Models\Order;
 use App\Services\ConversationService;
 use App\Services\OrderStatusTransitionService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -66,7 +67,7 @@ class OrderHistoryController extends Controller
         abort_unless((int) $order->buyer_id === (int) $request->user()->getKey(), 404);
         $order->load(['seller', 'items', 'meetingPoint']);
 
-        $canCancel = in_array($order->status, [OrderStatus::PendingConfirmation, OrderStatus::Confirmed, OrderStatus::ReadyForHandover], true);
+        $canCancel = in_array($order->status, [OrderStatus::PendingConfirmation, OrderStatus::Confirmed], true);
 
         $seller = $order->seller;
         $conversation = $seller ? Conversation::query()
@@ -90,7 +91,7 @@ class OrderHistoryController extends Controller
         return redirect()->route('conversations.show', $conversation);
     }
 
-    public function updateStatus(Request $request, Order $order, OrderStatusTransitionService $transitions): RedirectResponse
+    public function updateStatus(Request $request, Order $order, OrderStatusTransitionService $transitions): JsonResponse|RedirectResponse
     {
         abort_unless((int) $order->buyer_id === (int) $request->user()->getKey(), 404);
         $validated = $request->validate([
@@ -99,6 +100,13 @@ class OrderHistoryController extends Controller
         ]);
 
         $updatedOrder = $transitions->transition($order, $request->user(), OrderStatus::from($validated['status']), $validated['reason'] ?? null);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Status pesanan berhasil diperbarui.',
+                'data' => ['order_id' => $updatedOrder->getKey(), 'status' => $updatedOrder->status->value],
+            ]);
+        }
 
         return redirect()->route('orders.show', $updatedOrder)->with('success', 'Status pesanan berhasil diperbarui.');
     }

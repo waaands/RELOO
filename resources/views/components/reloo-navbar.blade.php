@@ -2,43 +2,50 @@
     $currentUser = auth()->user();
     $isMarketplaceUser = $currentUser?->role === \App\Enums\UserRole::User;
     $cartItemCount = $isMarketplaceUser ? $currentUser->cart?->items()->sum('quantity') ?? 0 : 0;
+    $isHome = request()->routeIs('home');
 @endphp
 
 <header class="reloo-v2-header">
     <div class="w wrap">
         <div class="bar hd">
             <a href="{{ route('home') }}" class="logo" aria-label="RELOO beranda">reloo.</a>
-            <span class="live"><i></i>Kampus PCR</span>
+            <span class="live"><i></i>@if($isHome)<span id="live">0</span> barang aktif di PCR @else Kampus PCR @endif</span>
 
             <div class="sw sb" data-reloo-search-wrap>
-                <form class="search" method="GET" action="{{ route('catalog.index') }}" role="search" autocomplete="off" data-reloo-search-form>
+                <form class="search" method="GET" action="{{ route('catalog.index') }}" role="search" autocomplete="off" @unless($isHome) data-reloo-search-form @endunless>
                     <svg class="ic sb-icon" aria-hidden="true"><use href="#search"/></svg>
-                    <input id="reloo-global-search" name="q" type="search" value="{{ request('q') }}" placeholder="Cari buku, laptop, kipas, sepatu…" aria-label="Cari barang" data-reloo-search-input>
+                    <input @if($isHome) id="q" @else id="reloo-global-search" data-reloo-search-input @endif name="q" type="search" value="{{ request('q') }}" placeholder="Cari buku, laptop, kipas, sepatu…" aria-label="Cari barang">
                     <div class="loc" title="Area COD Kampus PCR">
                         <svg class="ic" aria-hidden="true"><use href="#pin"/></svg>
                         <span>Kampus PCR</span>
                     </div>
                     <button type="submit" aria-label="Cari"><svg class="ic" aria-hidden="true"><use href="#search"/></svg></button>
                 </form>
-                <ul class="sug" id="sug" hidden data-reloo-search-dropdown></ul>
+                <ul class="sug" @if($isHome) id="sug" @else id="sug" hidden data-reloo-search-dropdown @endif></ul>
             </div>
 
             <div class="acts hr">
-                <button type="button" class="reloo-v2-icon-btn fav reloo-theme-toggle" data-reloo-theme-toggle aria-label="Aktifkan tema terang" title="Ganti tema terang atau gelap" aria-pressed="true">
-                    <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5a8.5 8.5 0 1 0 12 12Z"/></svg>
+                <button type="button" id="th" class="reloo-v2-icon-btn fav reloo-theme-toggle" @unless($isHome) data-reloo-theme-toggle @endunless aria-label="Aktifkan tema terang" title="Ganti tema terang atau gelap" aria-pressed="true">
+                    <svg class="ic" aria-hidden="true"><use href="#i-mo"/></svg>
                 </button>
-                <a class="reloo-v2-icon-btn fav" href="{{ route('catalog.index') }}" aria-label="Wishlist" title="Wishlist Saya" data-reloo-wishlist-link>
+                @if($isHome)
+                    <button class="reloo-v2-icon-btn fav" id="favb" type="button" aria-label="Buka favorit" title="Favorit">
+                        <svg class="ic" aria-hidden="true"><use href="#i-h"/></svg><b id="fc"></b>
+                    </button>
+                @else
+                    <a class="reloo-v2-icon-btn fav" href="{{ route('catalog.index') }}" aria-label="Wishlist" title="Wishlist Saya" data-reloo-wishlist-link>
                     <svg class="ic" aria-hidden="true"><use href="#heart"/></svg>
                     <span class="reloo-v2-badge" data-reloo-wishlist-count hidden>0</span>
-                </a>
+                    </a>
+                @endif
 
                 @guest
-                    <a class="lnk kb {{ request()->routeIs('catalog.index') ? 'is-active' : '' }}" href="{{ route('catalog.index') }}">Katalog</a>
+                    <a id="kbtn" class="lnk kb {{ request()->routeIs('catalog.index') ? 'is-active' : '' }}" href="{{ route('catalog.index') }}">Katalog</a>
                     <a class="lnk hu {{ request()->routeIs('login') ? 'is-active' : '' }}" href="{{ route('login') }}">Masuk</a>
                     <a class="reloo-v2-btn btn k jl" href="{{ route('login') }}" style="padding:9px 18px">Jual</a>
                 @else
                     @if ($isMarketplaceUser)
-                        <a class="lnk kb" href="{{ route('catalog.index') }}">Katalog</a>
+                        <a id="kbtn" class="lnk kb" href="{{ route('catalog.index') }}">Katalog</a>
                         <a class="reloo-v2-icon-btn" href="{{ route('conversations.index') }}" aria-label="Chat penjual" title="Chat">
                             <svg class="ic" aria-hidden="true"><use href="#chat"/></svg>
                         </a>
@@ -61,8 +68,7 @@
                                 data-notification-toggle>
                                 <svg class="ic" aria-hidden="true"><use href="#bell"/></svg>
                                 @if ($unreadNotificationCount > 0)
-                                    <span class="reloo-v2-badge" aria-hidden="true"
-                                        data-notification-badge>{{ $unreadNotificationCount > 99 ? '99+' : $unreadNotificationCount }}</span>
+                                    <span class="notification-count" aria-hidden="true" data-notification-badge>{{ $unreadNotificationCount > 99 ? '99+' : $unreadNotificationCount }}</span>
                                 @endif
                             </button>
                             <div class="dropdown-menu dropdown-menu-end notification-menu" id="marketplaceNotificationsMenu">
@@ -116,7 +122,7 @@
                                 </div>
                                 <div class="dropdown-divider"></div>
                                 <a class="dropdown-item" href="{{ route('profile.show') }}">Profil Saya</a>
-                                <a class="dropdown-item" href="{{ route('my-products.index') }}">Barang Saya</a>
+                                <a class="dropdown-item" href="{{ route('my-products.index') }}">Produk Saya</a>
                                 <a class="dropdown-item" href="{{ route('orders.index') }}">Pesanan Aktif</a>
                                 <a class="dropdown-item" href="{{ route('seller.orders.index') }}">Pesanan Masuk</a>
                                 <div class="dropdown-divider"></div>

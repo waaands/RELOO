@@ -15,7 +15,7 @@
                 <div><h2 id="profile-information-title">{{ $user->name }}</h2><p class="reloo-profile-handle">{{ $user->email }}</p></div>
                 <a href="{{ route('profile.edit') }}" class="btn btn-primary">Edit Profil</a>
             </div>
-            <p class="reloo-profile-bio">{{ $user->bio ?: 'Tambahkan bio singkat agar pembeli mengenal Anda.' }}</p>
+            <p class="reloo-profile-bio">{{ $user->bio ?: 'Belum diisi' }}</p>
             <div class="reloo-profile-metrics">
                 <span><strong>{{ number_format($summary['sales'], 0, ',', '.') }}</strong> transaksi penjualan selesai</span>
                 <span><strong>{{ number_format($summary['purchases'], 0, ',', '.') }}</strong> pembelian selesai</span>

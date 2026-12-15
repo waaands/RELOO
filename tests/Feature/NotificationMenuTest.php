@@ -202,9 +202,9 @@ class NotificationMenuTest extends TestCase
         $notificationId = $this->addNotification($user, 'Tautan tidak aman', unread: true, url: 'https://example.com/phishing');
 
         $this->actingAs($user)
-            ->withHeader('Referer', 'http://localhost:8000/my/orders')
+            ->withHeader('Referer', 'http://reloo.test/my/orders')
             ->post(route('notifications.read', $notificationId))
-            ->assertRedirect('http://localhost:8000/my/orders');
+            ->assertRedirect('http://reloo.test/my/orders');
 
         $this->assertNotNull(DB::table('notifications')->where('id', $notificationId)->value('read_at'));
     }

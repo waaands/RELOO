@@ -132,7 +132,7 @@ class CheckoutTest extends TestCase
         $this->assertSame(2, $product->fresh()->stock);
     }
 
-    public function test_checkout_keeps_product_active_and_hides_from_catalog_when_stock_reaches_zero(): void
+    public function test_checkout_deactivates_product_and_hides_it_when_stock_reaches_zero(): void
     {
         $buyer = User::factory()->create();
         $product = $this->makeProduct(stock: 1);
@@ -145,7 +145,8 @@ class CheckoutTest extends TestCase
         $freshProduct = $product->fresh();
         $this->assertNotNull($freshProduct);
         $this->assertSame(0, $freshProduct->stock);
-        $this->assertSame(ProductStatus::Active, $freshProduct->status);
+        $this->assertSame(ProductStatus::Inactive, $freshProduct->status);
+        $this->assertNull($freshProduct->moderated_by);
         $this->actingAs($buyer)->get(route('home'))->assertOk()->assertDontSee($freshProduct->title);
         $this->actingAs($buyer)->get(route('catalog.index'))->assertOk()->assertDontSee($freshProduct->title);
         $this->actingAs($buyer)->get(route('products.buy', $freshProduct))->assertNotFound();

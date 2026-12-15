@@ -278,9 +278,48 @@
     });
 
     textarea?.addEventListener('input', updateTextareaHeight);
-    form.addEventListener('submit', () => {
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
         sendButton.disabled = true;
-        sendButton.querySelector('span').textContent = 'Mengirim';
+        const label = sendButton.querySelector('span');
+        if (label) label.textContent = 'Mengirim';
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            });
+            const result = await response.json();
+            if (!response.ok) {
+                throw new Error(Object.values(result.errors || {}).flat()[0] || result.message || 'Pesan gagal dikirim.');
+            }
+            const fragment = document.createElement('div');
+            fragment.innerHTML = result.data.html;
+            const message = fragment.firstElementChild;
+            if (message) {
+                document.getElementById('chat-empty-state')?.remove();
+                container.insertBefore(message, document.getElementById('chat-bottom'));
+                lastMessageId = Math.max(lastMessageId, Number(result.data.id));
+                container.dataset.lastMessageId = String(lastMessageId);
+            }
+            textarea.value = '';
+            if (imageInput) imageInput.value = '';
+            imagePreview.hidden = true;
+            if (imageName) imageName.textContent = '';
+            updateTextareaHeight();
+            scrollToBottom();
+        } catch (error) {
+            const toast = document.querySelector('#toast');
+            if (toast) {
+                toast.textContent = error.message || 'Pesan gagal dikirim.';
+                toast.classList.add('on');
+                window.setTimeout(() => toast.classList.remove('on'), 2400);
+            }
+        } finally {
+            sendButton.disabled = false;
+            if (label) label.textContent = 'Kirim';
+        }
     });
 
     scrollToBottom();

@@ -60,6 +60,7 @@ class CartController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'message' => 'Produk berhasil ditambahkan ke keranjang.',
+                'data' => ['cart_count' => $cartCount],
                 'cart_count' => $cartCount,
             ]);
         }
@@ -67,7 +68,7 @@ class CartController extends Controller
         return redirect()->route('cart.index')->with('success', 'Produk berhasil ditambahkan ke keranjang.');
     }
 
-    public function update(Request $request, CartItem $cartItem): RedirectResponse
+    public function update(Request $request, CartItem $cartItem): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'quantity' => ['required', 'integer', 'min:1'],
@@ -98,10 +99,22 @@ class CartController extends Controller
             $item->update(['quantity' => $validated['quantity']]);
         });
 
+        if ($request->expectsJson()) {
+            $items = $cart->items()->with('product')->get();
+
+            return response()->json([
+                'message' => 'Jumlah produk berhasil diperbarui.',
+                'data' => [
+                    'cart_count' => $items->sum('quantity'),
+                    'total' => $items->sum(fn (CartItem $item): int => (int) ($item->product?->price ?? 0) * $item->quantity),
+                ],
+            ]);
+        }
+
         return redirect()->route('cart.index')->with('success', 'Jumlah produk berhasil diperbarui.');
     }
 
-    public function destroy(Request $request, CartItem $cartItem): RedirectResponse
+    public function destroy(Request $request, CartItem $cartItem): JsonResponse|RedirectResponse
     {
         $cartId = $request->user()->cart?->getKey();
         abort_unless($cartId, 404);
@@ -111,6 +124,18 @@ class CartController extends Controller
                 ->lockForUpdate()->firstOrFail();
             $cart->items()->whereKey($cartItem->getKey())->lockForUpdate()->firstOrFail()->delete();
         });
+
+        if ($request->expectsJson()) {
+            $items = $request->user()->cart->items()->with('product')->get();
+
+            return response()->json([
+                'message' => 'Produk dihapus dari keranjang.',
+                'data' => [
+                    'cart_count' => $items->sum('quantity'),
+                    'total' => $items->sum(fn (CartItem $item): int => (int) ($item->product?->price ?? 0) * $item->quantity),
+                ],
+            ]);
+        }
 
         return redirect()->route('cart.index')->with('success', 'Produk dihapus dari keranjang.');
     }

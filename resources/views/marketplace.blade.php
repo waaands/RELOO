@@ -1,18 +1,8 @@
-@php
-    $listingUrl = auth()->check()
-        ? (auth()->user()->isAdminOperator() ? route('admin.dashboard') : route('my-products.create'))
-        : route('my-products.create');
-    $feedbackUrl = route('feedback.create');
-    $accountHelpUrl = auth()->check() ? route('profile.show') : route('register');
-    $accountHelpLabel = auth()->check() ? 'Akun saya' : 'Daftar akun mahasiswa';
-@endphp
-<!DOCTYPE html>
-<html lang="id" data-theme="dark"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>reloo. — Thrift &amp; preloved Kampus PCR</title>
-<meta name="claude:search" content="Marketplace thrift dan barang preloved untuk mahasiswa kampus PCR, terdiri dari halaman utama dan halaman katalog. Katalog memuat semua barang dengan filter kategori, harga, kondisi, titik COD, bisa nego, dan urutan. Pengunjung juga bisa menyimpan favorit dan menawar harga. Tampilan gelap atau terang dengan font Poppins.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+@extends('layouts.app')
+
+@section('title', 'reloo. — Thrift & preloved Kampus PCR')
+
+@push('styles')
 <style>
 :root{--gb:#2D6A4F;--bga:rgba(248,250,252,.88);--pill:rgba(255,255,255,.94);--phm:100%;--spot:.55;--g:#2D6A4F;--gd:#245640;--gl:#D8EADF;--gp:#EFF6F1;--ok:#198754;--bg:#F8FAFC;--sf:#fff;--bd:#E2E8F0;--tx:#1F2937;--tx2:#64748B;--rd:#DC3545;--am:#FFC107;--ease:cubic-bezier(.22,1,.36,1);--sh:0 14px 34px -10px rgba(45,106,79,.12)}
 [data-theme=dark]{color-scheme:dark;--g:#5CBF8E;--gb:#2D6A4F;--gd:#3A8562;--gl:#24402F;--gp:#1A2A22;--ok:#3DBE82;--bg:#0D1411;--sf:#151E19;--bd:#25332B;--tx:#E6EEE9;--tx2:#8EA197;--bga:rgba(13,20,17,.85);--pill:rgba(21,30,25,.92);--phm:70%;--spot:.14;--sh:0 14px 34px -10px rgba(0,0,0,.6)}
@@ -227,7 +217,10 @@ header{transition:box-shadow .4s var(--ease)}header.sc{box-shadow:0 12px 30px -2
 dialog.qv.out{animation:mx .22s var(--ease) forwards}@keyframes mx{to{opacity:0;transform:translateY(18px) scale(.98)}}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-old(root){z-index:1}::view-transition-new(root){z-index:2}
-</style></head><body>
+</style>
+@endpush
+
+@section('content')
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-s" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
 <symbol id="i-h" viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></symbol>
@@ -254,18 +247,11 @@ dialog.qv.out{animation:mx .22s var(--ease) forwards}@keyframes mx{to{opacity:0;
 <symbol id="k-branded" viewBox="0 0 32 32"><g fill="none"><path fill="#00a6ed" d="M24.21 7.9H7.79a.54.54 0 0 0-.42.21L2.15 15a.52.52 0 0 0 0 .67L15.59 29.9a.52.52 0 0 0 .76 0l13.44-14.23a.52.52 0 0 0 0-.67l-5.16-6.89a.54.54 0 0 0-.42-.21"/><path fill="#1c5cd7" d="M15.594 29.902c.156.166.333.176.402.16l.017-.097V13.996H2.91c-.2.266-.632.837-.754.996c-.152.2-.254.418 0 .688z"/><path fill="#0084ce" d="M15.996 7.9H7.79a.54.54 0 0 0-.42.21l-4.837 6.385c-.202.259-.406.712.501.712c3.37.002 6.156.009 8.106.009c1.046-1.566 2.724-4.077 4.856-7.316"/><path fill="#aeddff" d="m16 30.059l-4.86-14.83h9.72z"/><path fill="#26eafc" d="M24.047 7.9h-8.031v7.298h13.883a.6.6 0 0 0-.1-.197c-.094-.134-4.983-6.642-5.1-6.806s-.328-.295-.652-.295"/><path fill="#b4f6fc" d="m16 7.9l2.43 3.67l2.43 3.66h-9.72l2.43-3.66z"/></g></symbol>
 </svg>
 <div id="prog"></div>
-<header><div class="wrap hd">
-<a class="logo" href="#beranda">reloo.</a><span class="live"><i></i><span id="live">48</span> barang aktif di PCR</span>
-<div class="sb"><svg class="ic"><use href="#i-s"/></svg><input id="q" type="search" placeholder="Cari jaket, kalkulator, sepatu…" autocomplete="off" aria-label="Cari barang"><div class="sug" id="sug"></div></div>
-<div class="hr"><a class="kb" id="kbtn" href="#katalog" aria-label="Buka katalog"><svg class="ic"><use href="#i-g"/></svg><span>Katalog</span></a>
-@guest<a class="hu" href="{{ route('login') }}">Masuk</a>@else<a class="hu" href="{{ auth()->user()->isAdminOperator() ? route('admin.dashboard') : route('profile.show') }}">Akun</a>@endguest
-<button class="fav" id="th" type="button" aria-label="Ganti tema terang atau gelap"><svg class="ic"><use href="#i-mo"/></svg></button><button class="fav" id="favb" type="button" aria-label="Buka favorit"><svg class="ic"><use href="#i-h"/></svg><b id="fc"></b></button><a class="btn jl" href="{{ $listingUrl }}"><svg class="ic"><use href="#i-pl"/></svg><b class="jb">Jual<span> Barang</span></b></a></div>
-</div></header>
 <main id="top"><div id="home">
 <div class="wrap hero">
 <div><h1>Barang bekas kampus, <mark>masih bagus</mark>. Ketemu di gerbang.</h1>
 <p class="sub">Jaket angkatan, kalkulator, sepatu, buku semester lalu. Dijual mahasiswa PCR, diambil langsung di kampus.</p>
-<div class="cta"><a class="btn" href="#etalase">Jelajahi Barang</a><a class="btn o" href="{{ $listingUrl }}">Pasang Iklan Gratis</a></div>
+<div class="cta"><a class="btn" href="#etalase">Jelajahi Barang</a><a class="btn o" href="{{ auth()->check() ? (auth()->user()->isAdminOperator() ? route('admin.dashboard') : route('my-products.create')) : route('login') }}">Pasang Iklan Gratis</a></div>
 <p class="act" id="act" aria-live="polite"></p>
 <div class="str"><span><svg class="ic"><use href="#i-p"/></svg>COD area kampus</span><span><svg class="ic"><use href="#i-c"/></svg>Chat &amp; nego langsung</span><span><svg class="ic"><use href="#i-v"/></svg>Akun mahasiswa terverifikasi</span></div></div>
 <div class="deck" id="deck" aria-label="Barang pilihan kampus"></div>
@@ -273,7 +259,7 @@ dialog.qv.out{animation:mx .22s var(--ease) forwards}@keyframes mx{to{opacity:0;
 <section class="sec"><div class="wrap"><div class="sh"><h2>Jelajahi kategori</h2></div></div>
 <div class="wrap"><div class="cat"><button class="ar l" id="al" aria-label="Geser kiri"><svg class="ic"><use href="#i-l"/></svg></button><div class="cs" id="cs"></div><button class="ar r" id="ar" aria-label="Geser kanan"><svg class="ic"><use href="#i-r"/></svg></button></div></div></section>
 <section class="sec" id="etalase"><div class="wrap">
-<div class="sh"><h2 id="gt">Baru diposting</h2><a class="btn o" href="#katalog">Lihat katalog lengkap</a></div>
+<div class="sh"><h2 id="gt">Baru diposting</h2><a class="btn o" href="{{ route('catalog.index') }}">Lihat katalog lengkap</a></div>
 <div class="ctl"><div id="pills" style="display:contents"></div>
 <div id="loc"></div>
 <div class="sp"><div id="sort" class="r"></div><span id="cnt"></span></div></div>
@@ -282,26 +268,19 @@ dialog.qv.out{animation:mx .22s var(--ease) forwards}@keyframes mx{to{opacity:0;
 <div class="spot"><div class="sl" id="sl"></div><div class="sp2" id="sp2" aria-live="polite"></div></div></div></section>
 </div>
 <section id="kat" hidden><div class="wrap kat">
-<nav class="crumb" aria-label="Breadcrumb"><a href="#beranda">Beranda</a> / <span>Katalog</span></nav>
+<nav class="crumb" aria-label="Breadcrumb"><a href="{{ route('home') }}">Beranda</a> / <span>Katalog</span></nav>
 <div class="sh"><div><h2>Katalog barang kampus</h2><p class="ksub">Semua barang preloved mahasiswa PCR di satu tempat. Saring berdasarkan kategori, harga, kondisi, dan titik COD.</p></div>
 <div class="ks"><button class="pill kfb" id="kfb" aria-expanded="false">Filter</button><span id="kcnt"></span><div id="ksort" class="r"></div></div></div>
 <div class="kl"><aside class="kside" id="kside" aria-label="Filter katalog"></aside><div><div class="kchips" id="kchips"></div><div class="grid kg" id="kgrid"></div></div></div>
 </div></section>
 </main>
-<footer><div class="wrap"><div class="fg">
-<div><a class="logo" href="#top" style="margin:0">reloo.</a><p>Thrift &amp; preloved untuk mahasiswa Politeknik Caltex Riau.</p></div>
-<div><h4>Kategori populer</h4><a class="lk" href="#etalase" data-c="pria">Pakaian pria</a><a class="lk" href="#etalase" data-c="sepatu">Sepatu</a><a class="lk" href="#etalase" data-c="elektronik">Elektronik</a><a class="lk" href="#etalase" data-c="buku">Buku kuliah</a></div>
-<div><h4>Panduan COD aman</h4><a class="lk" href="#titik">Titik temu resmi</a><a class="lk" href="#titik">Cek barang sebelum bayar</a><a class="lk" href="{{ $feedbackUrl }}">Kirim masukan</a></div>
-<div><h4>Bantuan</h4><a class="lk" href="{{ $listingUrl }}">Cara memasang iklan</a><a class="lk" href="{{ $accountHelpUrl }}">{{ $accountHelpLabel }}</a><a class="lk" href="{{ $feedbackUrl }}">Hubungi admin</a></div></div>
-<div class="fb"><span>© {{ now()->year }} RELOO · Kampus PCR</span><a class="lk" href="#top" style="margin:0">Kembali ke atas ↑</a></div></div></footer>
-<dialog class="qv" id="qv"></dialog><div id="ov"></div>
+<div id="ov"></div>
 <aside class="dr" id="dr" aria-label="Favorit"><div class="dh"><h2 style="font-size:22px">Favorit</h2><button class="x" style="position:static" id="dx" aria-label="Tutup"><svg class="ic"><use href="#i-x"/></svg></button></div><div class="dl" id="dl"></div><div class="df"><span>Estimasi total</span><b class="price" id="tot" style="margin:0">Rp0</b></div></aside>
 <button class="bt" id="bt" aria-label="Kembali ke atas"><svg class="ic"><use href="#i-up"/></svg></button>
-<div id="toast" role="status"></div>
 <script>
 /* Foto produk berasal dari ProductImage; tanpa foto tampilkan ikon kategori. */
 const IMG=@json($marketplaceImages);
-const CATS=[["semua","Semua"],["pria","Pria"],["wanita","Wanita"],["sepatu","Sepatu"],["tas","Tas"],["elektronik","Elektronik"],["hobi","Hobi"],["buku","Buku"],["rt","Rumah tangga"],["branded","Branded"]];
+const CATS=[["semua","Semua","semua"],...@json($marketplaceCategories).map(c=>[c.slug,c.name,"branded"])];
 const SP=@json($marketplaceSpots);
 const P=@json($marketplaceProducts);
 const AUTHENTICATED=@json(auth()->check());
@@ -324,16 +303,16 @@ let F=[];try{F=JSON.parse(localStorage.getItem("reloo_fav_v2")||"[]")}catch(e){}
 const st={cat:"semua",loc:-1,nego:0,u100:0,c95:0,sort:"new",q:""};
 const save=()=>{try{localStorage.setItem("reloo_fav_v2",JSON.stringify(F))}catch(e){}};
 const toast=m=>{const t=$("#toast"),dl=document.querySelector("dialog[open]");(dl||document.body).appendChild(t);t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)};
-const ph=(p,badge)=>`<div class="ph" style="--c:${p.bg}">${IMG[p.id]?`<img src="${esc(IMG[p.id])}" alt="${esc(p.t)}" loading="lazy" onerror="this.remove()">`:""}<div class="tg"><svg><use href="#k-${p.cat}"/></svg></div>${badge?`<span class="bdg">Bisa Nego</span>`:""}<span class="cn ${p.c<9?"w":""}"><i></i>${p.c>=9.5?"Mulus":p.c>=9?"Jarang dipakai":"Ada bekas pakai"} ${p.c}/10</span></div>`;
+const ph=(p,badge)=>`<div class="ph" style="--c:${p.bg}">${IMG[p.id]?`<img src="${esc(IMG[p.id])}" alt="${esc(p.t)}" loading="lazy" onerror="this.remove()">`:""}<div class="tg"><svg><use href="#k-${p.icon}"/></svg></div>${p.isOwner?`<span class="bdg">Produk Anda</span>`:badge?`<span class="bdg">Bisa Nego</span>`:""}<span class="cn ${p.c<9?"w":""}"><i></i>${p.c>=9.5?"Mulus":p.c>=9?"Jarang dipakai":"Ada bekas pakai"} ${p.c}/10</span></div>`;
 const ck=`<svg class="ic" style="color:var(--ok)"><use href="#i-k"/></svg>`;
 /* ===== Etalase ===== */
 function list(){let a=P.filter(p=>(st.cat=="semua"||p.cat==st.cat)&&(st.loc<0||p.loc==st.loc)&&(!st.nego||p.nego)&&(!st.u100||p.p<=100000)&&(!st.c95||p.c>=9.5)&&(!st.q||p.t.toLowerCase().includes(st.q)));
 if(st.sort=="lo")a.sort((x,y)=>x.p-y.p);if(st.sort=="hi")a.sort((x,y)=>y.p-x.p);return a}
 function render(){const a=list();$("#cnt").textContent=a.length+" barang";$("#gt").textContent=st.cat=="semua"?"Baru diposting":"Kategori "+CATS.find(c=>c[0]==st.cat)[1];
-$("#grid").innerHTML=a.length?a.map((p,i)=>`<article class="card" data-id="${p.id}" style="animation-delay:${i*30}ms"><div class="pw">${ph(p,p.nego).replace('</div></div>','</div></div>')}<button class="fh ${F.includes(p.id)?"on":""}" type="button" data-f="${p.id}" aria-label="Simpan ke favorit"><svg class="ic"><use href="#i-h"/></svg></button><button class="qk" type="button" data-o="${p.id}">Intip &amp; Tawar</button></div><div class="bd"><h3><a href="${esc(p.url)}" style="color:inherit;text-decoration:none">${esc(p.t)}</a></h3><div class="price">${rp(p.p)}</div><div class="meta"><i>${p.c}/10</i> · ${esc(SP[p.loc].n.replace(" PCR",""))} · @${esc(p.s)}</div></div></article>`).join(""):`<div class="empty"><b>Belum ada barang yang cocok.</b><br>Longgarkan filter atau pilih titik lain.<br><button class="pill" type="button" data-reset style="margin-top:12px">Reset filter</button></div>`;
+$("#grid").innerHTML=a.length?a.map((p,i)=>`<article class="card" data-id="${p.id}" style="animation-delay:${i*30}ms"><div class="pw">${ph(p,p.nego).replace('</div></div>','</div></div>')}<button class="fh ${F.includes(p.id)?"on":""}" type="button" data-f="${p.id}" aria-label="Simpan ke favorit"><svg class="ic"><use href="#i-h"/></svg></button><button class="qk" type="button" data-o="${p.id}">Intip &amp; Tawar</button></div><div class="bd"><h3><a href="${esc(p.url)}" class="product-card-link">${esc(p.t)}</a></h3><div class="price">${rp(p.p)}</div><div class="meta"><i>${p.c}/10</i> · ${esc(SP[p.loc].n.replace(" PCR",""))} · @${esc(p.s)}</div></div></article>`).join(""):`<div class="empty"><b>Belum ada barang yang cocok.</b><br>Longgarkan filter atau pilih titik lain.<br><button class="pill" type="button" data-reset style="margin-top:12px">Reset filter</button></div>`;
 $("#cs").querySelectorAll(".ct").forEach(e=>e.classList.toggle("on",e.dataset.c==st.cat));
 $("#pills").querySelectorAll(".pill").forEach(e=>e.classList.toggle("on",!!st[e.dataset.k]));$("#loc").set(st.loc);spot()}
-$("#cs").innerHTML=CATS.map(c=>`<button class="ct" data-c="${c[0]}"><svg><use href="#k-${c[0]}"/></svg><br><span>${esc(c[1])}</span></button>`).join("");
+$("#cs").innerHTML=CATS.map(c=>`<button class="ct" data-c="${c[0]}"><svg><use href="#k-${c[2]}"/></svg><br><span>${esc(c[1])}</span></button>`).join("");
 $("#pills").innerHTML=[["all","Semua"],["nego","Bisa Nego"],["u100","Under Rp100rb"],["c95","Kondisi 9.5/10"]].map(x=>`<button class="pill" data-k="${x[0]}">${esc(x[1])}</button>`).join("");
 $("#pills").onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(k=="all")Object.assign(st,{nego:0,u100:0,c95:0,cat:"semua",loc:-1});else st[k]=st[k]?0:1;render()};
 dd($("#loc"),[[-1,"Semua titik kampus"],...SP.slice(0,4).map((s,i)=>[i,s.n])],-1,v=>{st.loc=+v;render()});
@@ -344,19 +323,19 @@ $("#grid").onclick=e=>{if(e.target.closest("a"))return;if(e.target.dataset.reset
 /* ===== Favorit ===== */
 function fav(id,btn){const on=F.includes(id);F=on?F.filter(x=>x!=id):[...F,id];save();if(btn){btn.classList.toggle("on",!on);btn.classList.add("pop");setTimeout(()=>btn.classList.remove("pop"),250)}toast(on?"Dihapus dari favorit":"Disimpan ke favorit");badge();drawer()}
 function badge(){$("#fc").textContent=F.length||""}
-function drawer(){$("#dl").innerHTML=F.length?F.map(id=>{const p=by(id);return`<div class="wi" style="--c:${p.bg}"><span class="th"><svg><use href="#k-${p.cat}"/></svg></span><div><b>${esc(p.t)}</b><span class="price" style="font-size:16px">${rp(p.p)}</span><div class="a"><button data-v="${id}">Lihat detail</button><button data-d="${id}">Hapus</button></div></div></div>`}).join(""):`<p style="color:var(--tx2);padding:20px">Belum ada favorit. Tekan ikon hati pada barang yang kamu taksir.</p>`;
+function drawer(){$("#dl").innerHTML=F.length?F.map(id=>{const p=by(id);return`<div class="wi" style="--c:${p.bg}"><span class="th"><svg><use href="#k-${p.icon}"/></svg></span><div><b>${esc(p.t)}</b><span class="price" style="font-size:16px">${rp(p.p)}</span><div class="a"><button data-v="${id}">Lihat detail</button><button data-d="${id}">Hapus</button></div></div></div>`}).join(""):`<p style="color:var(--tx2);padding:20px">Belum ada favorit. Tekan ikon hati pada barang yang kamu taksir.</p>`;
 $("#tot").textContent=rp(F.reduce((s,i)=>s+by(i).p,0))}
 const dr=o=>{$("#dr").inert=!o;$("#dr").classList.toggle("on",o);$("#ov").classList.toggle("on",o)};
 $("#favb").onclick=()=>dr(true);$("#dx").onclick=$("#ov").onclick=()=>dr(false);
 $("#dl").onclick=e=>{const v=e.target.dataset.v,d=e.target.dataset.d;if(v){dr(false);openQV(+v)}if(d){F=F.filter(x=>x!=d);save();badge();drawer();render()}};
 /* ===== Quick view + tawar ===== */
 function openQV(id){const p=by(id),q=$("#qv");document.body.appendChild($("#toast"));
-const chatAction=AUTHENTICATED?`<form method="POST" action="${esc(p.chatUrl)}" style="flex:1"><input type="hidden" name="_token" value="${esc(CSRF_TOKEN)}"><button class="btn o" type="submit" style="width:100%;justify-content:center">Chat penjual</button></form>`:`<a class="btn o" href="${esc(p.url)}">Masuk untuk tawar / chat</a>`;
+const chatAction=p.isOwner?`<p class="meta">Ini produk yang Anda jual.</p>`:AUTHENTICATED?`<form method="POST" action="${esc(p.chatUrl)}" style="flex:1"><input type="hidden" name="_token" value="${esc(CSRF_TOKEN)}"><button class="btn o" type="submit" style="width:100%;justify-content:center">Chat penjual</button></form>`:`<a class="btn o" href="${esc(p.url)}">Masuk untuk tawar / chat</a>`;
 q.innerHTML=`<button class="x" id="qx" type="button" aria-label="Tutup"><svg class="ic"><use href="#i-x"/></svg></button><div class="qg">${ph(p,p.nego)}<div class="qb"><h2 style="font-size:26px"><a href="${esc(p.url)}" style="color:inherit;text-decoration:none">${esc(p.t)}</a></h2><div class="price" style="font-size:30px;margin:0">${rp(p.p)}</div><div class="tags"><span>Kondisi ${p.c}/10</span><span>${p.c>=9.5?"No minus":"Minus tipis"}</span><span>Diposting ${p.ago} lalu</span></div>
 <div class="sel"><i>${p.s[0].toUpperCase()}</i><div><b>@${esc(p.s)}</b> ${ck}<br><small style="color:var(--tx2)">Mahasiswa PCR · terverifikasi</small></div></div>
 <div style="font-size:13px;color:var(--tx2);display:grid;gap:4px">Titik temu COD<div id="ql"></div></div>
 <div class="tw"><b style="font-size:14px">Ingin bertanya atau menawar?</b><p style="margin-top:6px;color:var(--tx2)">Hubungi penjual lewat chat untuk menyepakati harga dan titik COD.</p><a class="lk" href="${esc(p.url)}">Lihat detail produk</a></div>
-<div class="ba">${chatAction}<a class="btn" href="${esc(p.buyUrl)}">Beli COD</a></div></div></div>`;
+<div class="ba">${chatAction}${p.isOwner?"":`<a class="btn" href="${esc(p.buyUrl)}">Beli COD</a>`}</div></div></div>`;
 q.showModal();dd($("#ql"),SP.map((s,i)=>[i,s.n]),p.loc);q.oncancel=e=>{const d=q.querySelector(".dd.on");if(d){e.preventDefault();d.classList.remove("on")}};$("#qx").onclick=()=>q.close();
 }
 $("#qv").onclick=e=>{if(e.target.id=="qv")e.target.close()};
@@ -388,7 +367,7 @@ const q=$("#q"),sg=$("#sug");let H=[];try{H=JSON.parse(localStorage.getItem("rel
 function sug(){const v=q.value.trim().toLowerCase();
 if(!v){sg.innerHTML=H.length?`<small>Pencarian terakhir</small>`+H.map(h=>`<button data-h="${esc(h)}"><svg class="ic" style="color:var(--tx2)"><use href="#i-s"/></svg>${esc(h)}</button>`).join(""):"";sg.classList.toggle("on",!!H.length);return}
 const r=P.filter(p=>p.t.toLowerCase().includes(v)).slice(0,5);
-sg.innerHTML=r.length?r.map(p=>`<button data-s="${p.id}"><span class="th" style="--c:${p.bg}"><svg><use href="#k-${p.cat}"/></svg></span><div>${highlight(p.t,v)}<span>${p.cat} · ${rp(p.p)}</span></div></button>`).join(""):`<small>Tidak ada hasil untuk "${esc(v)}"</small>`;sg.classList.add("on")}
+sg.innerHTML=r.length?r.map(p=>`<button data-s="${p.id}"><span class="th" style="--c:${p.bg}"><svg><use href="#k-${p.icon}"/></svg></span><div>${highlight(p.t,v)}<span>${p.cat} · ${rp(p.p)}</span></div></button>`).join(""):`<small>Tidak ada hasil untuk "${esc(v)}"</small>`;sg.classList.add("on")}
 q.oninput=()=>{sug();st.q=q.value.trim().toLowerCase();render()};q.onfocus=sug;
 q.onkeydown=e=>{if(e.key=="ArrowDown"){const b=sg.querySelector("button");if(b){e.preventDefault();b.focus()}}if(e.key=="Enter"&&q.value.trim()){H=[q.value.trim(),...H.filter(h=>h!=q.value.trim())].slice(0,4);try{localStorage.setItem("reloo_h",JSON.stringify(H))}catch(x){}sg.classList.remove("on");$("#etalase").scrollIntoView()}if(e.key=="Escape")sg.classList.remove("on")};
 sg.onkeydown=e=>{const bs=[...sg.querySelectorAll("button")],i=bs.indexOf(document.activeElement);if(e.key=="ArrowDown"){e.preventDefault();bs[Math.min(i+1,bs.length-1)]?.focus()}if(e.key=="ArrowUp"){e.preventDefault();i<=0?q.focus():bs[i-1].focus()}if(e.key=="Escape"){sg.classList.remove("on");q.focus()}};
@@ -459,4 +438,5 @@ QV.addEventListener("cancel",e=>{if(QV.querySelector(".dd.on"))return;e.preventD
 {const el=$("#live"),to=+el.textContent,t0=performance.now();if(!RMO){const tick=t=>{const p=Math.min(1,(t-t0)/1400);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));p<1&&requestAnimationFrame(tick)};el.textContent=0;requestAnimationFrame(tick)}}
 {const PH=["Cari jaket, kalkulator, sepatu…","Cari buku Struktur Data…","Cari Casio fx-991EX…","Cari totebag kampus…"];let pi=0;setInterval(()=>{if(document.activeElement!==$("#q")&&!$("#q").value)$("#q").placeholder=PH[++pi%PH.length]},3200)}
 badge();drawer();deck();render();route();
-</script></body></html>
+</script>
+@endsection

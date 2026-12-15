@@ -8,7 +8,6 @@ use App\Enums\ProductStatus;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
-use App\Models\Order;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,19 +27,19 @@ class ProductController extends Controller
     public function index(Request $request): View
     {
         $sellerId = $request->user()->getKey();
-        $completedOrders = Order::query()
-            ->where('seller_id', $sellerId)
-            ->where('status', OrderStatus::Completed)
-            ->withSum('items', 'quantity')
-            ->withSum('items', 'line_total')
-            ->get();
+        $completedOrders = DB::table('order_items')
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->where('orders.seller_id', $sellerId)
+            ->where('orders.status', OrderStatus::Completed->value)
+            ->selectRaw('COALESCE(SUM(order_items.quantity), 0) as sold, COALESCE(SUM(order_items.line_total), 0) as revenue')
+            ->first();
 
         return view('products.index', [
             'products' => $request->user()->products()->withTrashed()->with(['category', 'images'])->latest()->paginate(12),
             'sellerStats' => [
                 'listings' => $request->user()->products()->count(),
-                'sold' => (int) $completedOrders->sum('items_sum_quantity'),
-                'revenue' => (int) $completedOrders->sum('items_sum_line_total'),
+                'sold' => (int) $completedOrders->sold,
+                'revenue' => (int) $completedOrders->revenue,
             ],
         ]);
     }

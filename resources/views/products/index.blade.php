@@ -40,7 +40,7 @@
                                     <button class="btn reloo-btn-delete" type="submit">Hapus</button>
                                 </form>
                             @endunless
-                            @if ($product->moderation_note && ($product->trashed() || $product->status !== \App\Enums\ProductStatus::Active))<a class="btn reloo-btn-small" href="{{ route('appeals.create', $product) }}">Ajukan banding</a>@endif
+                            @if ($product->moderation_note)<a class="btn reloo-btn-small" href="{{ route('appeals.create', $product) }}">Ajukan banding</a>@endif
                         </div></td>
                     </tr>
                 @endforeach

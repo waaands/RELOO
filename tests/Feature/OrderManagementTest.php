@@ -12,7 +12,6 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
-use App\Notifications\MarketplaceActivityNotification;
 use App\Services\OrderStatusTransitionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -120,6 +119,22 @@ class OrderManagementTest extends TestCase
         $this->assertSame(OrderStatus::Completed, $order->fresh()->status);
         $this->assertNotNull($order->fresh()->completed_at);
         $this->actingAs($buyer)->get(route('orders.show', $order))->assertOk()->assertDontSee('Konfirmasi Barang Diterima');
+    }
+
+    public function test_buyer_cannot_cancel_order_ready_for_handover(): void
+    {
+        $seller = User::factory()->create();
+        $buyer = User::factory()->create();
+        $order = $this->makeOrder($buyer, $seller, OrderStatus::ReadyForHandover);
+
+        $this->actingAs($buyer)->get(route('orders.show', $order))->assertOk()
+            ->assertDontSee('data-confirm="Batalkan pesanan ini?', false);
+        $this->patch(route('orders.update-status', $order), [
+            'status' => OrderStatus::Cancelled->value,
+            'reason' => 'Tidak jadi.',
+        ])->assertSessionHasErrors('status');
+
+        $this->assertSame(OrderStatus::ReadyForHandover, $order->fresh()->status);
     }
 
     public function test_buyer_cannot_confirm_or_view_another_buyers_order(): void
@@ -383,7 +398,7 @@ class OrderManagementTest extends TestCase
         $this->assertSame('Batal setelah konfirmasi.', $order->fresh()->cancellation_reason);
     }
 
-    public function test_buyer_can_cancel_ready_for_handover_order(): void
+    public function test_buyer_cannot_cancel_ready_for_handover_order(): void
     {
         $buyer = User::factory()->create();
         $seller = User::factory()->create();
@@ -394,11 +409,10 @@ class OrderManagementTest extends TestCase
         $product = Product::findOrFail($order->items->first()->product_id);
 
         $this->actingAs($buyer)->patch(route('orders.update-status', $order), ['status' => OrderStatus::Cancelled->value, 'reason' => 'Barang sudah tidak dibutuhkan.'])
-            ->assertRedirect(route('orders.show', $order));
+            ->assertSessionHasErrors('status');
 
-        $this->assertSame(OrderStatus::Cancelled, $order->fresh()->status);
-        $this->assertSame(1, $product->fresh()->stock);
-        $this->assertSame('Barang sudah tidak dibutuhkan.', $order->fresh()->cancellation_reason);
+        $this->assertSame(OrderStatus::ReadyForHandover, $order->fresh()->status);
+        $this->assertSame(0, $product->fresh()->stock);
     }
 
     public function test_seller_can_cancel_confirmed_order(): void

@@ -25,6 +25,10 @@
     <a class="skip" href="#main-content">Lewati ke konten</a>
     <x-reloo-svg-defs />
     <x-reloo-navbar />
+    <dialog class="qv" id="qv" aria-label="Detail barang"></dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <x-quickview-drawer />
+    <x-confirm-modal />
 
     <x-flash-alerts />
 
@@ -71,9 +75,6 @@
         </div>
     </div>
 
-    <dialog class="qv" id="qv" aria-label="Detail barang"></dialog>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <x-quickview-drawer />
-    <x-confirm-modal />
+    @stack('scripts')
 </body>
 </html>

@@ -3,7 +3,7 @@
 @section('content')
 <main class="container reloo-form-page py-4">
     <a href="{{ route('my-products.index') }}" class="reloo-back-link hover-underline-slide">&larr; Produk saya</a>
-    <header class="reloo-form-page-header"><span>AREA PENJUAL · POSTINGAN BARU</span><h1>Jual barang preloved</h1><p>Lengkapi informasi produk agar mudah ditemukan dan dipercaya pembeli.</p></header>
+    <header class="reloo-form-page-header"><span>AREA PENJUAL · POSTINGAN BARU</span><h1>Pasang produk preloved</h1><p>Lengkapi informasi produk agar mudah ditemukan dan dipercaya pembeli.</p></header>
     <div class="reloo-form-workbench">
         <form method="POST" action="{{ route('my-products.store') }}" enctype="multipart/form-data" class="reloo-product-form reloo-form-main" data-reloo-product-form>
             @csrf

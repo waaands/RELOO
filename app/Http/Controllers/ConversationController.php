@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Notifications\MarketplaceActivityNotification;
 use App\Services\ConversationService;
 use App\Services\MarketplaceNotificationMenu;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -33,9 +34,19 @@ class ConversationController extends Controller
         return view('conversations.index', compact('conversations'));
     }
 
-    public function start(Request $request, Product $product, ConversationService $conversations): RedirectResponse
+    public function start(Request $request, Product $product, ConversationService $conversations): JsonResponse|RedirectResponse
     {
         $conversation = $conversations->openForProduct($request->user(), $product);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Percakapan berhasil dibuka.',
+                'data' => [
+                    'conversation_id' => $conversation->getKey(),
+                    'url' => route('conversations.show', $conversation),
+                ],
+            ]);
+        }
 
         return redirect()->route('conversations.show', $conversation);
     }
@@ -123,7 +134,7 @@ class ConversationController extends Controller
         return [$contexts, $selectedKey];
     }
 
-    public function storeMessage(Request $request, Conversation $conversation): RedirectResponse
+    public function storeMessage(Request $request, Conversation $conversation): JsonResponse|RedirectResponse
     {
         $conversation = $this->participantConversation($request, $conversation);
         $validated = $request->validate([
@@ -139,7 +150,7 @@ class ConversationController extends Controller
             ? $request->file('image')->store('chat-images', 'local')
             : null;
 
-        DB::transaction(function () use ($conversation, $request, $body, $imagePath): void {
+        $createdMessage = DB::transaction(function () use ($conversation, $request, $body, $imagePath): Message {
             $sender = $request->user();
             $attributes = [
                 'sender_id' => $sender->getKey(),
@@ -156,7 +167,24 @@ class ConversationController extends Controller
             if ($recipient && $recipient->isNot($sender)) {
                 $recipient->notify(MarketplaceActivityNotification::forChatMessage($conversation, $message, $sender));
             }
+
+            return $message;
         });
+
+        if ($request->expectsJson()) {
+            $createdMessage->load('sender');
+
+            return response()->json([
+                'message' => 'Pesan berhasil dikirim.',
+                'data' => [
+                    'id' => $createdMessage->getKey(),
+                    'html' => view('conversations._message', [
+                        'message' => $createdMessage,
+                        'userId' => $request->user()->getKey(),
+                    ])->render(),
+                ],
+            ], 201);
+        }
 
         return redirect()->route('conversations.show', $conversation)->withFragment('chat-bottom');
     }

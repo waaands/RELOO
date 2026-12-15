@@ -11,6 +11,7 @@
         description="Ringkasan operasional marketplace RELOO."
     >
         <x-slot:actions>
+            <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary btn-sm">Kelola User</a>
             <a href="{{ route('admin.products.index') }}" class="btn btn-outline-primary btn-sm">Moderasi Produk</a>
             <a href="{{ route('admin.feedback.index') }}" class="btn btn-primary btn-sm">Tinjau Laporan</a>
         </x-slot:actions>
@@ -64,7 +65,7 @@
             $charts = [
                 [
                     'id' => 'orders-chart',
-                    'title' => 'Transaksi 6 Bulan Terakhir',
+                    'title' => 'Grafik transaksi — 6 bulan terakhir',
                     'subtitle' => 'Volume pesanan COD yang dibuat tiap bulan.',
                     'values' => $chart['orders'] ?? [],
                     'color' => '#2563EB',
@@ -74,7 +75,7 @@
                 ],
                 [
                     'id' => 'products-chart',
-                    'title' => 'Statistik Produk 6 Bulan Terakhir',
+                    'title' => 'Grafik produk — 6 bulan terakhir',
                     'subtitle' => 'Pertumbuhan postingan produk mahasiswa tiap bulan.',
                     'values' => $chart['products'] ?? [],
                     'color' => '#1D4ED8',
@@ -196,7 +197,7 @@
             <article class="admin-panel-card h-100 d-flex flex-column">
                 <div class="admin-panel-header d-flex justify-content-between align-items-center gap-2">
                     <div>
-                        <h2 class="h6 fw-bold mb-1">Laporan Terbaru</h2>
+                        <h2 class="h6 fw-bold mb-1">Laporan terbaru</h2>
                         <p class="small text-muted-reloo mb-0">Laporan produk, saran, kritik, dan bug.</p>
                     </div>
                     <a href="{{ route('admin.feedback.index') }}" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
@@ -232,7 +233,7 @@
             <article class="admin-panel-card h-100 d-flex flex-column">
                 <div class="admin-panel-header d-flex justify-content-between align-items-center gap-2">
                     <div>
-                        <h2 class="h6 fw-bold mb-1">Aktivitas Admin Terbaru</h2>
+                        <h2 class="h6 fw-bold mb-1">Riwayat aktivitas terbaru</h2>
                         <p class="small text-muted-reloo mb-0">Jejak audit tindakan administrasi.</p>
                     </div>
                     <a href="{{ route('admin.activity.index') }}" class="btn btn-sm btn-outline-secondary">Lihat Semua</a>

@@ -78,6 +78,24 @@ class CartTest extends TestCase
         $this->assertDatabaseMissing('cart_items', ['id' => $item->id]);
     }
 
+    public function test_cart_updates_return_json_state_for_ajax_clients(): void
+    {
+        $buyer = User::factory()->create();
+        $product = $this->makeProduct(stock: 4);
+        $this->actingAs($buyer)->post(route('cart.items.store', $product));
+        $item = CartItem::firstOrFail();
+
+        $this->patchJson(route('cart.items.update', $item), ['quantity' => 2])
+            ->assertOk()
+            ->assertJsonPath('data.cart_count', 2)
+            ->assertJsonPath('data.total', 50000);
+
+        $this->deleteJson(route('cart.items.destroy', $item))
+            ->assertOk()
+            ->assertJsonPath('data.cart_count', 0)
+            ->assertJsonPath('data.total', 0);
+    }
+
     public function test_user_cannot_add_their_own_product_or_unavailable_product(): void
     {
         $seller = User::factory()->create();

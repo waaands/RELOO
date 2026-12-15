@@ -157,26 +157,28 @@ class AccountDeletionService
             'updated_at' => now(),
         ]);
 
-        DB::table('notifications')->where('notifiable_type', User::class)->get()->each(function (object $notification) use ($target, $oldEmail): void {
-            $data = json_decode((string) $notification->data, true);
-            if (! is_array($data)) {
-                return;
-            }
-            $changed = false;
-            foreach (['actor_id', 'buyer_id', 'seller_id', 'sender_id'] as $key) {
-                if ((int) ($data[$key] ?? 0) === (int) $target->id) {
-                    $data[$key] = null;
-                    $changed = true;
+        DB::table('notifications')->where('notifiable_type', User::class)->chunkById(200, function ($notifications) use ($target, $oldEmail): void {
+            foreach ($notifications as $notification) {
+                $data = json_decode((string) $notification->data, true);
+                if (! is_array($data)) {
+                    continue;
                 }
-            }
-            foreach (['actor_name', 'actor_email'] as $key) {
-                if (array_key_exists($key, $data) && ($data[$key] === $target->name || $data[$key] === $oldEmail)) {
-                    $data[$key] = 'Akun Tidak Ditemukan';
-                    $changed = true;
+                $changed = false;
+                foreach (['actor_id', 'buyer_id', 'seller_id', 'sender_id'] as $key) {
+                    if ((int) ($data[$key] ?? 0) === (int) $target->id) {
+                        $data[$key] = null;
+                        $changed = true;
+                    }
                 }
-            }
-            if ($changed) {
-                DB::table('notifications')->where('id', $notification->id)->update(['data' => json_encode($data)]);
+                foreach (['actor_name', 'actor_email'] as $key) {
+                    if (array_key_exists($key, $data) && ($data[$key] === $target->name || $data[$key] === $oldEmail)) {
+                        $data[$key] = 'Akun Tidak Ditemukan';
+                        $changed = true;
+                    }
+                }
+                if ($changed) {
+                    DB::table('notifications')->where('id', $notification->id)->update(['data' => json_encode($data)]);
+                }
             }
         });
     }

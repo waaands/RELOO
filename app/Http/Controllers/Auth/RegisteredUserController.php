@@ -35,7 +35,8 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        $user->sendEmailVerificationNotification();
 
-        return redirect()->route('home')->with('success', 'Akun RELOO berhasil dibuat.');
+        return redirect()->route('verification.notice')->with('success', 'Periksa email kampus Anda untuk memverifikasi akun.');
     }
 }

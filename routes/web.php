@@ -25,6 +25,8 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SellerOrderController;
 use App\Http\Controllers\SellerStoreController;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('marketplace')->group(function (): void {
@@ -42,6 +44,22 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', fn () => view('auth.verify-email'))->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
+        $request->fulfill();
+
+        return redirect()->intended(route('home'))->with('success', 'Email kampus berhasil diverifikasi.');
+    })->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+    Route::post('/email/verification-notification', function (Request $request) {
+        if ($request->user()->hasVerifiedEmail()) {
+            return redirect()->intended(route('home'));
+        }
+
+        $request->user()->sendEmailVerificationNotification();
+
+        return back()->with('status', 'Tautan verifikasi baru telah dikirim.');
+    })->middleware('throttle:6,1')->name('verification.send');
+
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     Route::middleware('user')->group(function (): void {
         Route::prefix('/my/notifications')->name('notifications.')->group(function (): void {
@@ -63,38 +81,40 @@ Route::middleware('auth')->group(function () {
         Route::get('/my/products/{product:slug}/appeal', [ModerationAppealController::class, 'create'])->withTrashed()->name('appeals.create');
         Route::post('/my/products/{product:slug}/appeal', [ModerationAppealController::class, 'store'])->withTrashed()->name('appeals.store');
         Route::get('/my/appeals/{appeal}/evidence', [ModerationAppealController::class, 'evidence'])->name('appeals.evidence.show');
-        Route::get('/my/conversations', [ConversationController::class, 'index'])->name('conversations.index');
-        Route::get('/my/conversations/{conversation}', [ConversationController::class, 'show'])->name('conversations.show');
-        Route::get('/my/conversations/{conversation}/updates', [ConversationController::class, 'updates'])->name('conversations.updates');
-        Route::post('/my/conversations/{conversation}/messages', [ConversationController::class, 'storeMessage'])->name('conversations.messages.store');
-        Route::get('/my/conversations/{conversation}/messages/{message}/image', [ConversationController::class, 'messageImage'])->name('conversations.messages.image');
-        Route::get('/my/conversations/{conversation}/messages/{message}/report', [MessageReportController::class, 'create'])->name('conversations.messages.report.create');
-        Route::post('/my/conversations/{conversation}/messages/{message}/report', [MessageReportController::class, 'store'])->name('conversations.messages.report.store');
-        Route::post('/products/{product}/conversations', [ConversationController::class, 'start'])->name('conversations.start');
-        Route::get('/products/{product:slug}/buy', [CheckoutController::class, 'direct'])->name('products.buy');
-        Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
-        Route::get('/my/orders/checkout-result', [CheckoutController::class, 'result'])->name('orders.checkout-result');
-        Route::get('/my/orders', [OrderHistoryController::class, 'index'])->name('orders.index');
-        Route::get('/my/orders/{order}', [OrderHistoryController::class, 'show'])->name('orders.show');
-        Route::post('/my/orders/{order}/conversation', [OrderHistoryController::class, 'openConversation'])->name('orders.conversation');
-        Route::patch('/my/orders/{order}/status', [OrderHistoryController::class, 'updateStatus'])->name('orders.update-status');
+        Route::middleware('verified')->group(function (): void {
+            Route::get('/my/conversations', [ConversationController::class, 'index'])->name('conversations.index');
+            Route::get('/my/conversations/{conversation}', [ConversationController::class, 'show'])->name('conversations.show');
+            Route::get('/my/conversations/{conversation}/updates', [ConversationController::class, 'updates'])->name('conversations.updates');
+            Route::post('/my/conversations/{conversation}/messages', [ConversationController::class, 'storeMessage'])->name('conversations.messages.store');
+            Route::get('/my/conversations/{conversation}/messages/{message}/image', [ConversationController::class, 'messageImage'])->name('conversations.messages.image');
+            Route::get('/my/conversations/{conversation}/messages/{message}/report', [MessageReportController::class, 'create'])->name('conversations.messages.report.create');
+            Route::post('/my/conversations/{conversation}/messages/{message}/report', [MessageReportController::class, 'store'])->name('conversations.messages.report.store');
+            Route::post('/products/{product}/conversations', [ConversationController::class, 'start'])->name('conversations.start');
+            Route::get('/products/{product:slug}/buy', [CheckoutController::class, 'direct'])->name('products.buy');
+            Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+            Route::get('/my/orders/checkout-result', [CheckoutController::class, 'result'])->name('orders.checkout-result');
+            Route::get('/my/orders', [OrderHistoryController::class, 'index'])->name('orders.index');
+            Route::get('/my/orders/{order}', [OrderHistoryController::class, 'show'])->name('orders.show');
+            Route::post('/my/orders/{order}/conversation', [OrderHistoryController::class, 'openConversation'])->name('orders.conversation');
+            Route::patch('/my/orders/{order}/status', [OrderHistoryController::class, 'updateStatus'])->name('orders.update-status');
 
-        Route::get('/my/sales', [SellerOrderController::class, 'index'])->name('seller.orders.index');
-        Route::get('/my/sales/{order}', [SellerOrderController::class, 'show'])->name('seller.orders.show');
-        Route::post('/my/sales/{order}/conversation', [SellerOrderController::class, 'openConversation'])->name('seller.orders.conversation');
-        Route::patch('/my/sales/{order}/status', [SellerOrderController::class, 'updateStatus'])->name('seller.orders.update-status');
+            Route::get('/my/sales', [SellerOrderController::class, 'index'])->name('seller.orders.index');
+            Route::get('/my/sales/{order}', [SellerOrderController::class, 'show'])->name('seller.orders.show');
+            Route::post('/my/sales/{order}/conversation', [SellerOrderController::class, 'openConversation'])->name('seller.orders.conversation');
+            Route::patch('/my/sales/{order}/status', [SellerOrderController::class, 'updateStatus'])->name('seller.orders.update-status');
 
-        Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-        Route::post('/cart/items/{product}', [CartController::class, 'store'])->name('cart.items.store');
-        Route::patch('/cart/items/{cartItem}', [CartController::class, 'update'])->name('cart.items.update');
-        Route::delete('/cart/items/{cartItem}', [CartController::class, 'destroy'])->name('cart.items.destroy');
+            Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+            Route::post('/cart/items/{product}', [CartController::class, 'store'])->name('cart.items.store');
+            Route::patch('/cart/items/{cartItem}', [CartController::class, 'update'])->name('cart.items.update');
+            Route::delete('/cart/items/{cartItem}', [CartController::class, 'destroy'])->name('cart.items.destroy');
 
-        Route::get('/my/products', [ProductController::class, 'index'])->name('my-products.index');
-        Route::get('/my/products/create', [ProductController::class, 'create'])->name('my-products.create');
-        Route::post('/my/products', [ProductController::class, 'store'])->name('my-products.store');
-        Route::get('/my/products/{product:slug}/edit', [ProductController::class, 'edit'])->name('my-products.edit');
-        Route::put('/my/products/{product:slug}', [ProductController::class, 'update'])->name('my-products.update');
-        Route::delete('/my/products/{product:slug}', [ProductController::class, 'destroy'])->name('my-products.destroy');
+            Route::get('/my/products', [ProductController::class, 'index'])->name('my-products.index');
+            Route::get('/my/products/create', [ProductController::class, 'create'])->name('my-products.create');
+            Route::post('/my/products', [ProductController::class, 'store'])->name('my-products.store');
+            Route::get('/my/products/{product:slug}/edit', [ProductController::class, 'edit'])->name('my-products.edit');
+            Route::put('/my/products/{product:slug}', [ProductController::class, 'update'])->name('my-products.update');
+            Route::delete('/my/products/{product:slug}', [ProductController::class, 'destroy'])->name('my-products.destroy');
+        });
     });
 });
 

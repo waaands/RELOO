@@ -26,7 +26,7 @@ class OrderStatusTransitionService
                 ? match ($lockedOrder->status) {
                     OrderStatus::PendingConfirmation => [OrderStatus::Cancelled],
                     OrderStatus::Confirmed => [OrderStatus::Cancelled],
-                    OrderStatus::ReadyForHandover => [OrderStatus::Cancelled, OrderStatus::Completed],
+                    OrderStatus::ReadyForHandover => [OrderStatus::Completed],
                     default => [],
                 }
             : match ($lockedOrder->status) {

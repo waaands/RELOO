@@ -25,7 +25,7 @@
             </div>
             <div class="fs-4 fw-extrabold reloo-tabular" style="color: var(--reloo-green);" data-drawer-price></div>
             <div class="small text-secondary mt-1">
-                Penjual: <a href="#" class="fw-semibold text-decoration-none" style="color: var(--text-primary);" data-drawer-seller></a>
+                Penjual: <a href="{{ route('catalog.index') }}" class="fw-semibold text-decoration-none" style="color: var(--text-primary);" data-drawer-seller></a>
                 <span class="ms-1" style="color: var(--color-success);" title="Penjual Terverifikasi">✓ Terverifikasi</span>
             </div>
         </div>
@@ -44,7 +44,7 @@
         </form>
 
         <div class="d-grid gap-2 mt-1">
-            <a href="#" class="btn btn-primary" data-drawer-full-link>Lihat Detail &amp; Chat Penjual</a>
+            <a href="{{ route('catalog.index') }}" class="btn btn-primary" data-drawer-full-link>Lihat Detail &amp; Chat Penjual</a>
             <button type="button" class="btn btn-outline-primary btn-sm" data-drawer-copy-link>Salin Tautan Produk</button>
         </div>
     </div>
