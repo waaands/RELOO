@@ -73,7 +73,7 @@
 
     <dialog class="qv" id="qv" aria-label="Detail barang"></dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <div class="reloo-toast-stack" aria-live="polite" aria-atomic="true" data-reloo-toast-stack></div>
+    <x-quickview-drawer />
     <x-confirm-modal />
 </body>
 </html>

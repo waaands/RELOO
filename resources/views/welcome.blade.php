@@ -45,6 +45,7 @@
                     <a
                         class="dc {{ $loop->first ? 'f' : '' }}"
                         data-reference-deck-card="{{ $loop->index }}"
+                        data-product-id="{{ $product->id }}"
                         href="{{ route('products.show', $product) }}"
                         aria-label="{{ $product->title }}"
                     >
@@ -80,13 +81,14 @@
                 <div class="cat" data-reloo-cat-carousel>
                     <button class="ar l" type="button" data-cat-prev aria-label="Geser kategori ke kiri"><svg class="ic"><use href="#arrow"/></svg></button>
                     <div class="cs" id="cs" data-cat-track aria-label="Kategori barang">
-                        <a class="ct" href="{{ route('catalog.index') }}">
+                        <button class="ct on" type="button" data-cat-filter="all" aria-pressed="true">
                             <x-category-vector type="untukmu" />
                             <span>Semua</span>
-                        </a>
+                        </button>
                         @foreach ($categories as $category)
                             @php
                                 $slug = \Illuminate\Support\Str::lower($category->slug);
+                                $filterSlug = \Illuminate\Support\Str::slug($category->name);
                                 $iconType = match (true) {
                                     str_contains($slug, 'pria') => 'pria',
                                     str_contains($slug, 'wanita') => 'wanita',
@@ -99,10 +101,10 @@
                                     default => 'untukmu',
                                 };
                             @endphp
-                            <a class="ct" href="{{ route('catalog.index', ['category' => $category->slug]) }}">
+                            <button class="ct" type="button" data-cat-filter="{{ $filterSlug }}" aria-pressed="false">
                                 <x-category-vector :type="$iconType" />
                                 <span>{{ $category->name }}</span>
-                            </a>
+                            </button>
                         @endforeach
                     </div>
                     <button class="ar r" type="button" data-cat-next aria-label="Geser kategori ke kanan"><svg class="ic"><use href="#arrow"/></svg></button>
@@ -116,6 +118,21 @@
                     <h2>Baru diposting</h2>
                     <a class="btn o" href="{{ route('catalog.index') }}">Lihat Produk</a>
                 </div>
+                <div class="ctl" aria-label="Filter produk terbaru">
+                    <button class="pill on" type="button" data-pill-filter="all" aria-pressed="true">Semua</button>
+                    <button class="pill" type="button" data-pill-filter="like_new" aria-pressed="false">Like New</button>
+                    <button class="pill" type="button" data-pill-filter="vintage" aria-pressed="false">Vintage</button>
+                    <button class="pill" type="button" data-pill-filter="under_150k" aria-pressed="false">Di bawah Rp150rb</button>
+                    <div class="sp">
+                        <span id="cnt" data-reloo-result-count>{{ $latestProducts->count() }} barang ditampilkan</span>
+                        <label class="visually-hidden" for="home-sort">Urutkan produk</label>
+                        <select class="dt" id="home-sort" data-reloo-live-sort>
+                            <option value="latest">Terbaru</option>
+                            <option value="cheapest">Harga terendah</option>
+                            <option value="expensive">Harga tertinggi</option>
+                        </select>
+                    </div>
+                </div>
                 @if ($latestProducts->isEmpty())
                     <x-empty-state
                         icon="search"
@@ -125,10 +142,14 @@
                         :action-href="route('catalog.index')"
                     />
                 @else
-                    <div class="grid" id="grid" data-reloo-product-grid>
+                    <div class="grid" id="grid" data-reloo-product-grid data-reloo-live-grid>
                         @foreach ($latestProducts as $product)
                             @include('components.product-card', ['product' => $product])
                         @endforeach
+                    </div>
+                    <div class="empty" data-reloo-filter-empty hidden>
+                        <b>Tidak ada barang yang cocok.</b>
+                        <p><button class="pill" type="button" data-reloo-filter-reset>Reset filter</button></p>
                     </div>
                 @endif
             </div>

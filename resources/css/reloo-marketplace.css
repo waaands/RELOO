@@ -231,11 +231,10 @@ dialog.qv.out{animation:mx .22s var(--ease) forwards}@keyframes mx{to{opacity:0;
 .reloo-v2-header .sug{display:block}
 .reference-marketplace .item{min-width:0}
 .reference-marketplace .item.card{display:block;border:1px solid var(--bd);border-radius:16px;background:var(--sf);overflow:hidden;animation:in .5s var(--ease) both}
-.reference-marketplace .item .open{width:100%}
 .reference-marketplace .item .tile.ph{aspect-ratio:4/5;border-radius:0}
 .reference-marketplace .item .bd{padding:11px 12px 12px}
 .reference-marketplace .item .p{margin:0 0 4px}
-.reference-marketplace .item .t{min-height:2.6rem}
+.reference-marketplace .item .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6rem;font:500 14px/1.3 'Poppins';letter-spacing:0}
 .reference-marketplace .item .m{margin-top:5px}
 .reference-marketplace .item .nego{z-index:2}
 #deck .dc[data-reference-deck-card="0"]{top:34px;z-index:3;transform:rotate(-2deg)}
@@ -258,7 +257,7 @@ dialog.qv.out{animation:mx .22s var(--ease) forwards}@keyframes mx{to{opacity:0;
 .reloo-catalog-reference .toolbar .r{display:flex;align-items:center;gap:8px}
 .reloo-catalog-reference .toolbar select{height:36px;border:1px solid var(--bd);border-radius:10px;background:var(--sf);padding:0 10px}
 .reloo-catalog-reference .filter-toggle{display:none}
-.reloo-catalog-reference .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.reloo-catalog-reference .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .reloo-catalog-reference .pagination{margin-top:24px}
 @media(max-width:960px){
     .reloo-v2-header .bar.hd{flex-wrap:wrap;height:auto;padding:10px 0 12px;gap:10px}

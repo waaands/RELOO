@@ -50,8 +50,8 @@
     data-created="{{ $product->created_at?->timestamp ?? 0 }}"
     data-product-json="{{ json_encode($quickPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}"
 >
-    <button type="button" class="open" data-v2-quickview aria-label="Lihat {{ $product->title }}">
-        <div class="tile ph">
+    <div class="pw">
+        <div class="tile ph" style="--c: var(--priL)">
             @if ($isSold)
                 <span class="bdg" style="background: var(--dng); color: #fff;">Terjual</span>
             @endif
@@ -59,22 +59,23 @@
             @if ($cardImage)
                 <img src="{{ $cardImage->url() }}" alt="{{ $product->title }}" loading="lazy">
             @else
-                <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#{{ $svgSymbol }}"/></svg>
+                <div class="tg"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#{{ $svgSymbol }}"/></svg></div>
             @endif
             <span class="cn"><i></i>{{ $conditionLabel }}</span>
         </div>
-    </button>
 
-    <button
-        type="button"
-        class="fav"
-        data-wishlist-toggle
-        data-product-id="{{ $product->id }}"
-        aria-pressed="false"
-        aria-label="Simpan {{ $product->title }}"
-    >
-        <svg class="ic" aria-hidden="true"><use href="#heart"/></svg>
-    </button>
+        <button
+            type="button"
+            class="fh"
+            data-wishlist-toggle
+            data-product-id="{{ $product->id }}"
+            aria-pressed="false"
+            aria-label="Simpan {{ $product->title }}"
+        >
+            <svg class="ic" aria-hidden="true"><use href="#heart"/></svg>
+        </button>
+        <button type="button" class="qk" data-quickview-trigger aria-label="Intip {{ $product->title }}">Intip cepat</button>
+    </div>
 
     <div class="bd">
         <div class="p price">Rp{{ number_format($product->price, 0, ',', '.') }}</div>

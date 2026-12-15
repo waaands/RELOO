@@ -959,7 +959,7 @@ function initializeLiveProductFilter() {
     let activePill = 'all';
 
     const syncCount = (count) => {
-        if (countEl) countEl.textContent = `${count} barang aktif`;
+        if (countEl) countEl.textContent = `${count} barang ditampilkan`;
     };
 
     const applyFilterAndSort = (animate = true) => {
@@ -968,8 +968,18 @@ function initializeLiveProductFilter() {
         const pillButtons = Array.from(document.querySelectorAll('[data-pill-filter]'));
         const sortBy = sortSelect?.value || 'latest';
 
-        catButtons.forEach((b) => b.classList.toggle('is-active', (b.dataset.catFilter || 'all') === activeCat));
-        pillButtons.forEach((b) => b.classList.toggle('is-active', (b.dataset.pillFilter || 'all') === activePill));
+        catButtons.forEach((b) => {
+            const active = (b.dataset.catFilter || 'all') === activeCat;
+            b.classList.toggle('is-active', active);
+            b.classList.toggle('on', active);
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        pillButtons.forEach((b) => {
+            const active = (b.dataset.pillFilter || 'all') === activePill;
+            b.classList.toggle('is-active', active);
+            b.classList.toggle('on', active);
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
 
         const visibleCards = cards.filter((card) => {
             const title = card.dataset.title || '';
@@ -1069,6 +1079,34 @@ function initializeLiveProductFilter() {
         if (event.target.matches('[data-reloo-live-sort]')) {
             applyFilterAndSort(true);
         }
+    });
+}
+
+function initializeReferenceDeck() {
+    const deck = document.querySelector('#deck');
+    if (!deck) return;
+
+    deck.addEventListener('click', (event) => {
+        const card = event.target.closest('.dc');
+        if (!card || !deck.contains(card)) return;
+
+        const cards = Array.from(deck.querySelectorAll('.dc'));
+        if (cards[0] === card) {
+            const quickView = document.querySelector(
+                `[data-reloo-live-grid] [data-product-id="${card.dataset.productId}"] [data-quickview-trigger]`,
+            );
+            if (!quickView) return;
+            event.preventDefault();
+            quickView.click();
+            return;
+        }
+
+        event.preventDefault();
+        deck.prepend(card);
+        [card, ...cards.filter((item) => item !== card)].forEach((item, index) => {
+            item.dataset.referenceDeckCard = String(index);
+            item.classList.toggle('f', index === 0);
+        });
     });
 }
 
@@ -1589,6 +1627,7 @@ if (document.readyState === 'loading') {
         initializeInteractiveTilt();
         initializeFilterSkeleton();
         initializeHeroCarousel();
+        initializeReferenceDeck();
         initializeHeroParallax();
         initializeCategoryCarousel();
         initializeLiveSearch();
@@ -1605,6 +1644,7 @@ if (document.readyState === 'loading') {
     initializeInteractiveTilt();
     initializeFilterSkeleton();
     initializeHeroCarousel();
+    initializeReferenceDeck();
     initializeHeroParallax();
     initializeCategoryCarousel();
     initializeLiveSearch();
