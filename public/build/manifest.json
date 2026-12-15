@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-wEkuWsrG.css",
+    "file": "assets/app-BM4qju5i.css",
     "name": "app",
     "names": [
       "app.css"
@@ -8,8 +8,17 @@
     "src": "resources/css/app.css",
     "isEntry": true
   },
+  "resources/css/reloo-marketplace.css": {
+    "file": "assets/reloo-marketplace-BYp-vCz-.css",
+    "name": "reloo-marketplace",
+    "names": [
+      "reloo-marketplace.css"
+    ],
+    "src": "resources/css/reloo-marketplace.css",
+    "isEntry": true
+  },
   "resources/js/app.js": {
-    "file": "assets/app-BJxhFo_a.js",
+    "file": "assets/app-Cy7Wpsm4.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

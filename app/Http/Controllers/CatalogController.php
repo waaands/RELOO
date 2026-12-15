@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\ProductCondition;
 use App\Enums\ProductStatus;
 use App\Models\Category;
+use App\Models\MeetingPoint;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -17,6 +18,7 @@ class CatalogController extends Controller
     {
         return view('welcome', [
             'categories' => Category::query()->where('is_active', true)->orderBy('sort_order')->orderBy('name')->limit(8)->get(),
+            'meetingPoints' => MeetingPoint::query()->where('is_active', true)->orderBy('sort_order')->orderBy('name')->get(),
             'latestProducts' => Product::query()->where('status', ProductStatus::Active->value)->where('stock', '>', 0)
                 ->whereHas('category', fn ($query) => $query->where('is_active', true))
                 ->when(auth()->id(), fn ($query, $userId) => $query->where('user_id', '!=', $userId))

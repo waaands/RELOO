@@ -40,7 +40,7 @@
 @endphp
 
 <article
-    class="item"
+    class="item card"
     data-product-card
     data-product-id="{{ $product->id }}"
     data-title="{{ \Illuminate\Support\Str::lower($product->title . ' ' . $categoryName . ' ' . ($sellerHandle ?: 'reloo')) }}"
@@ -51,11 +51,9 @@
     data-product-json="{{ json_encode($quickPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}"
 >
     <button type="button" class="open" data-v2-quickview aria-label="Lihat {{ $product->title }}">
-        <div class="tile">
+        <div class="tile ph">
             @if ($isSold)
-                <span class="nego" style="background: var(--dng); color: #fff;">Terjual</span>
-            @elseif (!$isLikeNew)
-                <span class="nego">Bisa nego</span>
+                <span class="bdg" style="background: var(--dng); color: #fff;">Terjual</span>
             @endif
 
             @if ($cardImage)
@@ -63,6 +61,7 @@
             @else
                 <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#{{ $svgSymbol }}"/></svg>
             @endif
+            <span class="cn"><i></i>{{ $conditionLabel }}</span>
         </div>
     </button>
 
@@ -77,9 +76,11 @@
         <svg class="ic" aria-hidden="true"><use href="#heart"/></svg>
     </button>
 
-    <div class="p">Rp{{ number_format($product->price, 0, ',', '.') }}</div>
-    <a href="{{ route('products.show', $product) }}" class="product-card-link">
-        <span class="t">{{ $product->title }}</span>
-    </a>
-    <div class="m">{{ $conditionLabel }} · Kampus PCR</div>
+    <div class="bd">
+        <div class="p price">Rp{{ number_format($product->price, 0, ',', '.') }}</div>
+        <a href="{{ route('products.show', $product) }}" class="product-card-link">
+            <span class="t">{{ $product->title }}</span>
+        </a>
+        <div class="m meta">{{ $conditionLabel }} · Kampus PCR</div>
+    </div>
 </article>

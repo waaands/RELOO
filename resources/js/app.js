@@ -21,6 +21,16 @@ document.addEventListener('click', (event) => {
     } catch {}
 });
 
+document.addEventListener('click', (event) => {
+    const toggle = event.target.closest('[data-reference-filter-toggle]');
+    if (!toggle) return;
+
+    const sidebar = document.getElementById('kside');
+    if (!sidebar) return;
+    const isOpen = sidebar.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', String(isOpen));
+});
+
 function initializeFlashAlerts() {
     document.querySelectorAll('[data-flash-alert]').forEach((element) => {
         const dismissAfter = Number(element.dataset.autoDismiss) || 4000;

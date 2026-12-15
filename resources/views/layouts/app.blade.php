@@ -18,6 +18,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <title>@yield('title', 'RELOO — Thrift & Preloved Kampus PCR')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('styles')
 </head>
 <body>
     <div class="pg" id="pg"></div>
@@ -31,10 +32,10 @@
         @yield('content')
     </div>
 
-    <div class="w">
-        <footer class="reloo-v2-footer">
+    <div class="w wrap">
+        <footer class="reloo-v2-footer fg">
             <div>
-                <a href="{{ route('home') }}" class="logo">reloo<i></i></a>
+                <a href="{{ route('home') }}" class="logo">reloo.</a>
                 <p>Marketplace barang bekas untuk mahasiswa Kampus PCR. Chat langsung, ketemu di titik aman kampus.</p>
             </div>
             <div>
@@ -64,7 +65,7 @@
                 </ul>
             </div>
         </footer>
-        <div class="copy">
+        <div class="copy fb">
             <span>© {{ now()->year }} RELOO. Dibuat untuk mahasiswa Kampus PCR.</span>
             <button type="button" class="reloo-back-to-top" data-reloo-back-to-top aria-label="Kembali ke atas">Kembali ke atas &uarr;</button>
         </div>

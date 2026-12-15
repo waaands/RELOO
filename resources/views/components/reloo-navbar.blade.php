@@ -5,12 +5,14 @@
 @endphp
 
 <header class="reloo-v2-header">
-    <div class="w">
-        <div class="bar">
-            <a href="{{ route('home') }}" class="logo" aria-label="RELOO beranda">reloo<i></i></a>
+    <div class="w wrap">
+        <div class="bar hd">
+            <a href="{{ route('home') }}" class="logo" aria-label="RELOO beranda">reloo.</a>
+            <span class="live"><i></i>Kampus PCR</span>
 
-            <div class="sw" data-reloo-search-wrap>
+            <div class="sw sb" data-reloo-search-wrap>
                 <form class="search" method="GET" action="{{ route('catalog.index') }}" role="search" autocomplete="off" data-reloo-search-form>
+                    <svg class="ic sb-icon" aria-hidden="true"><use href="#search"/></svg>
                     <input id="reloo-global-search" name="q" type="search" value="{{ request('q') }}" placeholder="Cari buku, laptop, kipas, sepatu…" aria-label="Cari barang" data-reloo-search-input>
                     <div class="loc" title="Area COD Kampus PCR">
                         <svg class="ic" aria-hidden="true"><use href="#pin"/></svg>
@@ -21,21 +23,22 @@
                 <ul class="sug" id="sug" hidden data-reloo-search-dropdown></ul>
             </div>
 
-            <div class="acts">
-                <button type="button" class="reloo-v2-icon-btn reloo-theme-toggle" data-reloo-theme-toggle aria-label="Aktifkan tema terang" title="Ganti tema terang atau gelap" aria-pressed="true">
+            <div class="acts hr">
+                <button type="button" class="reloo-v2-icon-btn fav reloo-theme-toggle" data-reloo-theme-toggle aria-label="Aktifkan tema terang" title="Ganti tema terang atau gelap" aria-pressed="true">
                     <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5a8.5 8.5 0 1 0 12 12Z"/></svg>
                 </button>
-                <a class="reloo-v2-icon-btn" href="{{ route('catalog.index') }}" aria-label="Wishlist" title="Wishlist Saya" data-reloo-wishlist-link>
+                <a class="reloo-v2-icon-btn fav" href="{{ route('catalog.index') }}" aria-label="Wishlist" title="Wishlist Saya" data-reloo-wishlist-link>
                     <svg class="ic" aria-hidden="true"><use href="#heart"/></svg>
                     <span class="reloo-v2-badge" data-reloo-wishlist-count hidden>0</span>
                 </a>
 
                 @guest
-                    <a class="lnk {{ request()->routeIs('catalog.index') ? 'is-active' : '' }}" href="{{ route('catalog.index') }}">Katalog</a>
-                    <a class="lnk {{ request()->routeIs('login') ? 'is-active' : '' }}" href="{{ route('login') }}">Masuk</a>
-                    <a class="reloo-v2-btn k" href="{{ route('login') }}" style="padding:9px 18px">Jual</a>
+                    <a class="lnk kb {{ request()->routeIs('catalog.index') ? 'is-active' : '' }}" href="{{ route('catalog.index') }}">Katalog</a>
+                    <a class="lnk hu {{ request()->routeIs('login') ? 'is-active' : '' }}" href="{{ route('login') }}">Masuk</a>
+                    <a class="reloo-v2-btn btn k jl" href="{{ route('login') }}" style="padding:9px 18px">Jual</a>
                 @else
                     @if ($isMarketplaceUser)
+                        <a class="lnk kb" href="{{ route('catalog.index') }}">Katalog</a>
                         <a class="reloo-v2-icon-btn" href="{{ route('conversations.index') }}" aria-label="Chat penjual" title="Chat">
                             <svg class="ic" aria-hidden="true"><use href="#chat"/></svg>
                         </a>
@@ -124,7 +127,7 @@
                             </div>
                         </div>
 
-                        <a class="reloo-v2-btn k" href="{{ route('my-products.create') }}" style="padding:9px 18px">Jual</a>
+                        <a class="reloo-v2-btn btn k jl" href="{{ route('my-products.create') }}" style="padding:9px 18px">Jual</a>
                     @elseif ($currentUser->isAdminOperator())
                         <a class="reloo-v2-btn" href="{{ route('admin.dashboard') }}" style="padding:8px 14px">Panel Admin</a>
                     @endif
