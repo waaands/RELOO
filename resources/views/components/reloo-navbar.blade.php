@@ -36,7 +36,8 @@
                 <label class="visually-hidden" for="reloo-global-search">Cari di RELOO</label>
                 <input id="reloo-global-search" name="q" type="search" value="{{ request('q') }}" placeholder="Cari item vintage, brand, atau @seller...">
             </form>
-            <div class="navbar-nav ms-auto align-items-lg-center gap-lg-1 py-3 py-lg-0">
+            <div class="navbar-nav ms-auto align-items-lg-center gap-lg-1 py-3 py-lg-0 reloo-nav-track" data-reloo-nav-track>
+                <span class="reloo-nav-indicator" aria-hidden="true" data-reloo-nav-indicator></span>
                 @auth
                     @if ($isMarketplaceUser)
                         <a class="btn reloo-sell-button" href="{{ route('my-products.create') }}">+ Jual Barang</a>

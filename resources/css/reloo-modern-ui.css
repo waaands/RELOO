@@ -1,0 +1,869 @@
+/* ==========================================================================
+   RELOO Modern UI/UX System
+   Tokens: #F8FAFC canvas, #FFFFFF surface, #E2E8F0 border, #1F2937 primary text,
+           #64748B secondary text, #DC3545 danger, #FFC107 warning, #2563EB accent
+   ========================================================================== */
+
+/* 1. Base & Global Polish ------------------------------------------------- */
+html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+}
+
+body {
+    background-color: var(--bg-canvas) !important;
+    color: var(--text-primary);
+    font-family: var(--reloo-font-sans) !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+}
+
+#main-content,
+.dashboard-workspace {
+    min-width: 0;
+}
+
+::selection {
+    background: var(--color-primary-soft-strong);
+    color: var(--color-primary-dark);
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-primary) !important;
+    outline-offset: 2px;
+}
+
+/* 2. Motion & Entrance Animations ----------------------------------------- */
+@keyframes relooFadeSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes relooShimmer {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+@keyframes relooFloatGentle {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+@keyframes relooBellWiggle {
+    0%, 100% { transform: rotate(0deg); }
+    20% { transform: rotate(-12deg); }
+    40% { transform: rotate(10deg); }
+    60% { transform: rotate(-6deg); }
+    80% { transform: rotate(4deg); }
+}
+
+.reloo-animate-in {
+    animation: relooFadeSlideUp var(--duration-slow) var(--ease-reloo) both;
+}
+
+.reloo-stagger-grid > * {
+    animation: relooFadeSlideUp 460ms var(--ease-reloo) both;
+}
+
+.reloo-stagger-grid > *:nth-child(1) { animation-delay: 20ms; }
+.reloo-stagger-grid > *:nth-child(2) { animation-delay: 60ms; }
+.reloo-stagger-grid > *:nth-child(3) { animation-delay: 100ms; }
+.reloo-stagger-grid > *:nth-child(4) { animation-delay: 140ms; }
+.reloo-stagger-grid > *:nth-child(5) { animation-delay: 180ms; }
+.reloo-stagger-grid > *:nth-child(6) { animation-delay: 220ms; }
+.reloo-stagger-grid > *:nth-child(7) { animation-delay: 260ms; }
+.reloo-stagger-grid > *:nth-child(8) { animation-delay: 300ms; }
+.reloo-stagger-grid > *:nth-child(n+9) { animation-delay: 340ms; }
+
+@media (prefers-reduced-motion: reduce) {
+    .reloo-animate-in,
+    .reloo-stagger-grid > *,
+    .reloo-empty-state__visual {
+        animation: none !important;
+    }
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* 3. Buttons & Tactile Controls ------------------------------------------- */
+.btn,
+button,
+.reloo-filter-chip,
+.reloo-sell-button,
+.reloo-btn-primary,
+.reloo-btn-secondary,
+.reloo-btn-small,
+.reloo-btn-delete {
+    transition:
+        background-color 200ms var(--ease-reloo),
+        border-color 200ms var(--ease-reloo),
+        color 200ms var(--ease-reloo),
+        box-shadow 200ms var(--ease-reloo),
+        transform 180ms var(--ease-reloo) !important;
+}
+
+.btn:active:not(:disabled),
+.reloo-filter-chip:active,
+.reloo-sell-button:active,
+.reloo-btn-primary:active,
+.reloo-btn-secondary:active,
+.reloo-btn-small:active,
+.reloo-btn-delete:active {
+    transform: scale(0.98) !important;
+}
+
+.btn {
+    border-radius: var(--reloo-radius-control) !important;
+    font-weight: 600;
+}
+
+.btn:focus-visible {
+    box-shadow: 0 0 0 3px var(--color-primary-ring) !important;
+    outline: none !important;
+}
+
+.btn-primary,
+.reloo-btn-primary {
+    background-color: var(--color-primary) !important;
+    border-color: var(--color-primary) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2) !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible,
+.reloo-btn-primary:hover,
+.reloo-btn-primary:focus-visible {
+    background-color: var(--color-primary-hover) !important;
+    border-color: var(--color-primary-hover) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.35) !important;
+}
+
+.btn-outline-primary {
+    color: var(--color-primary) !important;
+    border-color: var(--border-subtle) !important;
+    background-color: var(--bg-surface) !important;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus-visible {
+    color: var(--color-primary-hover) !important;
+    border-color: var(--color-primary) !important;
+    background-color: var(--color-primary-soft) !important;
+}
+
+.btn-danger {
+    background-color: var(--color-danger) !important;
+    border-color: var(--color-danger) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-danger:hover,
+.btn-danger:focus-visible {
+    background-color: var(--color-danger-hover) !important;
+    border-color: var(--color-danger-hover) !important;
+    box-shadow: 0 6px 16px -4px rgba(220, 53, 69, 0.32) !important;
+}
+
+.btn-outline-danger,
+.reloo-btn-delete {
+    color: var(--color-danger) !important;
+    border-color: var(--color-danger-border) !important;
+    background-color: var(--bg-surface) !important;
+}
+
+.btn-outline-danger:hover,
+.reloo-btn-delete:hover {
+    color: var(--color-danger) !important;
+    border-color: var(--color-danger) !important;
+    background-color: var(--color-danger-soft) !important;
+}
+
+.btn-warning {
+    background-color: var(--color-warning) !important;
+    border-color: var(--color-warning) !important;
+    color: var(--color-warning-text) !important;
+    font-weight: 700;
+}
+
+.btn-warning:hover {
+    filter: brightness(0.96);
+}
+
+.form-control,
+.form-select {
+    border-radius: var(--reloo-radius-control) !important;
+    border: 1px solid var(--border-subtle) !important;
+    background-color: var(--bg-surface) !important;
+    color: var(--text-primary) !important;
+    transition: border-color 200ms var(--ease-reloo), box-shadow 200ms var(--ease-reloo);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--color-primary) !important;
+    box-shadow: 0 0 0 3px var(--color-primary-ring) !important;
+}
+
+.form-control::placeholder {
+    color: var(--text-secondary);
+}
+
+/* 4. Sticky Glassmorphic Navbar & Dynamic Active Indicator ----------------- */
+.navbar-reloo {
+    min-height: var(--reloo-navbar-height);
+    background: rgba(255, 255, 255, 0.86) !important;
+    backdrop-filter: blur(12px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+    transition: background-color 220ms var(--ease-reloo), box-shadow 220ms var(--ease-reloo);
+}
+
+.navbar-reloo.is-scrolled {
+    background: rgba(255, 255, 255, 0.94) !important;
+    box-shadow: 0 6px 20px -6px rgba(15, 23, 42, 0.08) !important;
+}
+
+.brand-mark {
+    display: inline-grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    border-radius: 10px !important;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%) !important;
+    color: #FFFFFF !important;
+    font-weight: 800;
+    box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.35) !important;
+    transition: transform 220ms var(--ease-reloo), box-shadow 220ms var(--ease-reloo);
+}
+
+.navbar-brand:hover .brand-mark,
+.dashboard-brand:hover .brand-mark {
+    transform: rotate(-4deg) scale(1.04);
+    box-shadow: 0 6px 16px -2px rgba(37, 99, 235, 0.42) !important;
+}
+
+.reloo-nav-track {
+    position: relative;
+}
+
+.reloo-nav-indicator {
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    height: 2.5px;
+    border-radius: 999px;
+    background: var(--color-primary);
+    pointer-events: none;
+    opacity: 0;
+    transition:
+        transform 280ms var(--ease-reloo),
+        width 280ms var(--ease-reloo),
+        opacity 180ms var(--ease-reloo);
+}
+
+.reloo-nav-indicator.is-ready {
+    opacity: 1;
+}
+
+.navbar-reloo .nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .5rem .75rem;
+    border-radius: var(--reloo-radius-control) !important;
+    color: var(--text-secondary) !important;
+    font-weight: 550;
+    transition: color 200ms var(--ease-reloo), background-color 200ms var(--ease-reloo);
+}
+
+.navbar-reloo .nav-link:hover {
+    color: var(--text-primary) !important;
+    background: var(--bg-canvas) !important;
+}
+
+.navbar-reloo .nav-link.active {
+    color: var(--color-primary) !important;
+    background: var(--color-primary-soft) !important;
+    font-weight: 650;
+}
+
+.navbar-reloo .nav-link svg,
+.reloo-icon {
+    transition: transform 220ms var(--ease-reloo);
+}
+
+.navbar-reloo .nav-link:hover svg {
+    transform: translateY(-1px) scale(1.06);
+}
+
+.reloo-sell-button {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    min-height: 2.5rem;
+    padding: .45rem .95rem;
+    border-radius: var(--reloo-radius-control) !important;
+    background: var(--color-primary) !important;
+    border: 1px solid var(--color-primary) !important;
+    color: #FFFFFF !important;
+    font-size: .85rem;
+    font-weight: 650;
+    box-shadow: 0 2px 8px -2px rgba(37, 99, 235, 0.35) !important;
+}
+
+.reloo-sell-button:hover {
+    background: var(--color-primary-hover) !important;
+    border-color: var(--color-primary-hover) !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px -3px rgba(37, 99, 235, 0.4) !important;
+}
+
+.notification-toggle:hover svg {
+    animation: relooBellWiggle 480ms var(--ease-reloo);
+}
+
+.notification-count {
+    background: var(--color-primary) !important;
+}
+
+.notification-menu,
+.profile-menu,
+.dropdown-menu {
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: var(--reloo-radius-card) !important;
+    box-shadow: var(--shadow-dropdown) !important;
+    background: var(--bg-surface) !important;
+}
+
+.dropdown-menu.show {
+    animation: relooFadeSlideUp 200ms var(--ease-reloo) both;
+}
+
+/* 5. Elevated Cards & Bento Surfaces -------------------------------------- */
+.card,
+.surface-card,
+.reloo-card,
+.order-card,
+.dashboard-card,
+.admin-table-card,
+.admin-panel-card,
+.stat-card,
+.reloo-stat-card,
+.profile-information,
+.catalog-search-card,
+.catalog-filter-card,
+.profile-shortcut,
+.reloo-profile-shortcut,
+.reloo-profile-header,
+.reloo-profile-details,
+.reloo-checkout-card,
+.reloo-form-section,
+.reloo-seller-table-wrap {
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: var(--reloo-radius-card) !important;
+    background: var(--bg-surface) !important;
+    box-shadow: var(--shadow-card) !important;
+    transition:
+        transform 240ms var(--ease-reloo),
+        box-shadow 240ms var(--ease-reloo),
+        border-color 240ms var(--ease-reloo) !important;
+}
+
+.product-card {
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: var(--reloo-radius-card) !important;
+    background: var(--bg-surface) !important;
+    box-shadow: var(--shadow-card) !important;
+    overflow: hidden;
+    transition:
+        transform 260ms var(--ease-reloo),
+        box-shadow 260ms var(--ease-reloo),
+        border-color 260ms var(--ease-reloo) !important;
+}
+
+.product-card:hover,
+.reloo-stat-card:hover,
+.reloo-profile-shortcut:hover,
+.profile-shortcut:hover,
+.order-card:hover,
+.reloo-bento-card:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: var(--shadow-card-hover) !important;
+    border-color: var(--border-strong) !important;
+}
+
+.product-card-media {
+    position: relative;
+    overflow: hidden;
+    background: var(--bg-canvas);
+}
+
+.product-card-image img {
+    transition: transform 420ms var(--ease-reloo);
+}
+
+.product-card:hover .product-card-image img {
+    transform: scale(1.04);
+}
+
+.product-card-quick-overlay {
+    position: absolute;
+    inset-inline: .65rem;
+    bottom: .65rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .4rem;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 220ms var(--ease-reloo), transform 220ms var(--ease-reloo);
+    pointer-events: none;
+}
+
+.product-card:hover .product-card-quick-overlay,
+.product-card:focus-within .product-card-quick-overlay {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.product-card-condition-pill {
+    padding: .25rem .6rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    font-size: .68rem;
+    font-weight: 650;
+}
+
+/* 6. Home Bento Grid & Interactive 3D Showcase ---------------------------- */
+.reloo-bento-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+}
+
+.reloo-bento-main {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--reloo-radius-panel);
+    background: linear-gradient(145deg, #FFFFFF 0%, #F8FAFC 100%);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+}
+
+.reloo-bento-main::after {
+    content: "";
+    position: absolute;
+    top: -4rem;
+    right: -4rem;
+    width: 14rem;
+    height: 14rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.08) 0%, rgba(37, 99, 235, 0) 70%);
+    pointer-events: none;
+}
+
+.reloo-bento-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    width: fit-content;
+    padding: .35rem .75rem;
+    border-radius: 999px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.reloo-bento-title {
+    margin: .75rem 0 .6rem;
+    color: var(--text-primary);
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -.035em;
+    line-height: 1.15;
+}
+
+.reloo-bento-title span {
+    color: var(--color-primary);
+}
+
+.reloo-bento-lead {
+    margin: 0;
+    max-width: 34rem;
+    color: var(--text-secondary);
+    font-size: .96rem;
+    line-height: 1.6;
+}
+
+.reloo-bento-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+}
+
+.reloo-bento-side {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 1rem;
+}
+
+.reloo-tilt-stage {
+    perspective: 900px;
+}
+
+.reloo-interactive-showcase {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    min-height: 13.5rem;
+    padding: 1.35rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--reloo-radius-panel);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-card);
+    transform-style: preserve-3d;
+    transition: transform 220ms var(--ease-reloo), box-shadow 240ms var(--ease-reloo), border-color 240ms var(--ease-reloo);
+    overflow: hidden;
+}
+
+.reloo-interactive-showcase:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-card-hover);
+}
+
+.reloo-showcase-layer {
+    transform: translateZ(18px);
+}
+
+.reloo-showcase-badges {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+}
+
+.reloo-showcase-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .3rem .65rem;
+    border-radius: 999px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    font-size: .74rem;
+    font-weight: 650;
+}
+
+.reloo-showcase-visual {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.reloo-showcase-illustration {
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 1rem;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    transition: transform 300ms var(--ease-reloo);
+}
+
+.reloo-interactive-showcase:hover .reloo-showcase-illustration {
+    transform: translateZ(26px) scale(1.06) rotate(-3deg);
+}
+
+.reloo-bento-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.reloo-bento-card {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: 1rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--reloo-radius-card);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-card);
+}
+
+.reloo-bento-card__icon {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    flex: 0 0 2.4rem;
+    border-radius: .65rem;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    color: var(--color-primary);
+}
+
+.reloo-bento-card__copy strong {
+    display: block;
+    color: var(--text-primary);
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.reloo-bento-card__copy span {
+    display: block;
+    color: var(--text-secondary);
+    font-size: .74rem;
+}
+
+@media (max-width: 991.98px) {
+    .reloo-bento-hero {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 7. Filter Chips & Tabs -------------------------------------------------- */
+.reloo-filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.reloo-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: .45rem .9rem;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 999px !important;
+    background: var(--bg-surface) !important;
+    color: var(--text-secondary) !important;
+    font-size: .82rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.reloo-filter-chip:hover {
+    border-color: var(--border-strong) !important;
+    color: var(--text-primary) !important;
+    background: var(--bg-canvas) !important;
+    transform: translateY(-1px);
+}
+
+.reloo-filter-chip.is-active {
+    background: var(--color-primary) !important;
+    border-color: var(--color-primary) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.3) !important;
+}
+
+/* 8. Interactive Empty States --------------------------------------------- */
+.reloo-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--reloo-radius-panel);
+    background: var(--bg-surface);
+    text-align: center;
+}
+
+.reloo-empty-state__visual {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 5.5rem;
+    height: 5.5rem;
+    margin-bottom: 1.15rem;
+    border-radius: 1.5rem;
+    background: linear-gradient(145deg, var(--color-primary-soft) 0%, #F1F5F9 100%);
+    color: var(--color-primary);
+    animation: relooFloatGentle 4s var(--ease-reloo) infinite;
+    transition: transform 260ms var(--ease-reloo);
+}
+
+.reloo-empty-state:hover .reloo-empty-state__visual {
+    transform: scale(1.06) rotate(-2deg);
+}
+
+.reloo-empty-state__title {
+    margin: 0 0 .4rem;
+    color: var(--text-primary);
+    font-size: 1.125rem;
+    font-weight: 750;
+}
+
+.reloo-empty-state__description {
+    margin: 0 0 1.25rem;
+    max-width: 28rem;
+    color: var(--text-secondary);
+    font-size: .9rem;
+    line-height: 1.55;
+}
+
+/* 9. Skeleton Loader ------------------------------------------------------ */
+.reloo-skeleton {
+    background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 50%, #F1F5F9 75%);
+    background-size: 200% 100%;
+    animation: relooShimmer 1.4s var(--ease-reloo) infinite;
+    border-radius: .5rem;
+}
+
+.reloo-skeleton-card {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--reloo-radius-card);
+    background: var(--bg-surface);
+    overflow: hidden;
+    padding: .75rem;
+}
+
+.reloo-skeleton-thumb {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    margin-bottom: .75rem;
+}
+
+.reloo-skeleton-line {
+    height: .85rem;
+    margin-bottom: .5rem;
+}
+
+.reloo-skeleton-line--short {
+    width: 55%;
+}
+
+.reloo-skeleton-line--medium {
+    width: 80%;
+}
+
+/* 10. Semantic Status Badges & Alerts ------------------------------------- */
+.badge.text-bg-warning {
+    background-color: var(--color-warning) !important;
+    color: var(--color-warning-text) !important;
+}
+
+.badge.text-bg-danger {
+    background-color: var(--color-danger) !important;
+    color: #FFFFFF !important;
+}
+
+.badge.text-bg-primary {
+    background-color: var(--color-primary) !important;
+    color: #FFFFFF !important;
+}
+
+.alert-danger {
+    background-color: var(--color-danger-soft) !important;
+    border-color: var(--color-danger-border) !important;
+    color: var(--color-danger) !important;
+    border-radius: var(--reloo-radius-card) !important;
+}
+
+.alert-warning {
+    background-color: var(--color-warning-soft) !important;
+    border-color: var(--color-warning-border) !important;
+    color: var(--color-warning-text) !important;
+    border-radius: var(--reloo-radius-card) !important;
+}
+
+/* 11. Modal & Confirmation Dialog Polish ---------------------------------- */
+.modal.fade .modal-dialog {
+    transition: transform 280ms var(--ease-reloo), opacity 220ms var(--ease-reloo);
+    transform: translateY(14px) scale(0.98);
+}
+
+.modal.show .modal-dialog {
+    transform: translateY(0) scale(1);
+}
+
+.reloo-confirm-modal {
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: var(--reloo-radius-panel) !important;
+    box-shadow: var(--shadow-modal) !important;
+    overflow: hidden;
+}
+
+.reloo-confirm-badge {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: 0 0 2.5rem;
+    border-radius: .75rem;
+}
+
+.reloo-confirm-badge--danger {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+}
+
+.reloo-confirm-badge--warning {
+    background: var(--color-warning-soft);
+    color: var(--color-warning-text);
+}
+
+/* 12. Admin Dashboard & Sticky Topbar Polish ------------------------------ */
+.admin-shell .dashboard-topbar {
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+}
+
+.admin-shell .dashboard-nav-link {
+    transition: background-color 200ms var(--ease-reloo), color 200ms var(--ease-reloo), transform 180ms var(--ease-reloo);
+}
+
+.admin-shell .dashboard-nav-link:hover {
+    transform: translateX(2px);
+}
+
+.admin-shell .dashboard-nav-link.active {
+    background: var(--color-primary-soft) !important;
+    color: var(--color-primary) !important;
+}
+
+.admin-shell .dashboard-nav-link.active::before {
+    background: var(--color-primary) !important;
+}

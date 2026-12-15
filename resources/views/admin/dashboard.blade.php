@@ -17,7 +17,7 @@
     </x-admin.page-header>
 
     {{-- 4 Kartu Statistik Utama --}}
-    <section class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-3" aria-label="Statistik utama marketplace">
+    <section class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-3 reloo-stagger-grid" aria-label="Statistik utama marketplace">
         @php
             $primaryStats = [
                 ['label' => 'Total Pengguna', 'value' => $stats['users'], 'desc' => 'Akun mahasiswa aktif', 'icon' => 'user-round', 'tone' => 'primary'],
@@ -43,9 +43,9 @@
     {{-- 3 Kartu Statistik Tambahan --}}
     <section class="row row-cols-1 row-cols-md-3 g-3 mb-4" aria-label="Ringkasan tambahan">
         @foreach ([
-            ['Transaksi Selesai', $stats['completedTransactions'], '#245741', '#EAF3EE'],
-            ['Transaksi Dibatalkan', $stats['cancelledTransactions'], '#DC2626', '#FEF2F2'],
-            ['Total Kategori', $stats['categories'], '#1E293B', '#F1F5F9'],
+            ['Transaksi Selesai', $stats['completedTransactions'], '#16A34A', 'rgba(22, 163, 74, 0.10)'],
+            ['Transaksi Dibatalkan', $stats['cancelledTransactions'], '#DC3545', 'rgba(220, 53, 69, 0.10)'],
+            ['Total Kategori', $stats['categories'], '#2563EB', 'rgba(37, 99, 235, 0.10)'],
         ] as [$label, $value, $textColor, $pillBg])
             <div class="col">
                 <div class="admin-mini-stat d-flex align-items-center justify-content-between gap-3">
@@ -67,9 +67,9 @@
                     'title' => 'Transaksi 6 Bulan Terakhir',
                     'subtitle' => 'Volume pesanan COD yang dibuat tiap bulan.',
                     'values' => $chart['orders'] ?? [],
-                    'color' => '#2D6A4F',
-                    'gradStart' => 'rgba(45, 106, 79, 0.22)',
-                    'gradEnd' => 'rgba(45, 106, 79, 0.01)',
+                    'color' => '#2563EB',
+                    'gradStart' => 'rgba(37, 99, 235, 0.22)',
+                    'gradEnd' => 'rgba(37, 99, 235, 0.01)',
                     'unit' => 'transaksi',
                 ],
                 [
@@ -77,9 +77,9 @@
                     'title' => 'Statistik Produk 6 Bulan Terakhir',
                     'subtitle' => 'Pertumbuhan postingan produk mahasiswa tiap bulan.',
                     'values' => $chart['products'] ?? [],
-                    'color' => '#3D8063',
-                    'gradStart' => 'rgba(61, 128, 99, 0.20)',
-                    'gradEnd' => 'rgba(61, 128, 99, 0.01)',
+                    'color' => '#1D4ED8',
+                    'gradStart' => 'rgba(29, 78, 216, 0.18)',
+                    'gradEnd' => 'rgba(29, 78, 216, 0.01)',
                     'unit' => 'produk',
                 ],
             ];

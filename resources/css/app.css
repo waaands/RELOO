@@ -2,6 +2,7 @@
 @import './reloo-design-tokens.css';
 @import './admin-dashboard.css';
 @import './chat-product.css';
+@import './reloo-modern-ui.css';
 
 /* Tahap 1: gaya sederhana agar fokus pada alur utama aplikasi. */
 body {
@@ -267,12 +268,7 @@ body {
     --bs-gutter-y: 1rem;
 }
 
-.product-card:hover,
-.profile-shortcut:hover,
-.card:hover {
-    transform: none !important;
-    box-shadow: none;
-}
+/* Card hover elevation is managed in reloo-modern-ui.css */
 
 .table > :not(caption) > * > * {
     padding: .75rem;
@@ -4869,13 +4865,13 @@ body {
 
 body { background: var(--bg-canvas) !important; color: var(--text-primary); }
 .btn, .form-control, .form-select, .card, .surface-card { box-shadow: none; }
-.btn-primary { color: #fff !important; background: var(--text-primary) !important; border-color: var(--text-primary) !important; }
-.btn-primary:hover, .btn-primary:focus-visible { color: #fff !important; background: #111827 !important; border-color: #111827 !important; }
-.btn-outline-primary { color: var(--text-primary) !important; background: var(--bg-surface) !important; border-color: var(--border-subtle) !important; }
-.btn-outline-primary:hover, .btn-outline-primary:focus-visible { color: var(--text-primary) !important; background: var(--bg-canvas) !important; border-color: var(--text-primary) !important; }
+.btn-primary { color: #fff !important; background: var(--color-primary) !important; border-color: var(--color-primary) !important; }
+.btn-primary:hover, .btn-primary:focus-visible { color: #fff !important; background: var(--color-primary-hover) !important; border-color: var(--color-primary-hover) !important; }
+.btn-outline-primary { color: var(--color-primary) !important; background: var(--bg-surface) !important; border-color: var(--border-subtle) !important; }
+.btn-outline-primary:hover, .btn-outline-primary:focus-visible { color: var(--color-primary-hover) !important; background: var(--color-primary-soft) !important; border-color: var(--color-primary) !important; }
 .form-control, .form-select { color: var(--text-primary); background-color: var(--bg-surface); border-color: var(--border-subtle); border-radius: 8px; }
 .form-control:focus, .form-select:focus { border-color: var(--text-primary); box-shadow: none; }
-.text-primary { color: var(--text-primary) !important; }
+.text-primary { color: var(--color-primary) !important; }
 .text-muted-reloo, .text-secondary { color: var(--text-secondary) !important; }
 
 .reloo-section-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; }
@@ -5035,9 +5031,8 @@ body { background: var(--bg-canvas) !important; color: var(--text-primary); }
     .reloo-checkout-product-image { width:5.25rem; height:6.3rem; flex-basis:5.25rem; }
 }
 
-/* Final anti-slop guardrail across every legacy page and component. */
-*, *::before, *::after { box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+/* Focus ring & seller link */
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
 .product-card-seller-link { color:inherit; text-decoration:none; }
 .product-card-seller-link:hover { color:var(--text-primary); text-decoration:underline; }

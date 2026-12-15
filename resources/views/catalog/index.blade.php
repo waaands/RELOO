@@ -84,10 +84,16 @@
             @endif
 
             @if ($products->isEmpty())
-                <x-empty-state icon="search" title="Produk belum ditemukan" description="Coba kata kunci atau filter yang berbeda." />
+                <x-empty-state
+                    icon="search"
+                    title="Produk belum ditemukan"
+                    description="Coba kata kunci atau filter yang berbeda untuk menemukan item preloved lainnya."
+                    action-label="Reset Filter"
+                    :action-href="route('catalog.index')"
+                />
             @else
                 <p class="reloo-result-count">Menampilkan {{ $products->firstItem() }}–{{ $products->lastItem() }} dari {{ $products->total() }} produk</p>
-                <div class="reloo-product-grid">
+                <div class="reloo-product-grid reloo-stagger-grid" data-reloo-product-grid>
                     @foreach ($products as $product)
                         @include('components.product-card', ['product' => $product])
                     @endforeach

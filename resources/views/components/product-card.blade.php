@@ -17,6 +17,10 @@
         </a>
         @if ($isSold)
             <span class="product-card-sold">Terjual</span>
+        @else
+            <div class="product-card-quick-overlay" aria-hidden="true">
+                <span class="product-card-condition-pill">{{ $conditionLabel }}</span>
+            </div>
         @endif
         <button class="product-card-wishlist" type="button" disabled aria-label="Wishlist segera hadir" title="Wishlist segera hadir">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.7c0 5.1-8.8 10.2-8.8 10.2S3.2 13.8 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg>

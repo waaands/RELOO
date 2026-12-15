@@ -255,6 +255,7 @@ function initializeConfirmModal() {
 
     const titleElement = modalElement.querySelector('[data-reloo-confirm-title]');
     const messageElement = modalElement.querySelector('[data-reloo-confirm-message]');
+    const badgeElement = modalElement.querySelector('[data-reloo-confirm-badge]');
     const acceptButton = modalElement.querySelector('[data-reloo-confirm-accept]');
     const cancelButton = modalElement.querySelector('[data-reloo-confirm-cancel]');
     const reasonContainer = modalElement.querySelector('.reloo-confirm-reason');
@@ -271,8 +272,13 @@ function initializeConfirmModal() {
         pendingForm = form;
         titleElement.textContent = form.dataset.confirmTitle || 'Konfirmasi';
         messageElement.textContent = form.dataset.confirm || 'Lanjutkan tindakan ini?';
+        const variant = form.dataset.confirmVariant || 'danger';
         acceptButton.textContent = form.dataset.confirmLabel || 'Ya, Lanjutkan';
-        acceptButton.className = `btn btn-${form.dataset.confirmVariant || 'danger'}`;
+        acceptButton.className = `btn btn-${variant}`;
+        if (badgeElement) {
+            badgeElement.classList.remove('reloo-confirm-badge--danger', 'reloo-confirm-badge--warning');
+            badgeElement.classList.add(variant === 'warning' ? 'reloo-confirm-badge--warning' : 'reloo-confirm-badge--danger');
+        }
 
         const requiresReason = form.dataset.confirmReason === 'true';
         if (requiresReason && reasonContainer && reasonInput) {
@@ -437,4 +443,131 @@ if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initializeProductPhotoUpload, { once: true });
 } else {
     initializeProductPhotoUpload();
+}
+
+/**
+ * Sticky navbar scroll state and dynamic sliding active indicator.
+ */
+function initializeNavbarEffects() {
+    const navbar = document.querySelector('.navbar-reloo');
+    if (navbar) {
+        const syncScroll = () => {
+            navbar.classList.toggle('is-scrolled', window.scrollY > 12);
+        };
+        syncScroll();
+        window.addEventListener('scroll', syncScroll, { passive: true });
+    }
+
+    const track = document.querySelector('[data-reloo-nav-track]');
+    const indicator = track?.querySelector('[data-reloo-nav-indicator]');
+    if (!track || !indicator) return;
+
+    const links = Array.from(track.querySelectorAll('.nav-link'));
+    const activeLink = links.find((link) => link.classList.contains('active'));
+
+    const moveIndicator = (target) => {
+        if (!target || window.innerWidth < 992) {
+            indicator.classList.remove('is-ready');
+            return;
+        }
+        const trackRect = track.getBoundingClientRect();
+        const targetRect = target.getBoundingClientRect();
+        const left = targetRect.left - trackRect.left;
+        indicator.style.width = `${targetRect.width}px`;
+        indicator.style.transform = `translateX(${left}px)`;
+        indicator.classList.add('is-ready');
+    };
+
+    if (activeLink) {
+        requestAnimationFrame(() => moveIndicator(activeLink));
+    }
+
+    links.forEach((link) => {
+        link.addEventListener('mouseenter', () => moveIndicator(link));
+        link.addEventListener('focus', () => moveIndicator(link));
+    });
+
+    track.addEventListener('mouseleave', () => {
+        if (activeLink) moveIndicator(activeLink);
+        else indicator.classList.remove('is-ready');
+    });
+
+    window.addEventListener('resize', () => {
+        if (activeLink) moveIndicator(activeLink);
+    }, { passive: true });
+}
+
+/**
+ * Subtle 3D cursor tilt for contextual showcase cards and empty states.
+ */
+function initializeInteractiveTilt() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(hover: none)').matches) return;
+
+    document.querySelectorAll('[data-reloo-tilt]').forEach((element) => {
+        element.addEventListener('mousemove', (event) => {
+            const rect = element.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / rect.width - 0.5;
+            const y = (event.clientY - rect.top) / rect.height - 0.5;
+            const rotateX = (-y * 5).toFixed(2);
+            const rotateY = (x * 5).toFixed(2);
+            element.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+
+        element.addEventListener('mouseleave', () => {
+            element.style.transform = '';
+        });
+    });
+}
+
+/**
+ * Show skeleton cards smoothly when navigating via catalog filter chips or sort forms.
+ */
+function initializeFilterSkeleton() {
+    const grid = document.querySelector('[data-reloo-product-grid]');
+    if (!grid) return;
+
+    const showSkeletons = () => {
+        const count = Math.min(8, Math.max(4, grid.children.length || 4));
+        const fragments = document.createDocumentFragment();
+        for (let i = 0; i < count; i++) {
+            const card = document.createElement('div');
+            card.className = 'reloo-skeleton-card';
+            card.setAttribute('aria-hidden', 'true');
+            card.innerHTML = `
+                <div class="reloo-skeleton reloo-skeleton-thumb"></div>
+                <div class="reloo-skeleton reloo-skeleton-line reloo-skeleton-line--short"></div>
+                <div class="reloo-skeleton reloo-skeleton-line reloo-skeleton-line--medium"></div>
+                <div class="reloo-skeleton reloo-skeleton-line reloo-skeleton-line--short mb-0"></div>
+            `;
+            fragments.appendChild(card);
+        }
+        grid.replaceChildren(fragments);
+    };
+
+    document.querySelectorAll('.reloo-filter-chip, .reloo-pagination a').forEach((link) => {
+        link.addEventListener('click', (event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+            showSkeletons();
+        });
+    });
+
+    document.querySelectorAll('.reloo-sort-form select, .reloo-catalog-search, .reloo-advanced-filter-form').forEach((el) => {
+        el.addEventListener('submit', showSkeletons);
+        if (el.tagName === 'SELECT') {
+            el.addEventListener('change', showSkeletons);
+        }
+    });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        initializeNavbarEffects();
+        initializeInteractiveTilt();
+        initializeFilterSkeleton();
+    }, { once: true });
+} else {
+    initializeNavbarEffects();
+    initializeInteractiveTilt();
+    initializeFilterSkeleton();
 }
