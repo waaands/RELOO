@@ -77,6 +77,19 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_login_returns_user_to_the_protected_page_they_requested(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'student@mahasiswa.pcr.ac.id',
+            'password' => Hash::make('StrongPass123'),
+        ]);
+
+        $this->get(route('my-products.create'))->assertRedirect(route('login'));
+
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'StrongPass123'])
+            ->assertRedirect(route('my-products.create'));
+    }
+
     public function test_user_navigation_keeps_marketplace_destinations_without_a_user_dashboard(): void
     {
         $user = User::factory()->create();

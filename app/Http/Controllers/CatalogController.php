@@ -78,6 +78,9 @@ class CatalogController extends Controller
 
             return [
                 'id' => $product->id,
+                'url' => route('products.show', $product),
+                'buyUrl' => route('products.buy', $product),
+                'chatUrl' => route('conversations.start', $product),
                 't' => $product->title,
                 'cat' => in_array($category, $supportedCategories, true) ? $category : 'branded',
                 'p' => (int) $product->price,

@@ -46,7 +46,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route($request->user()->isAdminOperator() ? 'admin.dashboard' : 'home');
+        return redirect()->intended(route($request->user()->isAdminOperator() ? 'admin.dashboard' : 'home'));
     }
 
     public function destroy(Request $request): RedirectResponse

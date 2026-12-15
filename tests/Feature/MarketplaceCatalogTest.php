@@ -38,6 +38,11 @@ class MarketplaceCatalogTest extends TestCase
             ->assertSee('Kalkulator Database Test', false)
             ->assertSee('function openQV', false)
             ->assertSee('@media(max-width:960px)', false)
+            ->assertSee('/login', false)
+            ->assertSee('\/products\/'.$product->slug, false)
+            ->assertSee('\/products\/'.$product->slug.'\/buy', false)
+            ->assertSee('\/products\/'.$product->id.'\/conversations', false)
+            ->assertDontSee('href="#"', false)
             ->assertDontSee("Jaket Denim Levi's Vintage Size M", false);
 
         $this->assertSame(ProductStatus::Active, $product->fresh()->status);

@@ -1,3 +1,11 @@
+@php
+    $listingUrl = auth()->check()
+        ? (auth()->user()->isAdminOperator() ? route('admin.dashboard') : route('my-products.create'))
+        : route('my-products.create');
+    $feedbackUrl = route('feedback.create');
+    $accountHelpUrl = auth()->check() ? route('profile.show') : route('register');
+    $accountHelpLabel = auth()->check() ? 'Akun saya' : 'Daftar akun mahasiswa';
+@endphp
 <!DOCTYPE html>
 <html lang="id" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -125,7 +133,7 @@ aside.dr.on{transform:none;box-shadow:-20px 0 50px -20px rgba(15,40,30,.3)}
 #ov{position:fixed;inset:0;background:rgba(15,30,25,.4);z-index:70;opacity:0;pointer-events:none;transition:opacity .4s}#ov.on{opacity:1;pointer-events:auto}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,90px);background:var(--tx);color:var(--bg);padding:11px 18px;border-radius:12px;z-index:120;transition:transform .5s var(--ease);font-size:14px}#toast.on{transform:translate(-50%,0)}
 @media(max-width:960px){.grid{grid-template-columns:repeat(3,1fr)}.hero{grid-template-columns:1fr}.deck{height:440px}.live{display:none}}
-@media(max-width:640px){.ctl{position:static}.hd{flex-wrap:wrap;height:auto;padding:10px 0 12px;gap:10px}.sb{order:5;flex:1 1 100%;max-width:none}.hr{margin-left:auto}html{scroll-padding-top:120px}.wrap{padding:0 14px}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.hd{gap:8px}.hu{display:none}.btn.jl{padding:0 14px}.jb span{display:none}.spot,.fg,.qg{grid-template-columns:1fr}.fg{grid-template-columns:1fr 1fr}.fg>:first-child{grid-column:1/-1}
+@media(max-width:640px){.ctl{position:static}.hd{flex-wrap:wrap;height:auto;padding:10px 0 12px;gap:10px}.sb{order:5;flex:1 1 100%;max-width:none}.hr{margin-left:auto}html{scroll-padding-top:120px}.wrap{padding:0 14px}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.hd{gap:8px}.btn.jl{padding:0 14px}.jb span{display:none}.spot,.fg,.qg{grid-template-columns:1fr}.fg{grid-template-columns:1fr 1fr}.fg>:first-child{grid-column:1/-1}
 .bd{padding:9px}.price{font-size:17px}.qg .ph{min-height:0;aspect-ratio:4/4}.ctl .sp{margin-left:0;width:100%;justify-content:space-between}.qk{display:none}
 dialog.qv{margin:auto 0 0;width:100%;max-height:90vh;border-radius:22px 22px 0 0}dialog.qv[open]{animation:bs .5s var(--ease)}@keyframes bs{from{transform:translateY(100%)}}.hero{padding-top:26px}.deck{height:400px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
@@ -159,7 +167,7 @@ dialog.qv .x{position:sticky;top:10px;margin:10px 10px -46px auto}
 .sel,.tags{min-width:0}
 @media(min-width:821px){dialog.qv{overflow:hidden}.qg{height:min(600px,88vh)}.qg .ph{min-height:0;height:100%}.qb{overflow-y:auto;min-height:0;overscroll-behavior:contain}dialog.qv .x{position:absolute;top:12px;right:12px;margin:0}}
 @media(max-width:960px){.spot{grid-template-columns:1fr}.hero{gap:28px}}
-@media(max-width:820px){.hu{display:none}.qg{grid-template-columns:1fr}.qg .ph{min-height:0;aspect-ratio:4/3.4}.qb h2{font-size:22px!important}}
+@media(max-width:820px){.qg{grid-template-columns:1fr}.qg .ph{min-height:0;aspect-ratio:4/3.4}.qb h2{font-size:22px!important}}
 @media(max-width:640px){
 .dc{top:24px;width:min(300px,80%);margin-left:calc(min(300px,80%)/-2)}
 .dc .in{flex-direction:column;align-items:flex-start}
@@ -249,13 +257,15 @@ dialog.qv.out{animation:mx .22s var(--ease) forwards}@keyframes mx{to{opacity:0;
 <header><div class="wrap hd">
 <a class="logo" href="#beranda">reloo.</a><span class="live"><i></i><span id="live">48</span> barang aktif di PCR</span>
 <div class="sb"><svg class="ic"><use href="#i-s"/></svg><input id="q" type="search" placeholder="Cari jaket, kalkulator, sepatu…" autocomplete="off" aria-label="Cari barang"><div class="sug" id="sug"></div></div>
-<div class="hr"><a class="kb" id="kbtn" href="#katalog" aria-label="Buka katalog"><svg class="ic"><use href="#i-g"/></svg><span>Katalog</span></a><a class="hu" href="#">Masuk</a><button class="fav" id="th" aria-label="Ganti tema terang atau gelap"><svg class="ic"><use href="#i-mo"/></svg></button><button class="fav" id="favb" aria-label="Buka favorit"><svg class="ic"><use href="#i-h"/></svg><b id="fc"></b></button><a class="btn jl" href="#"><svg class="ic"><use href="#i-pl"/></svg><b class="jb">Jual<span> Barang</span></b></a></div>
+<div class="hr"><a class="kb" id="kbtn" href="#katalog" aria-label="Buka katalog"><svg class="ic"><use href="#i-g"/></svg><span>Katalog</span></a>
+@guest<a class="hu" href="{{ route('login') }}">Masuk</a>@else<a class="hu" href="{{ auth()->user()->isAdminOperator() ? route('admin.dashboard') : route('profile.show') }}">Akun</a>@endguest
+<button class="fav" id="th" type="button" aria-label="Ganti tema terang atau gelap"><svg class="ic"><use href="#i-mo"/></svg></button><button class="fav" id="favb" type="button" aria-label="Buka favorit"><svg class="ic"><use href="#i-h"/></svg><b id="fc"></b></button><a class="btn jl" href="{{ $listingUrl }}"><svg class="ic"><use href="#i-pl"/></svg><b class="jb">Jual<span> Barang</span></b></a></div>
 </div></header>
 <main id="top"><div id="home">
 <div class="wrap hero">
 <div><h1>Barang bekas kampus, <mark>masih bagus</mark>. Ketemu di gerbang.</h1>
 <p class="sub">Jaket angkatan, kalkulator, sepatu, buku semester lalu. Dijual mahasiswa PCR, diambil langsung di kampus.</p>
-<div class="cta"><a class="btn" href="#etalase">Jelajahi Barang</a><a class="btn o" href="#">Pasang Iklan Gratis</a></div>
+<div class="cta"><a class="btn" href="#etalase">Jelajahi Barang</a><a class="btn o" href="{{ $listingUrl }}">Pasang Iklan Gratis</a></div>
 <p class="act" id="act" aria-live="polite"></p>
 <div class="str"><span><svg class="ic"><use href="#i-p"/></svg>COD area kampus</span><span><svg class="ic"><use href="#i-c"/></svg>Chat &amp; nego langsung</span><span><svg class="ic"><use href="#i-v"/></svg>Akun mahasiswa terverifikasi</span></div></div>
 <div class="deck" id="deck" aria-label="Barang pilihan kampus"></div>
@@ -281,8 +291,8 @@ dialog.qv.out{animation:mx .22s var(--ease) forwards}@keyframes mx{to{opacity:0;
 <footer><div class="wrap"><div class="fg">
 <div><a class="logo" href="#top" style="margin:0">reloo.</a><p>Thrift &amp; preloved untuk mahasiswa Politeknik Caltex Riau.</p></div>
 <div><h4>Kategori populer</h4><a class="lk" href="#etalase" data-c="pria">Pakaian pria</a><a class="lk" href="#etalase" data-c="sepatu">Sepatu</a><a class="lk" href="#etalase" data-c="elektronik">Elektronik</a><a class="lk" href="#etalase" data-c="buku">Buku kuliah</a></div>
-<div><h4>Panduan COD aman</h4><a class="lk" href="#titik">Titik temu resmi</a><a class="lk" href="#">Cek barang sebelum bayar</a><a class="lk" href="#">Lapor penjual</a></div>
-<div><h4>Bantuan</h4><a class="lk" href="#">Cara memasang iklan</a><a class="lk" href="#">Verifikasi akun</a><a class="lk" href="#">Hubungi admin</a></div></div>
+<div><h4>Panduan COD aman</h4><a class="lk" href="#titik">Titik temu resmi</a><a class="lk" href="#titik">Cek barang sebelum bayar</a><a class="lk" href="{{ $feedbackUrl }}">Kirim masukan</a></div>
+<div><h4>Bantuan</h4><a class="lk" href="{{ $listingUrl }}">Cara memasang iklan</a><a class="lk" href="{{ $accountHelpUrl }}">{{ $accountHelpLabel }}</a><a class="lk" href="{{ $feedbackUrl }}">Hubungi admin</a></div></div>
 <div class="fb"><span>© {{ now()->year }} RELOO · Kampus PCR</span><a class="lk" href="#top" style="margin:0">Kembali ke atas ↑</a></div></div></footer>
 <dialog class="qv" id="qv"></dialog><div id="ov"></div>
 <aside class="dr" id="dr" aria-label="Favorit"><div class="dh"><h2 style="font-size:22px">Favorit</h2><button class="x" style="position:static" id="dx" aria-label="Tutup"><svg class="ic"><use href="#i-x"/></svg></button></div><div class="dl" id="dl"></div><div class="df"><span>Estimasi total</span><b class="price" id="tot" style="margin:0">Rp0</b></div></aside>
@@ -294,6 +304,8 @@ const IMG=@json($marketplaceImages);
 const CATS=[["semua","Semua"],["pria","Pria"],["wanita","Wanita"],["sepatu","Sepatu"],["tas","Tas"],["elektronik","Elektronik"],["hobi","Hobi"],["buku","Buku"],["rt","Rumah tangga"],["branded","Branded"]];
 const SP=@json($marketplaceSpots);
 const P=@json($marketplaceProducts);
+const AUTHENTICATED=@json(auth()->check());
+const CSRF_TOKEN=@json(csrf_token());
 function dd(h,o,v,cb){h.classList.add("dd");h.val=v;
 h.innerHTML=`<button type="button" class="dt" aria-haspopup="listbox" aria-expanded="false"><span></span><svg class="ic"><use href="#i-dn"/></svg></button><ul class="dm" role="listbox">${o.map((x,i)=>`<li role="option" tabindex="-1" data-i="${i}">${esc(x[1])}<svg class="ic"><use href="#i-k"/></svg></li>`).join("")}</ul>`;
 const b=h.firstChild,u=h.lastChild,L=[...u.children];
@@ -318,7 +330,7 @@ const ck=`<svg class="ic" style="color:var(--ok)"><use href="#i-k"/></svg>`;
 function list(){let a=P.filter(p=>(st.cat=="semua"||p.cat==st.cat)&&(st.loc<0||p.loc==st.loc)&&(!st.nego||p.nego)&&(!st.u100||p.p<=100000)&&(!st.c95||p.c>=9.5)&&(!st.q||p.t.toLowerCase().includes(st.q)));
 if(st.sort=="lo")a.sort((x,y)=>x.p-y.p);if(st.sort=="hi")a.sort((x,y)=>y.p-x.p);return a}
 function render(){const a=list();$("#cnt").textContent=a.length+" barang";$("#gt").textContent=st.cat=="semua"?"Baru diposting":"Kategori "+CATS.find(c=>c[0]==st.cat)[1];
-$("#grid").innerHTML=a.length?a.map((p,i)=>`<article class="card" data-id="${p.id}" style="animation-delay:${i*30}ms"><div class="pw">${ph(p,p.nego).replace('</div></div>','</div></div>')}<button class="fh ${F.includes(p.id)?"on":""}" data-f="${p.id}" aria-label="Simpan ke favorit"><svg class="ic"><use href="#i-h"/></svg></button><button class="qk" data-o="${p.id}">Intip &amp; Tawar</button></div><div class="bd"><h3>${esc(p.t)}</h3><div class="price">${rp(p.p)}</div><div class="meta"><i>${p.c}/10</i> · ${esc(SP[p.loc].n.replace(" PCR",""))} · @${esc(p.s)}</div></div></article>`).join(""):`<div class="empty"><b>Belum ada barang yang cocok.</b><br>Longgarkan filter atau pilih titik lain.<br><button class="pill" data-reset style="margin-top:12px">Reset filter</button></div>`;
+$("#grid").innerHTML=a.length?a.map((p,i)=>`<article class="card" data-id="${p.id}" style="animation-delay:${i*30}ms"><div class="pw">${ph(p,p.nego).replace('</div></div>','</div></div>')}<button class="fh ${F.includes(p.id)?"on":""}" type="button" data-f="${p.id}" aria-label="Simpan ke favorit"><svg class="ic"><use href="#i-h"/></svg></button><button class="qk" type="button" data-o="${p.id}">Intip &amp; Tawar</button></div><div class="bd"><h3><a href="${esc(p.url)}" style="color:inherit;text-decoration:none">${esc(p.t)}</a></h3><div class="price">${rp(p.p)}</div><div class="meta"><i>${p.c}/10</i> · ${esc(SP[p.loc].n.replace(" PCR",""))} · @${esc(p.s)}</div></div></article>`).join(""):`<div class="empty"><b>Belum ada barang yang cocok.</b><br>Longgarkan filter atau pilih titik lain.<br><button class="pill" type="button" data-reset style="margin-top:12px">Reset filter</button></div>`;
 $("#cs").querySelectorAll(".ct").forEach(e=>e.classList.toggle("on",e.dataset.c==st.cat));
 $("#pills").querySelectorAll(".pill").forEach(e=>e.classList.toggle("on",!!st[e.dataset.k]));$("#loc").set(st.loc);spot()}
 $("#cs").innerHTML=CATS.map(c=>`<button class="ct" data-c="${c[0]}"><svg><use href="#k-${c[0]}"/></svg><br><span>${esc(c[1])}</span></button>`).join("");
@@ -328,7 +340,7 @@ dd($("#loc"),[[-1,"Semua titik kampus"],...SP.slice(0,4).map((s,i)=>[i,s.n])],-1
 dd($("#sort"),[["new","Terbaru"],["lo","Harga terendah"],["hi","Harga tertinggi"]],"new",v=>{st.sort=v;render()});
 function goCat(c){st.cat=c;render();$("#etalase").scrollIntoView()}
 document.querySelectorAll("footer [data-c]").forEach(a=>a.onclick=e=>{e.preventDefault();goCat(a.dataset.c)});
-$("#grid").onclick=e=>{if(e.target.dataset.reset!==undefined){Object.assign(st,{nego:0,u100:0,c95:0,cat:"semua",loc:-1,q:""});$("#q").value="";render();return}const f=e.target.closest("[data-f]");if(f){e.stopPropagation();fav(+f.dataset.f,f);return}const c=e.target.closest(".card");if(c)openQV(+c.dataset.id)};
+$("#grid").onclick=e=>{if(e.target.closest("a"))return;if(e.target.dataset.reset!==undefined){Object.assign(st,{nego:0,u100:0,c95:0,cat:"semua",loc:-1,q:""});$("#q").value="";render();return}const f=e.target.closest("[data-f]");if(f){e.stopPropagation();fav(+f.dataset.f,f);return}const c=e.target.closest(".card");if(c)openQV(+c.dataset.id)};
 /* ===== Favorit ===== */
 function fav(id,btn){const on=F.includes(id);F=on?F.filter(x=>x!=id):[...F,id];save();if(btn){btn.classList.toggle("on",!on);btn.classList.add("pop");setTimeout(()=>btn.classList.remove("pop"),250)}toast(on?"Dihapus dari favorit":"Disimpan ke favorit");badge();drawer()}
 function badge(){$("#fc").textContent=F.length||""}
@@ -339,22 +351,21 @@ $("#favb").onclick=()=>dr(true);$("#dx").onclick=$("#ov").onclick=()=>dr(false);
 $("#dl").onclick=e=>{const v=e.target.dataset.v,d=e.target.dataset.d;if(v){dr(false);openQV(+v)}if(d){F=F.filter(x=>x!=d);save();badge();drawer();render()}};
 /* ===== Quick view + tawar ===== */
 function openQV(id){const p=by(id),q=$("#qv");document.body.appendChild($("#toast"));
-q.innerHTML=`<button class="x" id="qx" aria-label="Tutup"><svg class="ic"><use href="#i-x"/></svg></button><div class="qg">${ph(p,p.nego)}<div class="qb"><h2 style="font-size:26px">${esc(p.t)}</h2><div class="price" style="font-size:30px;margin:0">${rp(p.p)}</div><div class="tags"><span>Kondisi ${p.c}/10</span><span>${p.c>=9.5?"No minus":"Minus tipis"}</span><span>Diposting ${p.ago} lalu</span></div>
+const chatAction=AUTHENTICATED?`<form method="POST" action="${esc(p.chatUrl)}" style="flex:1"><input type="hidden" name="_token" value="${esc(CSRF_TOKEN)}"><button class="btn o" type="submit" style="width:100%;justify-content:center">Chat penjual</button></form>`:`<a class="btn o" href="${esc(p.url)}">Masuk untuk tawar / chat</a>`;
+q.innerHTML=`<button class="x" id="qx" type="button" aria-label="Tutup"><svg class="ic"><use href="#i-x"/></svg></button><div class="qg">${ph(p,p.nego)}<div class="qb"><h2 style="font-size:26px"><a href="${esc(p.url)}" style="color:inherit;text-decoration:none">${esc(p.t)}</a></h2><div class="price" style="font-size:30px;margin:0">${rp(p.p)}</div><div class="tags"><span>Kondisi ${p.c}/10</span><span>${p.c>=9.5?"No minus":"Minus tipis"}</span><span>Diposting ${p.ago} lalu</span></div>
 <div class="sel"><i>${p.s[0].toUpperCase()}</i><div><b>@${esc(p.s)}</b> ${ck}<br><small style="color:var(--tx2)">Mahasiswa PCR · terverifikasi</small></div></div>
 <div style="font-size:13px;color:var(--tx2);display:grid;gap:4px">Titik temu COD<div id="ql"></div></div>
-<div class="tw"><b style="font-size:14px">${p.nego?"Simulasi tawar harga":"Harga pas, tidak bisa nego"}</b>${p.nego?`<div class="r"><button class="pill" data-d="10">−10%</button><button class="pill" data-d="20">−20%</button><input id="qo" type="number" inputmode="numeric" placeholder="Nominal tawaran"></div><output id="qr">Pilih atau ketik tawaranmu.</output>`:""}</div>
-<div class="ba"><button class="btn o" id="qc">Kirim Tawaran via Chat</button><button class="btn" id="qbuy">Beli COD</button></div></div></div>`;
+<div class="tw"><b style="font-size:14px">Ingin bertanya atau menawar?</b><p style="margin-top:6px;color:var(--tx2)">Hubungi penjual lewat chat untuk menyepakati harga dan titik COD.</p><a class="lk" href="${esc(p.url)}">Lihat detail produk</a></div>
+<div class="ba">${chatAction}<a class="btn" href="${esc(p.buyUrl)}">Beli COD</a></div></div></div>`;
 q.showModal();dd($("#ql"),SP.map((s,i)=>[i,s.n]),p.loc);q.oncancel=e=>{const d=q.querySelector(".dd.on");if(d){e.preventDefault();d.classList.remove("on")}};$("#qx").onclick=()=>q.close();
-const o=$("#qo");if(o){const sim=v=>{v=Math.round(v);$("#qr").innerHTML=v>0&&v<p.p?`Tawaranmu <b>${rp(v)}</b>, selisih <b>${rp(p.p-v)}</b> (${Math.round((1-v/p.p)*100)}% di bawah harga).`:v>=p.p?"Tawaran sama atau di atas harga. Langsung beli saja.":"Isi nominal yang masuk akal.";o.value=v>0?v:""};
-q.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>sim(p.p*(1-b.dataset.d/100)));o.oninput=()=>{const v=+o.value;$("#qr").innerHTML=v>0&&v<p.p?`Selisih <b>${rp(p.p-v)}</b> (${Math.round((1-v/p.p)*100)}% di bawah harga).`:"Tawaran harus di bawah harga."}}
-$("#qc").onclick=()=>{toast(o&&+o.value?"Tawaran "+rp(+o.value)+" terkirim ke @"+p.s:"Pesan terkirim ke @"+p.s)};
-$("#qbuy").onclick=()=>{q.close();toast("COD di "+SP[$("#ql").val].n+" diajukan")}}
+}
 $("#qv").onclick=e=>{if(e.target.id=="qv")e.target.close()};
 /* ===== Hero deck ===== */
 let ord=P.slice(0,3).map(p=>p.id);
 function deck(){const d=$("#deck");d.innerHTML=ord.map((id,k)=>{const p=by(id);return`<div class="dc ${k?"":"f"}" data-k="${k}" tabindex="0" role="button" aria-label="${esc(p.t)}" style="--c:${p.bg}">${ph(p,p.nego)}<div class="in"><div><b>${esc(p.t)}</b><small>${esc(SP[p.loc].n)} · @${esc(p.s)}</small></div><span class="pt">${rp(p.p)}</span></div></div>`}).join("");pos()}
 function pos(mx=0,my=0){const dk=$("#deck"),S=Math.min(40,(dk.clientWidth||360)*.07),f=dk.querySelector(".dc");if(f)dk.style.height=(f.offsetHeight+60)+"px";document.querySelectorAll(".dc").forEach(c=>{const k=+c.dataset.k;c.style.zIndex=3-k;c.style.transform=`translate(${k*S+mx*6}px,${k*-S/2}px) rotate(${k*4-2+(k?0:mx*2)}deg) rotateX(${my*-5}deg) rotateY(${k?0:mx*7}deg) scale(${1-k*.05})`})}
 $("#deck").onclick=e=>{const c=e.target.closest(".dc");if(!c)return;const k=+c.dataset.k;if(k==0)return openQV(ord[0]);ord=[ord[k],...ord.filter((_,i)=>i!=k)];deck()};
+$("#deck").onkeydown=e=>{if(e.key!=="Enter"&&e.key!==" ")return;const c=e.target.closest(".dc");if(!c)return;e.preventDefault();c.click()};
 $("#deck").onmousemove=e=>{const r=e.currentTarget.getBoundingClientRect();pos((e.clientX-r.left)/r.width-.5,(e.clientY-r.top)/r.height-.5)};
 $("#deck").onmouseleave=()=>pos();addEventListener("resize",()=>pos());
 $("#deck").onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();e.target.click()}};
@@ -397,7 +408,7 @@ $("#kside").innerHTML=`<div><h4>Kategori</h4>${CATS.map(c=>`<button class="kopt"
 dd($("#ksort"),[["new","Terbaru"],["lo","Harga terendah"],["hi","Harga tertinggi"],["c","Kondisi terbaik"]],"new",v=>{ks.sort=v;renderK()});
 function kreset(){Object.assign(ks,{cat:"semua",loc:-1,nego:0,c:0,min:0,max:0});st.q="";$("#q").value="";$("#kmin").value="";$("#kmax").value=""}
 function renderK(){if($("#kat").hidden)return;const a=klist();$("#kcnt").textContent=a.length+" barang";
-$("#kgrid").innerHTML=a.length?a.map((p,i)=>`<article class="card" data-id="${p.id}" style="animation-delay:${i*30}ms"><div class="pw">${ph(p,p.nego)}<button class="fh ${F.includes(p.id)?"on":""}" data-f="${p.id}" aria-label="Simpan ke favorit"><svg class="ic"><use href="#i-h"/></svg></button><button class="qk" data-o="${p.id}">Intip &amp; Tawar</button></div><div class="bd"><h3>${esc(p.t)}</h3><div class="price">${rp(p.p)}</div><div class="meta"><i>${p.c}/10</i> · ${esc(SP[p.loc].n.replace(" PCR",""))} · @${esc(p.s)}</div></div></article>`).join(""):`<div class="empty"><b>Belum ada barang yang cocok.</b><br>Longgarkan filter atau coba kata kunci lain.<br><button class="pill" data-reset style="margin-top:12px">Reset filter</button></div>`;
+$("#kgrid").innerHTML=a.length?a.map((p,i)=>`<article class="card" data-id="${p.id}" style="animation-delay:${i*30}ms"><div class="pw">${ph(p,p.nego)}<button class="fh ${F.includes(p.id)?"on":""}" type="button" data-f="${p.id}" aria-label="Simpan ke favorit"><svg class="ic"><use href="#i-h"/></svg></button><button class="qk" type="button" data-o="${p.id}">Intip &amp; Tawar</button></div><div class="bd"><h3><a href="${esc(p.url)}" style="color:inherit;text-decoration:none">${esc(p.t)}</a></h3><div class="price">${rp(p.p)}</div><div class="meta"><i>${p.c}/10</i> · ${esc(SP[p.loc].n.replace(" PCR",""))} · @${esc(p.s)}</div></div></article>`).join(""):`<div class="empty"><b>Belum ada barang yang cocok.</b><br>Longgarkan filter atau coba kata kunci lain.<br><button class="pill" type="button" data-reset style="margin-top:12px">Reset filter</button></div>`;
 const on=(q,fn)=>$("#kside").querySelectorAll(q).forEach(b=>b.classList.toggle("on",fn(b)));
 on("[data-kc]",b=>b.dataset.kc==ks.cat);on("[data-kk]",b=>+b.dataset.kk==ks.c);on("[data-kl]",b=>+b.dataset.kl==ks.loc);on("[data-kn]",()=>!!ks.nego);on("[data-kp]",b=>{const x=KP[b.dataset.kp];return x[1]==ks.min&&x[2]==ks.max});
 $("#ksort").set(ks.sort);
@@ -410,7 +421,7 @@ if(b.id=="kreset")kreset();renderK()};
 $("#kmin").oninput=()=>{ks.min=+$("#kmin").value||0;renderK()};$("#kmax").oninput=()=>{ks.max=+$("#kmax").value||0;renderK()};
 $("#kchips").onclick=e=>{const x=e.target.closest("[data-x]");if(!x)return;const k=x.dataset.x;
 if(k=="cat")ks.cat="semua";if(k=="q"){st.q="";$("#q").value=""}if(k=="loc")ks.loc=-1;if(k=="nego")ks.nego=0;if(k=="c")ks.c=0;if(k=="pr"){ks.min=ks.max=0;$("#kmin").value="";$("#kmax").value=""}renderK()};
-$("#kgrid").onclick=e=>{if(e.target.dataset.reset!==undefined){kreset();renderK();return}const f=e.target.closest("[data-f]");if(f){e.stopPropagation();fav(+f.dataset.f,f);return}const c=e.target.closest(".card");if(c)openQV(+c.dataset.id)};
+$("#kgrid").onclick=e=>{if(e.target.closest("a"))return;if(e.target.dataset.reset!==undefined){kreset();renderK();return}const f=e.target.closest("[data-f]");if(f){e.stopPropagation();fav(+f.dataset.f,f);return}const c=e.target.closest(".card");if(c)openQV(+c.dataset.id)};
 $("#kfb").onclick=()=>{const o=$("#kside").classList.toggle("open");$("#kfb").classList.toggle("on",o);$("#kfb").setAttribute("aria-expanded",o)};
 document.querySelectorAll("footer [data-c]").forEach(a=>{const o=a.onclick;a.onclick=e=>{if(!$("#kat").hidden){e.preventDefault();ks.cat=a.dataset.c;renderK();scrollTo({top:0,behavior:"instant"})}else o(e)}});
 const _r=render;render=function(){_r();renderK()};
