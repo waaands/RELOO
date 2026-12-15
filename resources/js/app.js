@@ -1,13 +1,20 @@
 import * as bootstrap from 'bootstrap';
 
+const syncThemeToggle = (toggle) => {
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    toggle.setAttribute('aria-pressed', String(isDark));
+    toggle.setAttribute('aria-label', `Aktifkan tema ${isDark ? 'terang' : 'gelap'}`);
+};
+
+document.querySelectorAll('[data-reloo-theme-toggle]').forEach(syncThemeToggle);
+
 document.addEventListener('click', (event) => {
     const toggle = event.target.closest('[data-reloo-theme-toggle]');
     if (!toggle) return;
 
     const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = theme;
-    toggle.setAttribute('aria-pressed', String(theme === 'dark'));
-    toggle.setAttribute('aria-label', `Aktifkan tema ${theme === 'dark' ? 'terang' : 'gelap'}`);
+    syncThemeToggle(toggle);
 
     try {
         window.localStorage.setItem('reloo_t', theme);
