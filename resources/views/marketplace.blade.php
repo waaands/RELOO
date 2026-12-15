@@ -283,34 +283,19 @@ dialog.qv.out{animation:mx .22s var(--ease) forwards}@keyframes mx{to{opacity:0;
 <div><h4>Kategori populer</h4><a class="lk" href="#etalase" data-c="pria">Pakaian pria</a><a class="lk" href="#etalase" data-c="sepatu">Sepatu</a><a class="lk" href="#etalase" data-c="elektronik">Elektronik</a><a class="lk" href="#etalase" data-c="buku">Buku kuliah</a></div>
 <div><h4>Panduan COD aman</h4><a class="lk" href="#titik">Titik temu resmi</a><a class="lk" href="#">Cek barang sebelum bayar</a><a class="lk" href="#">Lapor penjual</a></div>
 <div><h4>Bantuan</h4><a class="lk" href="#">Cara memasang iklan</a><a class="lk" href="#">Verifikasi akun</a><a class="lk" href="#">Hubungi admin</a></div></div>
-<div class="fb"><span>© 2026 RELOO · Kampus PCR</span><a class="lk" href="#top" style="margin:0">Kembali ke atas ↑</a></div></div></footer>
+<div class="fb"><span>© {{ now()->year }} RELOO · Kampus PCR</span><a class="lk" href="#top" style="margin:0">Kembali ke atas ↑</a></div></div></footer>
 <dialog class="qv" id="qv"></dialog><div id="ov"></div>
 <aside class="dr" id="dr" aria-label="Favorit"><div class="dh"><h2 style="font-size:22px">Favorit</h2><button class="x" style="position:static" id="dx" aria-label="Tutup"><svg class="ic"><use href="#i-x"/></svg></button></div><div class="dl" id="dl"></div><div class="df"><span>Estimasi total</span><b class="price" id="tot" style="margin:0">Rp0</b></div></aside>
 <button class="bt" id="bt" aria-label="Kembali ke atas"><svg class="ic"><use href="#i-up"/></svg></button>
 <div id="toast" role="status"></div>
 <script>
-/* Isi IMG[id] dengan URL foto produk (Laravel: asset('storage/...')). Kosong = tampil hang-tag elegan. */
-const IMG={};
+/* Foto produk berasal dari ProductImage; tanpa foto tampilkan ikon kategori. */
+const IMG=@json($marketplaceImages);
 const CATS=[["semua","Semua"],["pria","Pria"],["wanita","Wanita"],["sepatu","Sepatu"],["tas","Tas"],["elektronik","Elektronik"],["hobi","Hobi"],["buku","Buku"],["rt","Rumah tangga"],["branded","Branded"]];
-const SP=[{n:"Gerbang Utama PCR",r:"16.30–18.00, saat jam pulang kuliah",t:"Ada satpam dan terang. Cek barang di bawah lampu."},{n:"Lobby Gedung Utama",r:"09.30–14.00, ramai mahasiswa",t:"Cocok untuk elektronik, tes nyala langsung di tempat."},{n:"Area Kantin",r:"11.30–13.30, jam makan siang",t:"Ramai dan nyaman untuk coba pakaian dan sepatu."},{n:"Perpustakaan",r:"10.00–16.00, tenang",t:"Pas untuk buku dan alat tulis. Tidak boleh ribut nego."},{n:"Titik Kesepakatan Chat",r:"Sesuai janji",t:"Pilih tempat ramai di dalam kampus, kabari teman."}];
-const P=[
-["Jaket Denim Levi's Vintage Size M","pria",185000,9.5,1,0,"rafli.ti24","18 mnt","#C9D6E3"],
-["Kalkulator Casio fx-991EX Fullset","elektronik",210000,9.5,1,1,"nadia.ak25","42 mnt","#D9D2C3"],
-["Sepatu Vans Old Skool 41 Nego Tipis","sepatu",165000,9,1,2,"dimas.tk23","1 jam","#E3CFC9"],
-["Totebag Kanvas Himpunan Mahasiswa","tas",45000,9,0,3,"salsa.ti25","2 jam","#E8DDB5"],
-["Kemeja Flanel Kotak Oversize","pria",70000,9.5,1,0,"rafli.ti24","3 jam","#E0C7BC"],
-["Buku Struktur Data Edisi 3 No Minus","buku",55000,9.5,0,3,"nadia.ak25","3 jam","#CFE0D3"],
-["Cardigan Rajut Krem Wanita","wanita",80000,9,1,2,"vira.si24","5 jam","#EADFD2"],
-["Headset Logitech H111 Jarang Dipakai","elektronik",65000,9,1,1,"bagas.ti23","6 jam","#D3D8E8"],
-["Rice Cooker Mini Kapasitas 0,6L","rt",90000,8.5,1,2,"dimas.tk23","8 jam","#E6D3C3"],
-["Tas Ransel Eiger 25L Fullset","tas",195000,9.5,1,0,"fikri.mt24","9 jam","#C5D6C8"],
-["Sneakers Adidas Samba 42 Mulus","branded",350000,9.5,0,0,"rafli.ti24","11 jam","#E4E1D8"],
-["Gitar Akustik Yamaha F310","hobi",650000,9,1,4,"yoga.ti22","1 hari","#E3C9A8"],
-["Kaos Band Vintage Size L","pria",60000,9,1,2,"salsa.ti25","1 hari","#D8C4D8"],
-["Rok Plisket Hitam Size S","wanita",50000,9.5,0,1,"vira.si24","2 hari","#D0D4D9"]
-].map((a,i)=>({id:i,t:a[0],cat:a[1],p:a[2],c:a[3],nego:a[4],loc:a[5],s:a[6],ago:a[7],bg:a[8]}));
+const SP=@json($marketplaceSpots);
+const P=@json($marketplaceProducts);
 function dd(h,o,v,cb){h.classList.add("dd");h.val=v;
-h.innerHTML=`<button type="button" class="dt" aria-haspopup="listbox" aria-expanded="false"><span></span><svg class="ic"><use href="#i-dn"/></svg></button><ul class="dm" role="listbox">${o.map((x,i)=>`<li role="option" tabindex="-1" data-i="${i}">${x[1]}<svg class="ic"><use href="#i-k"/></svg></li>`).join("")}</ul>`;
+h.innerHTML=`<button type="button" class="dt" aria-haspopup="listbox" aria-expanded="false"><span></span><svg class="ic"><use href="#i-dn"/></svg></button><ul class="dm" role="listbox">${o.map((x,i)=>`<li role="option" tabindex="-1" data-i="${i}">${esc(x[1])}<svg class="ic"><use href="#i-k"/></svg></li>`).join("")}</ul>`;
 const b=h.firstChild,u=h.lastChild,L=[...u.children];
 const set=x=>{h.val=x;const i=o.findIndex(y=>y[0]==x);b.firstChild.textContent=o[i][1];L.forEach((l,j)=>l.setAttribute("aria-selected",j==i))};
 const cl=f=>{h.classList.remove("on");b.setAttribute("aria-expanded","false");if(f)b.focus()};
@@ -321,22 +306,23 @@ b.onkeydown=e=>{if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();op()
 u.onclick=e=>{const l=e.target.closest("li");if(!l)return;const x=o[+l.dataset.i][0];set(x);cl(1);cb&&cb(x)};
 u.onkeydown=e=>{const i=L.indexOf(document.activeElement);if(e.key=="ArrowDown"){e.preventDefault();L[Math.min(i+1,L.length-1)].focus()}else if(e.key=="ArrowUp"){e.preventDefault();L[Math.max(i-1,0)].focus()}else if(e.key=="Enter"||e.key==" "){e.preventDefault();document.activeElement.click()}else if(e.key=="Escape"){e.stopPropagation();cl(1)}else if(e.key=="Tab")cl()}}
 document.addEventListener("click",e=>document.querySelectorAll(".dd.on").forEach(d=>{if(!d.contains(e.target))d.classList.remove("on")}));
-const $=s=>document.querySelector(s),rp=n=>"Rp"+n.toLocaleString("id-ID"),by=id=>P[id];
-let F=[];try{F=JSON.parse(localStorage.getItem("reloo_fav")||"[]")}catch(e){}
+const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+const highlight=(text,query)=>{const safeText=esc(text),safeQuery=esc(query).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return safeText.replace(new RegExp("("+safeQuery+")","ig"),"<mark>$1</mark>")};const $=s=>document.querySelector(s),rp=n=>"Rp"+n.toLocaleString("id-ID"),by=id=>P.find(p=>Number(p.id)===Number(id));
+let F=[];try{F=JSON.parse(localStorage.getItem("reloo_fav_v2")||"[]")}catch(e){}F=F.filter(id=>by(id));
 const st={cat:"semua",loc:-1,nego:0,u100:0,c95:0,sort:"new",q:""};
-const save=()=>{try{localStorage.setItem("reloo_fav",JSON.stringify(F))}catch(e){}};
+const save=()=>{try{localStorage.setItem("reloo_fav_v2",JSON.stringify(F))}catch(e){}};
 const toast=m=>{const t=$("#toast"),dl=document.querySelector("dialog[open]");(dl||document.body).appendChild(t);t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)};
-const ph=(p,badge)=>`<div class="ph" style="--c:${p.bg}">${IMG[p.id]?`<img src="${IMG[p.id]}" alt="${p.t}" loading="lazy" onerror="this.remove()">`:""}<div class="tg"><svg><use href="#k-${p.cat}"/></svg></div>${badge?`<span class="bdg">Bisa Nego</span>`:""}<span class="cn ${p.c<9?"w":""}"><i></i>${p.c>=9.5?"Mulus":p.c>=9?"Jarang dipakai":"Ada bekas pakai"} ${p.c}/10</span></div>`;
+const ph=(p,badge)=>`<div class="ph" style="--c:${p.bg}">${IMG[p.id]?`<img src="${esc(IMG[p.id])}" alt="${esc(p.t)}" loading="lazy" onerror="this.remove()">`:""}<div class="tg"><svg><use href="#k-${p.cat}"/></svg></div>${badge?`<span class="bdg">Bisa Nego</span>`:""}<span class="cn ${p.c<9?"w":""}"><i></i>${p.c>=9.5?"Mulus":p.c>=9?"Jarang dipakai":"Ada bekas pakai"} ${p.c}/10</span></div>`;
 const ck=`<svg class="ic" style="color:var(--ok)"><use href="#i-k"/></svg>`;
 /* ===== Etalase ===== */
 function list(){let a=P.filter(p=>(st.cat=="semua"||p.cat==st.cat)&&(st.loc<0||p.loc==st.loc)&&(!st.nego||p.nego)&&(!st.u100||p.p<=100000)&&(!st.c95||p.c>=9.5)&&(!st.q||p.t.toLowerCase().includes(st.q)));
 if(st.sort=="lo")a.sort((x,y)=>x.p-y.p);if(st.sort=="hi")a.sort((x,y)=>y.p-x.p);return a}
 function render(){const a=list();$("#cnt").textContent=a.length+" barang";$("#gt").textContent=st.cat=="semua"?"Baru diposting":"Kategori "+CATS.find(c=>c[0]==st.cat)[1];
-$("#grid").innerHTML=a.length?a.map((p,i)=>`<article class="card" data-id="${p.id}" style="animation-delay:${i*30}ms"><div class="pw">${ph(p,p.nego).replace('</div></div>','</div></div>')}<button class="fh ${F.includes(p.id)?"on":""}" data-f="${p.id}" aria-label="Simpan ke favorit"><svg class="ic"><use href="#i-h"/></svg></button><button class="qk" data-o="${p.id}">Intip &amp; Tawar</button></div><div class="bd"><h3>${p.t}</h3><div class="price">${rp(p.p)}</div><div class="meta"><i>${p.c}/10</i> · ${SP[p.loc].n.replace(" PCR","")} · @${p.s}</div></div></article>`).join(""):`<div class="empty"><b>Belum ada barang yang cocok.</b><br>Longgarkan filter atau pilih titik lain.<br><button class="pill" data-reset style="margin-top:12px">Reset filter</button></div>`;
+$("#grid").innerHTML=a.length?a.map((p,i)=>`<article class="card" data-id="${p.id}" style="animation-delay:${i*30}ms"><div class="pw">${ph(p,p.nego).replace('</div></div>','</div></div>')}<button class="fh ${F.includes(p.id)?"on":""}" data-f="${p.id}" aria-label="Simpan ke favorit"><svg class="ic"><use href="#i-h"/></svg></button><button class="qk" data-o="${p.id}">Intip &amp; Tawar</button></div><div class="bd"><h3>${esc(p.t)}</h3><div class="price">${rp(p.p)}</div><div class="meta"><i>${p.c}/10</i> · ${esc(SP[p.loc].n.replace(" PCR",""))} · @${esc(p.s)}</div></div></article>`).join(""):`<div class="empty"><b>Belum ada barang yang cocok.</b><br>Longgarkan filter atau pilih titik lain.<br><button class="pill" data-reset style="margin-top:12px">Reset filter</button></div>`;
 $("#cs").querySelectorAll(".ct").forEach(e=>e.classList.toggle("on",e.dataset.c==st.cat));
 $("#pills").querySelectorAll(".pill").forEach(e=>e.classList.toggle("on",!!st[e.dataset.k]));$("#loc").set(st.loc);spot()}
-$("#cs").innerHTML=CATS.map(c=>`<button class="ct" data-c="${c[0]}"><svg><use href="#k-${c[0]}"/></svg><br><span>${c[1]}</span></button>`).join("");
-$("#pills").innerHTML=[["all","Semua"],["nego","Bisa Nego"],["u100","Under Rp100rb"],["c95","Kondisi 9.5/10"]].map(x=>`<button class="pill" data-k="${x[0]}">${x[1]}</button>`).join("");
+$("#cs").innerHTML=CATS.map(c=>`<button class="ct" data-c="${c[0]}"><svg><use href="#k-${c[0]}"/></svg><br><span>${esc(c[1])}</span></button>`).join("");
+$("#pills").innerHTML=[["all","Semua"],["nego","Bisa Nego"],["u100","Under Rp100rb"],["c95","Kondisi 9.5/10"]].map(x=>`<button class="pill" data-k="${x[0]}">${esc(x[1])}</button>`).join("");
 $("#pills").onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(k=="all")Object.assign(st,{nego:0,u100:0,c95:0,cat:"semua",loc:-1});else st[k]=st[k]?0:1;render()};
 dd($("#loc"),[[-1,"Semua titik kampus"],...SP.slice(0,4).map((s,i)=>[i,s.n])],-1,v=>{st.loc=+v;render()});
 dd($("#sort"),[["new","Terbaru"],["lo","Harga terendah"],["hi","Harga tertinggi"]],"new",v=>{st.sort=v;render()});
@@ -346,15 +332,15 @@ $("#grid").onclick=e=>{if(e.target.dataset.reset!==undefined){Object.assign(st,{
 /* ===== Favorit ===== */
 function fav(id,btn){const on=F.includes(id);F=on?F.filter(x=>x!=id):[...F,id];save();if(btn){btn.classList.toggle("on",!on);btn.classList.add("pop");setTimeout(()=>btn.classList.remove("pop"),250)}toast(on?"Dihapus dari favorit":"Disimpan ke favorit");badge();drawer()}
 function badge(){$("#fc").textContent=F.length||""}
-function drawer(){$("#dl").innerHTML=F.length?F.map(id=>{const p=by(id);return`<div class="wi" style="--c:${p.bg}"><span class="th"><svg><use href="#k-${p.cat}"/></svg></span><div><b>${p.t}</b><span class="price" style="font-size:16px">${rp(p.p)}</span><div class="a"><button data-v="${id}">Lihat detail</button><button data-d="${id}">Hapus</button></div></div></div>`}).join(""):`<p style="color:var(--tx2);padding:20px">Belum ada favorit. Tekan ikon hati pada barang yang kamu taksir.</p>`;
+function drawer(){$("#dl").innerHTML=F.length?F.map(id=>{const p=by(id);return`<div class="wi" style="--c:${p.bg}"><span class="th"><svg><use href="#k-${p.cat}"/></svg></span><div><b>${esc(p.t)}</b><span class="price" style="font-size:16px">${rp(p.p)}</span><div class="a"><button data-v="${id}">Lihat detail</button><button data-d="${id}">Hapus</button></div></div></div>`}).join(""):`<p style="color:var(--tx2);padding:20px">Belum ada favorit. Tekan ikon hati pada barang yang kamu taksir.</p>`;
 $("#tot").textContent=rp(F.reduce((s,i)=>s+by(i).p,0))}
 const dr=o=>{$("#dr").inert=!o;$("#dr").classList.toggle("on",o);$("#ov").classList.toggle("on",o)};
 $("#favb").onclick=()=>dr(true);$("#dx").onclick=$("#ov").onclick=()=>dr(false);
 $("#dl").onclick=e=>{const v=e.target.dataset.v,d=e.target.dataset.d;if(v){dr(false);openQV(+v)}if(d){F=F.filter(x=>x!=d);save();badge();drawer();render()}};
 /* ===== Quick view + tawar ===== */
 function openQV(id){const p=by(id),q=$("#qv");document.body.appendChild($("#toast"));
-q.innerHTML=`<button class="x" id="qx" aria-label="Tutup"><svg class="ic"><use href="#i-x"/></svg></button><div class="qg">${ph(p,p.nego)}<div class="qb"><h2 style="font-size:26px">${p.t}</h2><div class="price" style="font-size:30px;margin:0">${rp(p.p)}</div><div class="tags"><span>Kondisi ${p.c}/10</span><span>${p.c>=9.5?"No minus":"Minus tipis"}</span><span>Diposting ${p.ago} lalu</span></div>
-<div class="sel"><i>${p.s[0].toUpperCase()}</i><div><b>@${p.s}</b> ${ck}<br><small style="color:var(--tx2)">Mahasiswa PCR · terverifikasi</small></div></div>
+q.innerHTML=`<button class="x" id="qx" aria-label="Tutup"><svg class="ic"><use href="#i-x"/></svg></button><div class="qg">${ph(p,p.nego)}<div class="qb"><h2 style="font-size:26px">${esc(p.t)}</h2><div class="price" style="font-size:30px;margin:0">${rp(p.p)}</div><div class="tags"><span>Kondisi ${p.c}/10</span><span>${p.c>=9.5?"No minus":"Minus tipis"}</span><span>Diposting ${p.ago} lalu</span></div>
+<div class="sel"><i>${p.s[0].toUpperCase()}</i><div><b>@${esc(p.s)}</b> ${ck}<br><small style="color:var(--tx2)">Mahasiswa PCR · terverifikasi</small></div></div>
 <div style="font-size:13px;color:var(--tx2);display:grid;gap:4px">Titik temu COD<div id="ql"></div></div>
 <div class="tw"><b style="font-size:14px">${p.nego?"Simulasi tawar harga":"Harga pas, tidak bisa nego"}</b>${p.nego?`<div class="r"><button class="pill" data-d="10">−10%</button><button class="pill" data-d="20">−20%</button><input id="qo" type="number" inputmode="numeric" placeholder="Nominal tawaran"></div><output id="qr">Pilih atau ketik tawaranmu.</output>`:""}</div>
 <div class="ba"><button class="btn o" id="qc">Kirim Tawaran via Chat</button><button class="btn" id="qbuy">Beli COD</button></div></div></div>`;
@@ -365,8 +351,8 @@ $("#qc").onclick=()=>{toast(o&&+o.value?"Tawaran "+rp(+o.value)+" terkirim ke @"
 $("#qbuy").onclick=()=>{q.close();toast("COD di "+SP[$("#ql").val].n+" diajukan")}}
 $("#qv").onclick=e=>{if(e.target.id=="qv")e.target.close()};
 /* ===== Hero deck ===== */
-let ord=[0,1,9];
-function deck(){const d=$("#deck");d.innerHTML=ord.map((id,k)=>{const p=by(id);return`<div class="dc ${k?"":"f"}" data-k="${k}" tabindex="0" role="button" aria-label="${p.t}" style="--c:${p.bg}">${ph(p,p.nego)}<div class="in"><div><b>${p.t}</b><small>${SP[p.loc].n} · @${p.s}</small></div><span class="pt">${rp(p.p)}</span></div></div>`}).join("");pos()}
+let ord=P.slice(0,3).map(p=>p.id);
+function deck(){const d=$("#deck");d.innerHTML=ord.map((id,k)=>{const p=by(id);return`<div class="dc ${k?"":"f"}" data-k="${k}" tabindex="0" role="button" aria-label="${esc(p.t)}" style="--c:${p.bg}">${ph(p,p.nego)}<div class="in"><div><b>${esc(p.t)}</b><small>${esc(SP[p.loc].n)} · @${esc(p.s)}</small></div><span class="pt">${rp(p.p)}</span></div></div>`}).join("");pos()}
 function pos(mx=0,my=0){const dk=$("#deck"),S=Math.min(40,(dk.clientWidth||360)*.07),f=dk.querySelector(".dc");if(f)dk.style.height=(f.offsetHeight+60)+"px";document.querySelectorAll(".dc").forEach(c=>{const k=+c.dataset.k;c.style.zIndex=3-k;c.style.transform=`translate(${k*S+mx*6}px,${k*-S/2}px) rotate(${k*4-2+(k?0:mx*2)}deg) rotateX(${my*-5}deg) rotateY(${k?0:mx*7}deg) scale(${1-k*.05})`})}
 $("#deck").onclick=e=>{const c=e.target.closest(".dc");if(!c)return;const k=+c.dataset.k;if(k==0)return openQV(ord[0]);ord=[ord[k],...ord.filter((_,i)=>i!=k)];deck()};
 $("#deck").onmousemove=e=>{const r=e.currentTarget.getBoundingClientRect();pos((e.clientX-r.left)/r.width-.5,(e.clientY-r.top)/r.height-.5)};
@@ -374,9 +360,9 @@ $("#deck").onmouseleave=()=>pos();addEventListener("resize",()=>pos());
 $("#deck").onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();e.target.click()}};
 /* ===== Spot explorer ===== */
 let sa=0;
-$("#sl").innerHTML=SP.map((s,i)=>`<button class="sr" data-i="${i}"><em>${i+1}</em><span><b>${s.n}</b><small>${s.r.split(",")[0]}</small></span></button>`).join("");
+$("#sl").innerHTML=SP.map((s,i)=>`<button class="sr" data-i="${i}"><em>${i+1}</em><span><b>${esc(s.n)}</b><small>${esc(s.r.split(",")[0])}</small></span></button>`).join("");
 function spot(){document.querySelectorAll(".sr").forEach(b=>b.classList.toggle("on",+b.dataset.i==sa));const s=SP[sa],n=P.filter(p=>p.loc==sa).length;
-$("#sp2").innerHTML=`<h3>${s.n}</h3><div class="n">${n}<small style="font:500 14px 'Poppins';color:var(--tx2)"> barang tersedia di sini</small></div><p>Jam ramai: ${s.r}</p><ul><li><svg class="ic"><use href="#i-v"/></svg>${s.t}</li></ul>${sa<4?`<button class="btn" id="sg">Lihat barang di titik ini</button>`:`<button class="btn o" id="sg">Lihat semua barang</button>`}`;
+$("#sp2").innerHTML=`<h3>${esc(s.n)}</h3><div class="n">${n}<small style="font:500 14px 'Poppins';color:var(--tx2)"> barang tersedia di sini</small></div><p>${esc(s.r)}</p><ul><li><svg class="ic"><use href="#i-v"/></svg>${esc(s.t)}</li></ul>${sa<4?`<button class="btn" id="sg">Lihat barang di titik ini</button>`:`<button class="btn o" id="sg">Lihat semua barang</button>`}`;
 $("#sg").onclick=()=>{st.loc=sa<4?sa:-1;render();$("#etalase").scrollIntoView()}}
 $("#sl").onclick=e=>{const b=e.target.closest(".sr");if(b){sa=+b.dataset.i;spot()}};$("#sl").onmouseover=e=>{const b=e.target.closest(".sr");if(b&&+b.dataset.i!=sa){sa=+b.dataset.i;spot()}};
 /* ===== Kategori: drag, panah ===== */
@@ -389,9 +375,9 @@ $("#al").onclick=()=>cs.scrollBy({left:-320,behavior:"smooth"});$("#ar").onclick
 /* ===== Search + autocomplete ===== */
 const q=$("#q"),sg=$("#sug");let H=[];try{H=JSON.parse(localStorage.getItem("reloo_h")||"[]")}catch(e){}
 function sug(){const v=q.value.trim().toLowerCase();
-if(!v){sg.innerHTML=H.length?`<small>Pencarian terakhir</small>`+H.map(h=>`<button data-h="${h}"><svg class="ic" style="color:var(--tx2)"><use href="#i-s"/></svg>${h}</button>`).join(""):"";sg.classList.toggle("on",!!H.length);return}
+if(!v){sg.innerHTML=H.length?`<small>Pencarian terakhir</small>`+H.map(h=>`<button data-h="${esc(h)}"><svg class="ic" style="color:var(--tx2)"><use href="#i-s"/></svg>${esc(h)}</button>`).join(""):"";sg.classList.toggle("on",!!H.length);return}
 const r=P.filter(p=>p.t.toLowerCase().includes(v)).slice(0,5);
-sg.innerHTML=r.length?r.map(p=>`<button data-s="${p.id}"><span class="th" style="--c:${p.bg}"><svg><use href="#k-${p.cat}"/></svg></span><div>${p.t.replace(new RegExp("("+v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig"),"<mark>$1</mark>")}<span>${p.cat} · ${rp(p.p)}</span></div></button>`).join(""):`<small>Tidak ada hasil untuk "${v}"</small>`;sg.classList.add("on")}
+sg.innerHTML=r.length?r.map(p=>`<button data-s="${p.id}"><span class="th" style="--c:${p.bg}"><svg><use href="#k-${p.cat}"/></svg></span><div>${highlight(p.t,v)}<span>${p.cat} · ${rp(p.p)}</span></div></button>`).join(""):`<small>Tidak ada hasil untuk "${esc(v)}"</small>`;sg.classList.add("on")}
 q.oninput=()=>{sug();st.q=q.value.trim().toLowerCase();render()};q.onfocus=sug;
 q.onkeydown=e=>{if(e.key=="ArrowDown"){const b=sg.querySelector("button");if(b){e.preventDefault();b.focus()}}if(e.key=="Enter"&&q.value.trim()){H=[q.value.trim(),...H.filter(h=>h!=q.value.trim())].slice(0,4);try{localStorage.setItem("reloo_h",JSON.stringify(H))}catch(x){}sg.classList.remove("on");$("#etalase").scrollIntoView()}if(e.key=="Escape")sg.classList.remove("on")};
 sg.onkeydown=e=>{const bs=[...sg.querySelectorAll("button")],i=bs.indexOf(document.activeElement);if(e.key=="ArrowDown"){e.preventDefault();bs[Math.min(i+1,bs.length-1)]?.focus()}if(e.key=="ArrowUp"){e.preventDefault();i<=0?q.focus():bs[i-1].focus()}if(e.key=="Escape"){sg.classList.remove("on");q.focus()}};
@@ -402,21 +388,21 @@ const ks={cat:"semua",loc:-1,nego:0,c:0,min:0,max:0,sort:"new"};
 const KP=[["Semua",0,0],["< Rp100rb",0,100000],["Rp100–250rb",100000,250000],["> Rp250rb",250000,0]];
 function klist(){let a=P.filter(p=>(ks.cat=="semua"||p.cat==ks.cat)&&(ks.loc<0||p.loc==ks.loc)&&(!ks.nego||p.nego)&&p.c>=ks.c&&(!ks.min||p.p>=ks.min)&&(!ks.max||p.p<=ks.max)&&(!st.q||p.t.toLowerCase().includes(st.q)));
 if(ks.sort=="lo")a.sort((x,y)=>x.p-y.p);if(ks.sort=="hi")a.sort((x,y)=>y.p-x.p);if(ks.sort=="c")a.sort((x,y)=>y.c-x.c||x.id-y.id);return a}
-$("#kside").innerHTML=`<div><h4>Kategori</h4>${CATS.map(c=>`<button class="kopt" data-kc="${c[0]}"><span>${c[1]}</span><small>${c[0]=="semua"?P.length:P.filter(p=>p.cat==c[0]).length}</small></button>`).join("")}</div>
+$("#kside").innerHTML=`<div><h4>Kategori</h4>${CATS.map(c=>`<button class="kopt" data-kc="${c[0]}"><span>${esc(c[1])}</span><small>${c[0]=="semua"?P.length:P.filter(p=>p.cat==c[0]).length}</small></button>`).join("")}</div>
 <div><h4>Rentang harga</h4><div class="kp"><input id="kmin" type="number" inputmode="numeric" min="0" placeholder="Min" aria-label="Harga minimum"><span>–</span><input id="kmax" type="number" inputmode="numeric" min="0" placeholder="Maks" aria-label="Harga maksimum"></div><div class="kpr">${KP.map((x,i)=>`<button class="pill" data-kp="${i}">${x[0]}</button>`).join("")}</div></div>
-<div><h4>Kondisi</h4>${[["Semua",0],["9/10 ke atas",9],["9.5/10 (mulus)",9.5]].map(x=>`<button class="kopt" data-kk="${x[1]}"><span>${x[0]}</span></button>`).join("")}</div>
-<div><h4>Titik COD</h4><button class="kopt" data-kl="-1"><span>Semua titik</span></button>${SP.slice(0,4).map((x,i)=>`<button class="kopt" data-kl="${i}"><span>${x.n}</span><small>${P.filter(p=>p.loc==i).length}</small></button>`).join("")}</div>
+<div><h4>Kondisi</h4>${[["Semua",0],["9/10 ke atas",9],["9.5/10 (mulus)",9.5]].map(x=>`<button class="kopt" data-kk="${esc(x[1])}"><span>${x[0]}</span></button>`).join("")}</div>
+<div><h4>Titik COD</h4><button class="kopt" data-kl="-1"><span>Semua titik</span></button>${SP.slice(0,4).map((x,i)=>`<button class="kopt" data-kl="${i}"><span>${esc(x.n)}</span><small>${P.filter(p=>p.loc==i).length}</small></button>`).join("")}</div>
 <div><button class="kopt" data-kn="1"><span>Hanya yang bisa nego</span>${ck}</button></div>
 <button class="btn o" id="kreset" style="width:100%;justify-content:center">Reset filter</button>`;
 dd($("#ksort"),[["new","Terbaru"],["lo","Harga terendah"],["hi","Harga tertinggi"],["c","Kondisi terbaik"]],"new",v=>{ks.sort=v;renderK()});
 function kreset(){Object.assign(ks,{cat:"semua",loc:-1,nego:0,c:0,min:0,max:0});st.q="";$("#q").value="";$("#kmin").value="";$("#kmax").value=""}
 function renderK(){if($("#kat").hidden)return;const a=klist();$("#kcnt").textContent=a.length+" barang";
-$("#kgrid").innerHTML=a.length?a.map((p,i)=>`<article class="card" data-id="${p.id}" style="animation-delay:${i*30}ms"><div class="pw">${ph(p,p.nego)}<button class="fh ${F.includes(p.id)?"on":""}" data-f="${p.id}" aria-label="Simpan ke favorit"><svg class="ic"><use href="#i-h"/></svg></button><button class="qk" data-o="${p.id}">Intip &amp; Tawar</button></div><div class="bd"><h3>${p.t}</h3><div class="price">${rp(p.p)}</div><div class="meta"><i>${p.c}/10</i> · ${SP[p.loc].n.replace(" PCR","")} · @${p.s}</div></div></article>`).join(""):`<div class="empty"><b>Belum ada barang yang cocok.</b><br>Longgarkan filter atau coba kata kunci lain.<br><button class="pill" data-reset style="margin-top:12px">Reset filter</button></div>`;
+$("#kgrid").innerHTML=a.length?a.map((p,i)=>`<article class="card" data-id="${p.id}" style="animation-delay:${i*30}ms"><div class="pw">${ph(p,p.nego)}<button class="fh ${F.includes(p.id)?"on":""}" data-f="${p.id}" aria-label="Simpan ke favorit"><svg class="ic"><use href="#i-h"/></svg></button><button class="qk" data-o="${p.id}">Intip &amp; Tawar</button></div><div class="bd"><h3>${esc(p.t)}</h3><div class="price">${rp(p.p)}</div><div class="meta"><i>${p.c}/10</i> · ${esc(SP[p.loc].n.replace(" PCR",""))} · @${esc(p.s)}</div></div></article>`).join(""):`<div class="empty"><b>Belum ada barang yang cocok.</b><br>Longgarkan filter atau coba kata kunci lain.<br><button class="pill" data-reset style="margin-top:12px">Reset filter</button></div>`;
 const on=(q,fn)=>$("#kside").querySelectorAll(q).forEach(b=>b.classList.toggle("on",fn(b)));
 on("[data-kc]",b=>b.dataset.kc==ks.cat);on("[data-kk]",b=>+b.dataset.kk==ks.c);on("[data-kl]",b=>+b.dataset.kl==ks.loc);on("[data-kn]",()=>!!ks.nego);on("[data-kp]",b=>{const x=KP[b.dataset.kp];return x[1]==ks.min&&x[2]==ks.max});
 $("#ksort").set(ks.sort);
 const ch=[];if(ks.cat!="semua")ch.push(["cat","Kategori: "+CATS.find(c=>c[0]==ks.cat)[1]]);if(st.q)ch.push(["q","Cari: "+st.q.replace(/</g,"&lt;")]);if(ks.loc>=0)ch.push(["loc",SP[ks.loc].n]);if(ks.nego)ch.push(["nego","Bisa nego"]);if(ks.c)ch.push(["c","Kondisi "+ks.c+"/10 ke atas"]);if(ks.min||ks.max)ch.push(["pr",(ks.min?rp(ks.min):"Rp0")+" – "+(ks.max?rp(ks.max):"tanpa batas")]);
-$("#kchips").innerHTML=ch.map(c=>`<button class="kchip" data-x="${c[0]}" aria-label="Hapus filter">${c[1]}<svg class="ic"><use href="#i-x"/></svg></button>`).join("")}
+$("#kchips").innerHTML=ch.map(c=>`<button class="kchip" data-x="${c[0]}" aria-label="Hapus filter">${esc(c[1])}<svg class="ic"><use href="#i-x"/></svg></button>`).join("")}
 $("#kside").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
 if(d.kc)ks.cat=d.kc;if(d.kk!==undefined)ks.c=+d.kk;if(d.kl!==undefined)ks.loc=+d.kl;if(d.kn)ks.nego=ks.nego?0:1;
 if(d.kp!==undefined){ks.min=KP[d.kp][1];ks.max=KP[d.kp][2];$("#kmin").value=ks.min||"";$("#kmax").value=ks.max||""}
@@ -433,9 +419,8 @@ if(k){renderK();scrollTo({top:0,behavior:"instant"})}else{pos();const id=locatio
 addEventListener("hashchange",route);
 /* ===== Progress ===== */
 const pg=$("#prog");addEventListener("scroll",()=>{pg.style.transform=`scaleX(${scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)})`},{passive:true});
-$("#live").textContent=P.length*3+6;
-const AC=["Kalkulator Casio fx-991EX dibooking di Lobby Gedung Utama · 2 mnt lalu","@vira.si24 baru memposting Cardigan Rajut · 9 mnt lalu","Sepatu Vans Old Skool COD di Gerbang Utama · 25 mnt lalu","@yoga.ti22 menurunkan harga Gitar Yamaha · 1 jam lalu"];let ai=0;
-const act=()=>{const a=$("#act");a.style.opacity=0;setTimeout(()=>{a.innerHTML="<i></i>"+AC[ai++%AC.length];a.style.opacity=1},400)};act();setInterval(act,5200);
+$("#live").textContent=P.length;
+const act=()=>{$("#act").innerHTML="<i></i>"+P.length+" barang preloved tersedia di Kampus PCR"};act();
 const thI=()=>$("#th use").setAttribute("href",document.documentElement.dataset.theme=="dark"?"#i-su":"#i-mo");
 try{const t=localStorage.getItem("reloo_t");if(t=="light"||t=="dark")document.documentElement.dataset.theme=t}catch(e){}
 $("#th").onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme=="dark"?"light":"dark";try{localStorage.setItem("reloo_t",d.dataset.theme)}catch(e){}thI()};thI();

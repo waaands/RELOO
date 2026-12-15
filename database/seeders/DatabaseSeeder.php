@@ -18,5 +18,9 @@ class DatabaseSeeder extends Seeder
             MarketplaceReferenceSeeder::class,
             AdminSeeder::class,
         ]);
+
+        if (app()->environment('local')) {
+            $this->call(MarketplaceDemoSeeder::class);
+        }
     }
 }

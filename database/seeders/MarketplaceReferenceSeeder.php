@@ -20,6 +20,14 @@ class MarketplaceReferenceSeeder extends Seeder
             ['name' => 'Kos dan Rumah Tangga', 'slug' => 'kos-dan-rumah-tangga'],
             ['name' => 'Hobi dan Olahraga', 'slug' => 'hobi-dan-olahraga'],
             ['name' => 'Lainnya', 'slug' => 'lainnya'],
+            ['name' => 'Pria', 'slug' => 'pria'],
+            ['name' => 'Wanita', 'slug' => 'wanita'],
+            ['name' => 'Sepatu', 'slug' => 'sepatu'],
+            ['name' => 'Tas', 'slug' => 'tas'],
+            ['name' => 'Hobi', 'slug' => 'hobi'],
+            ['name' => 'Buku', 'slug' => 'buku'],
+            ['name' => 'Rumah Tangga', 'slug' => 'rt'],
+            ['name' => 'Branded', 'slug' => 'branded'],
         ];
 
         foreach ($categories as $sortOrder => $category) {
@@ -31,11 +39,11 @@ class MarketplaceReferenceSeeder extends Seeder
         }
 
         $meetingPoints = [
-            ['name' => 'Gerbang Utama PCR', 'location_detail' => 'Area gerbang utama kampus PCR.'],
-            ['name' => 'Lobby Gedung Utama PCR', 'location_detail' => 'Lobby gedung utama kampus PCR.'],
-            ['name' => 'Area Kantin PCR', 'location_detail' => 'Area kantin kampus PCR.'],
-            ['name' => 'Perpustakaan PCR', 'location_detail' => 'Area depan perpustakaan kampus PCR.'],
-            ['name' => 'Lainnya', 'location_detail' => 'Lokasi disepakati pembeli dan penjual melalui Chat.'],
+            ['name' => 'Gerbang Utama PCR', 'description' => 'Area terbuka dengan petugas keamanan.', 'location_detail' => 'Area gerbang utama kampus PCR.'],
+            ['name' => 'Lobby Gedung Utama PCR', 'description' => 'Cocok untuk memeriksa barang elektronik.', 'location_detail' => 'Lobby gedung utama kampus PCR.'],
+            ['name' => 'Area Kantin PCR', 'description' => 'Area ramai di sekitar jam makan.', 'location_detail' => 'Area kantin kampus PCR.'],
+            ['name' => 'Perpustakaan PCR', 'description' => 'Area tenang untuk bertemu.', 'location_detail' => 'Area depan perpustakaan kampus PCR.'],
+            ['name' => 'Lainnya', 'description' => 'Sepakati tempat melalui chat.', 'location_detail' => 'Lokasi disepakati pembeli dan penjual melalui Chat.'],
         ];
 
         foreach ($meetingPoints as $sortOrder => $meetingPoint) {
