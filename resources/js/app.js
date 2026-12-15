@@ -560,14 +560,688 @@ function initializeFilterSkeleton() {
     });
 }
 
+/**
+ * Minimalist Toast Notification Helper (#198754 / #2D6A4F).
+ */
+function showRelooToast(message) {
+    const stack = document.querySelector('[data-reloo-toast-stack]');
+    if (!stack || !message) return;
+
+    const toast = document.createElement('div');
+    toast.className = 'reloo-toast';
+    toast.setAttribute('role', 'status');
+    toast.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#198754" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m5 12 4 4L19 6"/>
+        </svg>
+        <span></span>
+    `;
+    toast.querySelector('span').textContent = message;
+    stack.append(toast);
+
+    window.setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'opacity 180ms ease, transform 180ms ease';
+        window.setTimeout(() => toast.remove(), 200);
+    }, 2800);
+}
+
+/**
+ * Hero Banner Carousel (5s auto-progress bar + pause on hover).
+ */
+function initializeHeroCarousel() {
+    const carousel = document.querySelector('[data-reloo-hero-carousel]');
+    if (!carousel) return;
+
+    const track = carousel.querySelector('[data-reloo-hero-track]');
+    const dots = Array.from(carousel.querySelectorAll('[data-hero-dot]'));
+    const prev = carousel.querySelector('[data-hero-prev]');
+    const next = carousel.querySelector('[data-hero-next]');
+    const progressBar = carousel.querySelector('[data-hero-progress]');
+    if (!track || dots.length === 0) return;
+
+    const DURATION = 5000;
+    let current = 0;
+    const total = dots.length;
+    let rafId = null;
+    let startTime = performance.now();
+    let elapsedBeforePause = 0;
+    let paused = false;
+
+    const goTo = (index) => {
+        current = (index + total) % total;
+        track.style.transform = `translateX(-${current * 100}%)`;
+        dots.forEach((dot, idx) => dot.classList.toggle('is-active', idx === current));
+        elapsedBeforePause = 0;
+        startTime = performance.now();
+        if (progressBar) progressBar.style.width = '0%';
+    };
+
+    const tick = (now) => {
+        if (!paused) {
+            const elapsed = elapsedBeforePause + (now - startTime);
+            const pct = Math.min(100, (elapsed / DURATION) * 100);
+            if (progressBar) progressBar.style.width = `${pct}%`;
+            if (elapsed >= DURATION) {
+                goTo(current + 1);
+            }
+        }
+        rafId = window.requestAnimationFrame(tick);
+    };
+
+    prev?.addEventListener('click', () => goTo(current - 1));
+    next?.addEventListener('click', () => goTo(current + 1));
+    dots.forEach((dot) => {
+        dot.addEventListener('click', () => goTo(Number(dot.dataset.heroDot) || 0));
+    });
+
+    const pause = () => {
+        if (paused) return;
+        paused = true;
+        elapsedBeforePause += performance.now() - startTime;
+    };
+    const resume = () => {
+        if (!paused) return;
+        paused = false;
+        startTime = performance.now();
+    };
+
+    carousel.addEventListener('mouseenter', pause);
+    carousel.addEventListener('mouseleave', resume);
+    carousel.addEventListener('focusin', pause);
+    carousel.addEventListener('focusout', resume);
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        rafId = window.requestAnimationFrame(tick);
+    }
+    window.addEventListener('pagehide', () => {
+        if (rafId !== null) window.cancelAnimationFrame(rafId);
+    }, { once: true });
+}
+
+/**
+ * Horizontal "Jelajahi RELOO" Category Carousel (drag-to-scroll + edge fades + arrows).
+ */
+function initializeCategoryCarousel() {
+    const wrap = document.querySelector('[data-reloo-cat-carousel]');
+    if (!wrap) return;
+
+    const track = wrap.querySelector('[data-cat-track]');
+    const prev = wrap.querySelector('[data-cat-prev]');
+    const next = wrap.querySelector('[data-cat-next]');
+    if (!track) return;
+
+    const syncFades = () => {
+        const maxScroll = track.scrollWidth - track.clientWidth;
+        wrap.classList.toggle('is-can-scroll-left', track.scrollLeft > 8);
+        wrap.classList.toggle('is-can-scroll-right', maxScroll > 8 && track.scrollLeft < maxScroll - 8);
+    };
+
+    const scrollStep = () => Math.max(240, track.clientWidth * 0.72);
+    prev?.addEventListener('click', () => track.scrollBy({ left: -scrollStep(), behavior: 'smooth' }));
+    next?.addEventListener('click', () => track.scrollBy({ left: scrollStep(), behavior: 'smooth' }));
+    track.addEventListener('scroll', syncFades, { passive: true });
+    window.addEventListener('resize', syncFades, { passive: true });
+    syncFades();
+
+    // Drag-to-scroll with mouse
+    let isDown = false;
+    let startX = 0;
+    let scrollLeft = 0;
+    let dragged = false;
+
+    track.addEventListener('mousedown', (e) => {
+        isDown = true;
+        dragged = false;
+        startX = e.pageX - track.offsetLeft;
+        scrollLeft = track.scrollLeft;
+        track.classList.add('is-dragging');
+    });
+
+    window.addEventListener('mouseup', () => {
+        if (!isDown) return;
+        isDown = false;
+        track.classList.remove('is-dragging');
+    });
+
+    track.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        const x = e.pageX - track.offsetLeft;
+        const walk = x - startX;
+        if (Math.abs(walk) > 4) dragged = true;
+        track.scrollLeft = scrollLeft - walk;
+    });
+
+    track.addEventListener('click', (e) => {
+        if (dragged) {
+            e.preventDefault();
+            e.stopPropagation();
+            dragged = false;
+        }
+    }, true);
+}
+
+/**
+ * Live Search Autocomplete & 5-item localStorage Search History.
+ */
+function initializeLiveSearch() {
+    const wrap = document.querySelector('[data-reloo-search-wrap]');
+    if (!wrap) return;
+
+    const form = wrap.querySelector('[data-reloo-search-form]');
+    const input = wrap.querySelector('[data-reloo-search-input]');
+    const dropdown = wrap.querySelector('[data-reloo-search-dropdown]');
+    if (!form || !input || !dropdown) return;
+
+    const HISTORY_KEY = 'reloo_search_history';
+    const POPULAR_CATS = ['Jaket Vintage', 'Sneakers', 'Outerwear', 'Tas Kuliah', 'Kemeja Flanel'];
+
+    const readHistory = () => {
+        try {
+            const parsed = JSON.parse(window.localStorage.getItem(HISTORY_KEY) || '[]');
+            return Array.isArray(parsed) ? parsed.slice(0, 5) : [];
+        } catch {
+            return [];
+        }
+    };
+
+    const saveHistory = (term) => {
+        const clean = term.trim();
+        if (!clean) return;
+        const next = [clean, ...readHistory().filter((item) => item.toLowerCase() !== clean.toLowerCase())].slice(0, 5);
+        try {
+            window.localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+        } catch {
+            // ignore
+        }
+    };
+
+    const getCardsData = () => {
+        return Array.from(document.querySelectorAll('[data-product-card]')).map((el) => {
+            try {
+                return JSON.parse(el.dataset.productJson || '{}');
+            } catch {
+                return null;
+            }
+        }).filter(Boolean);
+    };
+
+    const escapeHtml = (str) => str.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+    const highlightMatch = (text, query) => {
+        const safeText = escapeHtml(text);
+        if (!query) return safeText;
+        const escapedQ = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return safeText.replace(new RegExp(`(${escapedQ})`, 'gi'), '<mark>$1</mark>');
+    };
+
+    const renderDropdown = () => {
+        const query = input.value.trim();
+        dropdown.replaceChildren();
+
+        if (!query) {
+            const history = readHistory();
+            if (history.length > 0) {
+                const header = document.createElement('div');
+                header.className = 'reloo-search-sec-label';
+                header.innerHTML = '<span>Pencarian Terakhir</span><button type="button" class="btn btn-link btn-sm p-0 text-secondary text-decoration-none" style="font-size:.68rem;" data-clear-history>Hapus</button>';
+                dropdown.append(header);
+
+                const chips = document.createElement('div');
+                chips.className = 'reloo-search-history-chips mb-2';
+                history.forEach((term) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'reloo-history-chip';
+                    btn.textContent = term;
+                    btn.addEventListener('click', () => {
+                        input.value = term;
+                        form.submit();
+                    });
+                    chips.append(btn);
+                });
+                dropdown.append(chips);
+            }
+
+            const popHeader = document.createElement('div');
+            popHeader.className = 'reloo-search-sec-label';
+            popHeader.innerHTML = '<span>Populer di Kampus</span>';
+            dropdown.append(popHeader);
+
+            const popChips = document.createElement('div');
+            popChips.className = 'reloo-search-history-chips';
+            POPULAR_CATS.forEach((term) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'reloo-history-chip';
+                btn.textContent = term;
+                btn.addEventListener('click', () => {
+                    input.value = term;
+                    saveHistory(term);
+                    form.submit();
+                });
+                popChips.append(btn);
+            });
+            dropdown.append(popChips);
+            dropdown.hidden = false;
+            return;
+        }
+
+        const qLower = query.toLowerCase();
+        const products = getCardsData().filter((p) => (p.title || '').toLowerCase().includes(qLower) || (p.category || '').toLowerCase().includes(qLower)).slice(0, 5);
+        const cats = POPULAR_CATS.filter((c) => c.toLowerCase().includes(qLower));
+
+        if (cats.length > 0) {
+            const cLabel = document.createElement('div');
+            cLabel.className = 'reloo-search-sec-label';
+            cLabel.innerHTML = '<span>Saran Kategori</span>';
+            dropdown.append(cLabel);
+            cats.forEach((cat) => {
+                const a = document.createElement('a');
+                a.className = 'reloo-search-suggest-item';
+                a.href = `${form.action}?q=${encodeURIComponent(cat)}`;
+                a.innerHTML = `<span>${highlightMatch(cat, query)}</span><span class="small text-secondary">Kategori</span>`;
+                dropdown.append(a);
+            });
+        }
+
+        const pLabel = document.createElement('div');
+        pLabel.className = 'reloo-search-sec-label mt-1';
+        pLabel.innerHTML = '<span>Produk Cocok</span>';
+        dropdown.append(pLabel);
+
+        if (products.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'small text-secondary py-2 px-1';
+            empty.textContent = `Tekan Enter untuk mencari "${query}" di seluruh katalog.`;
+            dropdown.append(empty);
+        } else {
+            products.forEach((p) => {
+                const a = document.createElement('a');
+                a.className = 'reloo-search-suggest-item';
+                a.href = p.url;
+                a.innerHTML = `<span class="text-truncate">${highlightMatch(p.title, query)}</span><span class="fw-bold reloo-tabular" style="color:var(--reloo-green); white-space:nowrap;">${escapeHtml(p.priceFormatted)}</span>`;
+                dropdown.append(a);
+            });
+        }
+
+        dropdown.hidden = false;
+    };
+
+    input.addEventListener('focus', renderDropdown);
+    input.addEventListener('input', renderDropdown);
+    form.addEventListener('submit', () => saveHistory(input.value));
+
+    dropdown.addEventListener('click', (e) => {
+        if (e.target.closest('[data-clear-history]')) {
+            window.localStorage.removeItem(HISTORY_KEY);
+            renderDropdown();
+        }
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!wrap.contains(e.target)) dropdown.hidden = true;
+    });
+}
+
+/**
+ * Real-Time Multi-Filter & Auto-Sorting on Landing Page.
+ */
+function initializeLiveProductFilter() {
+    const grid = document.querySelector('[data-reloo-live-grid]');
+    if (!grid) return;
+
+    const cards = Array.from(grid.querySelectorAll('[data-product-card]'));
+    const countEl = document.querySelector('[data-reloo-result-count]');
+    const emptyEl = document.querySelector('[data-reloo-filter-empty]');
+    const catButtons = Array.from(document.querySelectorAll('[data-cat-filter]'));
+    const pillButtons = Array.from(document.querySelectorAll('[data-pill-filter]'));
+    const sortSelect = document.querySelector('[data-reloo-live-sort]');
+    const resetBtn = document.querySelector('[data-reloo-filter-reset]');
+
+    let activeCat = 'all';
+    let activePill = 'all';
+
+    const applyFilterAndSort = () => {
+        const sortBy = sortSelect?.value || 'latest';
+
+        const visibleCards = cards.filter((card) => {
+            const title = card.dataset.title || '';
+            const category = card.dataset.category || '';
+            const condition = card.dataset.condition || '';
+            const price = Number(card.dataset.price || 0);
+
+            if (activeCat !== 'all') {
+                const matchCat = category.includes(activeCat) || title.includes(activeCat);
+                if (!matchCat) return false;
+            }
+
+            if (activePill === 'like_new' && condition !== 'like_new') return false;
+            if (activePill === 'vintage' && condition !== 'vintage') return false;
+            if (activePill === 'under_150k' && price > 150000) return false;
+
+            return true;
+        });
+
+        visibleCards.sort((a, b) => {
+            const priceA = Number(a.dataset.price || 0);
+            const priceB = Number(b.dataset.price || 0);
+            const timeA = Number(a.dataset.created || 0);
+            const timeB = Number(b.dataset.created || 0);
+            if (sortBy === 'cheapest') return priceA - priceB;
+            if (sortBy === 'expensive') return priceB - priceA;
+            return timeB - timeA;
+        });
+
+        cards.forEach((card) => { card.hidden = true; });
+        visibleCards.forEach((card) => {
+            card.hidden = false;
+            grid.append(card);
+        });
+
+        if (countEl) countEl.textContent = `${visibleCards.length} barang aktif`;
+        if (emptyEl) emptyEl.hidden = visibleCards.length > 0;
+        grid.hidden = visibleCards.length === 0;
+    };
+
+    catButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            activeCat = btn.dataset.catFilter || 'all';
+            catButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+            applyFilterAndSort();
+        });
+    });
+
+    pillButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            activePill = btn.dataset.pillFilter || 'all';
+            pillButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+            applyFilterAndSort();
+        });
+    });
+
+    sortSelect?.addEventListener('change', applyFilterAndSort);
+
+    resetBtn?.addEventListener('click', () => {
+        activeCat = 'all';
+        activePill = 'all';
+        if (sortSelect) sortSelect.value = 'latest';
+        catButtons.forEach((b) => b.classList.toggle('is-active', b.dataset.catFilter === 'all'));
+        pillButtons.forEach((b) => b.classList.toggle('is-active', b.dataset.pillFilter === 'all'));
+        applyFilterAndSort();
+    });
+}
+
+/**
+ * Interactive Wishlist Heart buttons with localStorage persistence & Toast.
+ */
+function initializeWishlistToggle() {
+    const STORAGE_KEY = 'reloo_wishlist_ids';
+    const readIds = () => {
+        try {
+            const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || '[]');
+            return Array.isArray(parsed) ? parsed.map(String) : [];
+        } catch {
+            return [];
+        }
+    };
+    const writeIds = (ids) => {
+        try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+        } catch {
+            // ignore
+        }
+    };
+
+    const syncUI = (ids) => {
+        const badge = document.querySelector('[data-reloo-wishlist-count]');
+        if (badge) {
+            badge.textContent = ids.length > 99 ? '99+' : String(ids.length);
+            badge.hidden = ids.length === 0;
+        }
+
+        document.querySelectorAll('[data-wishlist-toggle]').forEach((btn) => {
+            const id = String(btn.dataset.productId || '');
+            const liked = ids.includes(id);
+            btn.classList.toggle('is-liked', liked);
+            btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+        });
+    };
+
+    let currentIds = readIds();
+    syncUI(currentIds);
+
+    document.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-wishlist-toggle]');
+        if (!btn) return;
+        event.preventDefault();
+        const id = String(btn.dataset.productId || '');
+        if (!id) return;
+
+        if (currentIds.includes(id)) {
+            currentIds = currentIds.filter((item) => item !== id);
+            showRelooToast('Dihapus dari wishlist');
+        } else {
+            currentIds = [...currentIds, id];
+            showRelooToast('Tersimpan ke wishlist');
+        }
+        writeIds(currentIds);
+        syncUI(currentIds);
+    });
+}
+
+/**
+ * Quick-View Slide-Over Drawer (Intip Cepat) + Auto-Persisted "Terakhir Dilihat".
+ */
+function initializeQuickViewAndRecent() {
+    const RECENT_KEY = 'reloo_recently_viewed';
+    const drawer = document.querySelector('[data-reloo-drawer]');
+    const backdrop = document.querySelector('[data-reloo-drawer-backdrop]');
+    const recentStrip = document.querySelector('[data-reloo-recent-strip]');
+    const recentTrack = document.querySelector('[data-reloo-recent-track]');
+    const recentClear = document.querySelector('[data-reloo-recent-clear]');
+
+    const readRecent = () => {
+        try {
+            const parsed = JSON.parse(window.localStorage.getItem(RECENT_KEY) || '[]');
+            return Array.isArray(parsed) ? parsed : [];
+        } catch {
+            return [];
+        }
+    };
+
+    const renderRecent = () => {
+        if (!recentStrip || !recentTrack) return;
+        const items = readRecent();
+        if (items.length === 0) {
+            recentStrip.hidden = true;
+            return;
+        }
+        recentTrack.replaceChildren();
+        items.forEach((item) => {
+            const a = document.createElement('a');
+            a.className = 'reloo-recent-item';
+            a.href = item.url;
+            const img = document.createElement('img');
+            img.src = item.thumb || '';
+            img.alt = item.title || '';
+            img.loading = 'lazy';
+            const copy = document.createElement('div');
+            copy.className = 'reloo-recent-copy';
+            const strong = document.createElement('strong');
+            strong.textContent = item.title;
+            const span = document.createElement('span');
+            span.className = 'reloo-tabular';
+            span.textContent = item.priceFormatted;
+            copy.append(strong, span);
+            a.append(img, copy);
+            recentTrack.append(a);
+        });
+        recentStrip.hidden = false;
+    };
+
+    const saveRecent = (product) => {
+        const entry = {
+            id: product.id,
+            title: product.title,
+            priceFormatted: product.priceFormatted,
+            url: product.url,
+            thumb: (product.images && product.images[0]) || '',
+        };
+        const next = [entry, ...readRecent().filter((i) => String(i.id) !== String(entry.id))].slice(0, 8);
+        try {
+            window.localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+        } catch {
+            // ignore
+        }
+        renderRecent();
+    };
+
+    recentClear?.addEventListener('click', () => {
+        window.localStorage.removeItem(RECENT_KEY);
+        renderRecent();
+        showRelooToast('Riwayat terakhir dilihat dihapus');
+    });
+
+    renderRecent();
+
+    if (!drawer || !backdrop) return;
+
+    const titleEl = drawer.querySelector('[data-drawer-title]');
+    const mainImg = drawer.querySelector('[data-drawer-main-img]');
+    const thumbsEl = drawer.querySelector('[data-drawer-thumbs]');
+    const conditionEl = drawer.querySelector('[data-drawer-condition]');
+    const timeEl = drawer.querySelector('[data-drawer-time]');
+    const priceEl = drawer.querySelector('[data-drawer-price]');
+    const sellerEl = drawer.querySelector('[data-drawer-seller]');
+    const descEl = drawer.querySelector('[data-drawer-desc]');
+    const fullLink = drawer.querySelector('[data-drawer-full-link]');
+    const copyBtn = drawer.querySelector('[data-drawer-copy-link]');
+    const offerForm = drawer.querySelector('[data-drawer-offer-form]');
+    const offerInput = drawer.querySelector('#relooDrawerOfferInput');
+    const offerChips = drawer.querySelector('[data-drawer-offer-chips]');
+
+    let activeProduct = null;
+
+    const closeDrawer = () => {
+        drawer.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+    };
+
+    const openDrawer = (product) => {
+        activeProduct = product;
+        saveRecent(product);
+
+        titleEl.textContent = product.title;
+        conditionEl.textContent = product.condition;
+        timeEl.textContent = product.postedAgo;
+        priceEl.textContent = product.priceFormatted;
+        sellerEl.textContent = `@${product.seller}`;
+        sellerEl.href = product.sellerUrl;
+        descEl.textContent = product.description;
+        fullLink.href = product.url;
+
+        const imgs = Array.isArray(product.images) && product.images.length > 0 ? product.images : [''];
+        mainImg.src = imgs[0];
+        mainImg.alt = product.title;
+
+        thumbsEl.replaceChildren();
+        if (imgs.length > 1) {
+            imgs.forEach((src, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `reloo-drawer-thumb${idx === 0 ? ' is-active' : ''}`;
+                btn.innerHTML = `<img src="${src}" alt="">`;
+                btn.addEventListener('click', () => {
+                    mainImg.src = src;
+                    thumbsEl.querySelectorAll('.reloo-drawer-thumb').forEach((t) => t.classList.remove('is-active'));
+                    btn.classList.add('is-active');
+                });
+                thumbsEl.append(btn);
+            });
+        }
+
+        // Quick offer chips (-10%, -15%)
+        offerChips.replaceChildren();
+        const basePrice = Number(product.price || 0);
+        if (basePrice > 20000) {
+            [0.9, 0.85].forEach((ratio) => {
+                const val = Math.round((basePrice * ratio) / 1000) * 1000;
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'reloo-history-chip reloo-tabular';
+                chip.textContent = `Rp ${val.toLocaleString('id-ID')}`;
+                chip.addEventListener('click', () => {
+                    if (offerInput) offerInput.value = String(val);
+                });
+                offerChips.append(chip);
+            });
+        }
+        if (offerInput) offerInput.value = '';
+
+        backdrop.classList.add('is-open');
+        drawer.classList.add('is-open');
+    };
+
+    document.addEventListener('click', (event) => {
+        const trigger = event.target.closest('[data-quickview-trigger]');
+        if (!trigger) return;
+        const card = trigger.closest('[data-product-card]');
+        if (!card) return;
+        try {
+            const payload = JSON.parse(card.dataset.productJson || '{}');
+            if (payload.id) openDrawer(payload);
+        } catch {
+            // ignore
+        }
+    });
+
+    backdrop.addEventListener('click', closeDrawer);
+    drawer.querySelector('[data-drawer-close]')?.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && drawer.classList.contains('is-open')) closeDrawer();
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+        if (!activeProduct?.url) return;
+        try {
+            await navigator.clipboard.writeText(activeProduct.url);
+            showRelooToast('Tautan produk disalin');
+        } catch {
+            showRelooToast('Tautan siap dibagikan');
+        }
+    });
+
+    offerForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = Number(offerInput?.value || 0);
+        if (!val || val < 1000) return;
+        showRelooToast(`Tawaran Rp ${val.toLocaleString('id-ID')} dicatat — lanjutkan di Chat`);
+        closeDrawer();
+    });
+}
+
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
         initializeNavbarEffects();
         initializeInteractiveTilt();
         initializeFilterSkeleton();
+        initializeHeroCarousel();
+        initializeCategoryCarousel();
+        initializeLiveSearch();
+        initializeLiveProductFilter();
+        initializeWishlistToggle();
+        initializeQuickViewAndRecent();
     }, { once: true });
 } else {
     initializeNavbarEffects();
     initializeInteractiveTilt();
     initializeFilterSkeleton();
+    initializeHeroCarousel();
+    initializeCategoryCarousel();
+    initializeLiveSearch();
+    initializeLiveProductFilter();
+    initializeWishlistToggle();
+    initializeQuickViewAndRecent();
 }

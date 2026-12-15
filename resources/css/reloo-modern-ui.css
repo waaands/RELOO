@@ -1,10 +1,7 @@
 /* ==========================================================================
-   RELOO Modern UI/UX System
-   Tokens: #F8FAFC canvas, #FFFFFF surface, #E2E8F0 border, #1F2937 primary text,
-           #64748B secondary text, #DC3545 danger, #FFC107 warning, #2563EB accent
+   RELOO Green UI/UX System — Principal Product Design & Text Hygiene
    ========================================================================== */
 
-/* 1. Base & Global Polish ------------------------------------------------- */
 html {
     scroll-behavior: smooth;
     scrollbar-gutter: stable;
@@ -25,106 +22,75 @@ body {
 }
 
 ::selection {
-    background: var(--color-primary-soft-strong);
-    color: var(--color-primary-dark);
+    background: var(--reloo-green-light);
+    color: var(--reloo-green-dark);
 }
 
 :focus-visible {
-    outline: 2px solid var(--color-primary) !important;
+    outline: 2px solid var(--reloo-green) !important;
     outline-offset: 2px;
 }
 
-/* 2. Motion & Entrance Animations ----------------------------------------- */
+/* 1. Motion Keyframes ----------------------------------------------------- */
 @keyframes relooFadeSlideUp {
-    from {
-        opacity: 0;
-        transform: translateY(12px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes relooHeartPop {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.3); }
+    65% { transform: scale(0.92); }
+    100% { transform: scale(1); }
 }
 
 @keyframes relooShimmer {
-    0% {
-        background-position: -200% 0;
-    }
-    100% {
-        background-position: 200% 0;
-    }
-}
-
-@keyframes relooFloatGentle {
-    0%, 100% {
-        transform: translateY(0px);
-    }
-    50% {
-        transform: translateY(-6px);
-    }
-}
-
-@keyframes relooBellWiggle {
-    0%, 100% { transform: rotate(0deg); }
-    20% { transform: rotate(-12deg); }
-    40% { transform: rotate(10deg); }
-    60% { transform: rotate(-6deg); }
-    80% { transform: rotate(4deg); }
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
 }
 
 .reloo-animate-in {
-    animation: relooFadeSlideUp var(--duration-slow) var(--ease-reloo) both;
+    animation: relooFadeSlideUp 380ms var(--ease-reloo) both;
 }
-
-.reloo-stagger-grid > * {
-    animation: relooFadeSlideUp 460ms var(--ease-reloo) both;
-}
-
-.reloo-stagger-grid > *:nth-child(1) { animation-delay: 20ms; }
-.reloo-stagger-grid > *:nth-child(2) { animation-delay: 60ms; }
-.reloo-stagger-grid > *:nth-child(3) { animation-delay: 100ms; }
-.reloo-stagger-grid > *:nth-child(4) { animation-delay: 140ms; }
-.reloo-stagger-grid > *:nth-child(5) { animation-delay: 180ms; }
-.reloo-stagger-grid > *:nth-child(6) { animation-delay: 220ms; }
-.reloo-stagger-grid > *:nth-child(7) { animation-delay: 260ms; }
-.reloo-stagger-grid > *:nth-child(8) { animation-delay: 300ms; }
-.reloo-stagger-grid > *:nth-child(n+9) { animation-delay: 340ms; }
 
 @media (prefers-reduced-motion: reduce) {
     .reloo-animate-in,
-    .reloo-stagger-grid > *,
-    .reloo-empty-state__visual {
-        animation: none !important;
-    }
     *, *::before, *::after {
+        animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
     }
 }
 
-/* 3. Buttons & Tactile Controls ------------------------------------------- */
+/* 2. Buttons, Anti-Wrap & Tactile Controls -------------------------------- */
 .btn,
 button,
 .reloo-filter-chip,
 .reloo-sell-button,
 .reloo-btn-primary,
 .reloo-btn-secondary,
-.reloo-btn-small,
-.reloo-btn-delete {
+.reloo-cat-item {
     transition:
-        background-color 200ms var(--ease-reloo),
-        border-color 200ms var(--ease-reloo),
-        color 200ms var(--ease-reloo),
-        box-shadow 200ms var(--ease-reloo),
-        transform 180ms var(--ease-reloo) !important;
+        background-color 180ms var(--ease-reloo),
+        border-color 180ms var(--ease-reloo),
+        color 180ms var(--ease-reloo),
+        transform 160ms var(--ease-reloo) !important;
+}
+
+.btn,
+.reloo-filter-chip,
+.reloo-sell-button,
+.product-card-price,
+.product-card-condition-badge,
+.product-card-sold-badge,
+.product-card-chat-cta,
+.product-card-quickview-btn {
+    white-space: nowrap !important;
+    flex-shrink: 0;
 }
 
 .btn:active:not(:disabled),
 .reloo-filter-chip:active,
-.reloo-sell-button:active,
-.reloo-btn-primary:active,
-.reloo-btn-secondary:active,
-.reloo-btn-small:active,
-.reloo-btn-delete:active {
+.reloo-sell-button:active {
     transform: scale(0.98) !important;
 }
 
@@ -139,61 +105,39 @@ button,
 }
 
 .btn-primary,
-.reloo-btn-primary {
-    background-color: var(--color-primary) !important;
-    border-color: var(--color-primary) !important;
+.reloo-btn-primary,
+.reloo-sell-button {
+    background-color: var(--reloo-green) !important;
+    border-color: var(--reloo-green) !important;
     color: #FFFFFF !important;
-    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2) !important;
 }
 
 .btn-primary:hover,
 .btn-primary:focus-visible,
 .reloo-btn-primary:hover,
-.reloo-btn-primary:focus-visible {
-    background-color: var(--color-primary-hover) !important;
-    border-color: var(--color-primary-hover) !important;
+.reloo-sell-button:hover {
+    background-color: var(--reloo-green-dark) !important;
+    border-color: var(--reloo-green-dark) !important;
     color: #FFFFFF !important;
-    box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.35) !important;
 }
 
 .btn-outline-primary {
-    color: var(--color-primary) !important;
-    border-color: var(--border-subtle) !important;
+    color: var(--reloo-green) !important;
+    border-color: var(--reloo-green-light) !important;
     background-color: var(--bg-surface) !important;
 }
 
 .btn-outline-primary:hover,
 .btn-outline-primary:focus-visible {
-    color: var(--color-primary-hover) !important;
-    border-color: var(--color-primary) !important;
-    background-color: var(--color-primary-soft) !important;
+    color: var(--reloo-green-dark) !important;
+    border-color: var(--reloo-green) !important;
+    background-color: var(--reloo-green-pale) !important;
 }
 
 .btn-danger {
     background-color: var(--color-danger) !important;
     border-color: var(--color-danger) !important;
     color: #FFFFFF !important;
-}
-
-.btn-danger:hover,
-.btn-danger:focus-visible {
-    background-color: var(--color-danger-hover) !important;
-    border-color: var(--color-danger-hover) !important;
-    box-shadow: 0 6px 16px -4px rgba(220, 53, 69, 0.32) !important;
-}
-
-.btn-outline-danger,
-.reloo-btn-delete {
-    color: var(--color-danger) !important;
-    border-color: var(--color-danger-border) !important;
-    background-color: var(--bg-surface) !important;
-}
-
-.btn-outline-danger:hover,
-.reloo-btn-delete:hover {
-    color: var(--color-danger) !important;
-    border-color: var(--color-danger) !important;
-    background-color: var(--color-danger-soft) !important;
 }
 
 .btn-warning {
@@ -203,625 +147,1163 @@ button,
     font-weight: 700;
 }
 
-.btn-warning:hover {
-    filter: brightness(0.96);
+/* Tabular Nums on all numeric values */
+.reloo-tabular,
+.product-card-price,
+.product-card-time,
+[data-reloo-result-count] {
+    font-variant-numeric: tabular-nums;
 }
 
-.form-control,
-.form-select {
-    border-radius: var(--reloo-radius-control) !important;
-    border: 1px solid var(--border-subtle) !important;
-    background-color: var(--bg-surface) !important;
-    color: var(--text-primary) !important;
-    transition: border-color 200ms var(--ease-reloo), box-shadow 200ms var(--ease-reloo);
-}
-
-.form-control:focus,
-.form-select:focus {
-    border-color: var(--color-primary) !important;
-    box-shadow: 0 0 0 3px var(--color-primary-ring) !important;
-}
-
-.form-control::placeholder {
-    color: var(--text-secondary);
-}
-
-/* 4. Sticky Glassmorphic Navbar & Dynamic Active Indicator ----------------- */
+/* 3. Sticky Navbar & Live Search Autocomplete ----------------------------- */
 .navbar-reloo {
-    min-height: var(--reloo-navbar-height);
-    background: rgba(255, 255, 255, 0.86) !important;
-    backdrop-filter: blur(12px) saturate(160%) !important;
-    -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
+    min-height: 4.25rem;
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
     border-bottom: 1px solid var(--border-subtle) !important;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03) !important;
-    transition: background-color 220ms var(--ease-reloo), box-shadow 220ms var(--ease-reloo);
+    z-index: 1030;
 }
 
-.navbar-reloo.is-scrolled {
-    background: rgba(255, 255, 255, 0.94) !important;
-    box-shadow: 0 6px 20px -6px rgba(15, 23, 42, 0.08) !important;
+.reloo-brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    text-decoration: none;
+    flex-shrink: 0;
 }
 
 .brand-mark {
     display: inline-grid;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.15rem;
+    height: 2.15rem;
     place-items: center;
-    border-radius: 10px !important;
-    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%) !important;
+    border-radius: 9px !important;
+    background: var(--reloo-green) !important;
     color: #FFFFFF !important;
     font-weight: 800;
-    box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.35) !important;
-    transition: transform 220ms var(--ease-reloo), box-shadow 220ms var(--ease-reloo);
+    font-size: 1rem;
 }
 
-.navbar-brand:hover .brand-mark,
-.dashboard-brand:hover .brand-mark {
-    transform: rotate(-4deg) scale(1.04);
-    box-shadow: 0 6px 16px -2px rgba(37, 99, 235, 0.42) !important;
+.reloo-brand-wordmark {
+    color: var(--reloo-green) !important;
+    font-weight: 850;
+    font-size: 1.2rem;
+    letter-spacing: -.04em;
 }
 
-.reloo-nav-track {
-    position: relative;
-}
-
-.reloo-nav-indicator {
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    height: 2.5px;
-    border-radius: 999px;
-    background: var(--color-primary);
-    pointer-events: none;
-    opacity: 0;
-    transition:
-        transform 280ms var(--ease-reloo),
-        width 280ms var(--ease-reloo),
-        opacity 180ms var(--ease-reloo);
-}
-
-.reloo-nav-indicator.is-ready {
-    opacity: 1;
-}
-
-.navbar-reloo .nav-link {
-    position: relative;
+.reloo-cat-dropdown-btn {
     display: inline-flex;
     align-items: center;
+    gap: .35rem;
+    padding: .42rem .75rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--reloo-radius-control);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: .83rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.reloo-cat-dropdown-btn:hover,
+.reloo-cat-dropdown-btn[aria-expanded="true"] {
+    background: var(--reloo-green-pale);
+    border-color: var(--reloo-green-light);
+    color: var(--reloo-green-dark);
+}
+
+.reloo-search-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    max-width: 34rem;
+}
+
+.reloo-nav-search-bar {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--reloo-radius-control);
+    padding: .18rem .22rem .18rem .7rem;
     gap: .4rem;
-    padding: .5rem .75rem;
-    border-radius: var(--reloo-radius-control) !important;
-    color: var(--text-secondary) !important;
-    font-weight: 550;
-    transition: color 200ms var(--ease-reloo), background-color 200ms var(--ease-reloo);
 }
 
-.navbar-reloo .nav-link:hover {
-    color: var(--text-primary) !important;
-    background: var(--bg-canvas) !important;
+.reloo-nav-search-bar:focus-within {
+    border-color: var(--reloo-green);
+    box-shadow: 0 0 0 3px var(--color-primary-ring);
 }
 
-.navbar-reloo .nav-link.active {
-    color: var(--color-primary) !important;
-    background: var(--color-primary-soft) !important;
+.reloo-nav-search-bar input[type="search"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: var(--text-primary);
+    font-size: .84rem;
+    padding: .35rem .2rem;
+}
+
+.reloo-nav-search-loc {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    padding: .2rem .55rem;
+    border-left: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: .75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.reloo-nav-search-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.15rem;
+    padding: 0 .85rem;
+    border: 0;
+    border-radius: .45rem;
+    background: var(--reloo-green);
+    color: #FFFFFF;
+    font-size: .8rem;
     font-weight: 650;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
-.navbar-reloo .nav-link svg,
-.reloo-icon {
-    transition: transform 220ms var(--ease-reloo);
+.reloo-nav-search-submit:hover {
+    background: var(--reloo-green-dark);
 }
 
-.navbar-reloo .nav-link:hover svg {
-    transform: translateY(-1px) scale(1.06);
+/* Search Autocomplete Dropdown */
+.reloo-search-dropdown {
+    position: absolute;
+    top: calc(100% + .4rem);
+    left: 0;
+    right: 0;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: .875rem;
+    box-shadow: 0 16px 36px -8px rgba(15, 23, 42, 0.14);
+    padding: .75rem;
+    z-index: 1060;
+    animation: relooFadeSlideUp 180ms var(--ease-reloo) both;
+}
+
+.reloo-search-dropdown[hidden] {
+    display: none !important;
+}
+
+.reloo-search-sec-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--text-secondary);
+    margin-bottom: .45rem;
+}
+
+.reloo-search-history-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+}
+
+.reloo-history-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .28rem .65rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-size: .76rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.reloo-history-chip:hover {
+    background: var(--reloo-green-pale);
+    border-color: var(--reloo-green-light);
+    color: var(--reloo-green-dark);
+}
+
+.reloo-search-suggest-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .65rem;
+    padding: .48rem .6rem;
+    border-radius: .55rem;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: .83rem;
+    cursor: pointer;
+}
+
+.reloo-search-suggest-item:hover {
+    background: var(--reloo-green-pale);
+}
+
+.reloo-search-suggest-item mark {
+    background: var(--reloo-green-light);
+    color: var(--reloo-green-dark);
+    padding: 0 .15rem;
+    border-radius: .2rem;
+    font-weight: 700;
+}
+
+.reloo-nav-icon-btn {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: var(--reloo-radius-control);
+    color: var(--text-primary);
+    background: transparent;
+    border: 1px solid transparent;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.reloo-nav-icon-btn:hover {
+    background: var(--reloo-green-pale);
+    color: var(--reloo-green-dark);
+}
+
+.reloo-nav-badge {
+    position: absolute;
+    top: .15rem;
+    right: .1rem;
+    min-width: 1.05rem;
+    height: 1.05rem;
+    padding: 0 .22rem;
+    border-radius: 999px;
+    background: var(--color-danger);
+    color: #FFFFFF;
+    border: 2px solid #FFFFFF;
+    font-size: .6rem;
+    font-weight: 750;
+    display: grid;
+    place-items: center;
+    line-height: 1;
+}
+
+.reloo-nav-badge--green {
+    background: var(--reloo-green);
 }
 
 .reloo-sell-button {
     display: inline-flex;
     align-items: center;
-    gap: .35rem;
-    min-height: 2.5rem;
-    padding: .45rem .95rem;
+    justify-content: center;
+    min-height: 2.35rem;
+    padding: .42rem .95rem;
     border-radius: var(--reloo-radius-control) !important;
-    background: var(--color-primary) !important;
-    border: 1px solid var(--color-primary) !important;
-    color: #FFFFFF !important;
-    font-size: .85rem;
-    font-weight: 650;
-    box-shadow: 0 2px 8px -2px rgba(37, 99, 235, 0.35) !important;
+    font-size: .84rem;
+    font-weight: 700;
 }
 
-.reloo-sell-button:hover {
-    background: var(--color-primary-hover) !important;
-    border-color: var(--color-primary-hover) !important;
-    color: #FFFFFF !important;
-    transform: translateY(-1px);
-    box-shadow: 0 6px 14px -3px rgba(37, 99, 235, 0.4) !important;
+/* 4. Compact Editorial Hero Carousel + Auto-Progress Bar ------------------ */
+.reloo-landing-container {
+    max-width: 1240px;
+    padding-top: 1rem;
+    padding-bottom: 3rem;
 }
 
-.notification-toggle:hover svg {
-    animation: relooBellWiggle 480ms var(--ease-reloo);
-}
-
-.notification-count {
-    background: var(--color-primary) !important;
-}
-
-.notification-menu,
-.profile-menu,
-.dropdown-menu {
-    border: 1px solid var(--border-subtle) !important;
-    border-radius: var(--reloo-radius-card) !important;
-    box-shadow: var(--shadow-dropdown) !important;
-    background: var(--bg-surface) !important;
-}
-
-.dropdown-menu.show {
-    animation: relooFadeSlideUp 200ms var(--ease-reloo) both;
-}
-
-/* 5. Elevated Cards & Bento Surfaces -------------------------------------- */
-.card,
-.surface-card,
-.reloo-card,
-.order-card,
-.dashboard-card,
-.admin-table-card,
-.admin-panel-card,
-.stat-card,
-.reloo-stat-card,
-.profile-information,
-.catalog-search-card,
-.catalog-filter-card,
-.profile-shortcut,
-.reloo-profile-shortcut,
-.reloo-profile-header,
-.reloo-profile-details,
-.reloo-checkout-card,
-.reloo-form-section,
-.reloo-seller-table-wrap {
-    border: 1px solid var(--border-subtle) !important;
-    border-radius: var(--reloo-radius-card) !important;
-    background: var(--bg-surface) !important;
-    box-shadow: var(--shadow-card) !important;
-    transition:
-        transform 240ms var(--ease-reloo),
-        box-shadow 240ms var(--ease-reloo),
-        border-color 240ms var(--ease-reloo) !important;
-}
-
-.product-card {
-    border: 1px solid var(--border-subtle) !important;
-    border-radius: var(--reloo-radius-card) !important;
-    background: var(--bg-surface) !important;
-    box-shadow: var(--shadow-card) !important;
-    overflow: hidden;
-    transition:
-        transform 260ms var(--ease-reloo),
-        box-shadow 260ms var(--ease-reloo),
-        border-color 260ms var(--ease-reloo) !important;
-}
-
-.product-card:hover,
-.reloo-stat-card:hover,
-.reloo-profile-shortcut:hover,
-.profile-shortcut:hover,
-.order-card:hover,
-.reloo-bento-card:hover {
-    transform: translateY(-2px) !important;
-    box-shadow: var(--shadow-card-hover) !important;
-    border-color: var(--border-strong) !important;
-}
-
-.product-card-media {
+.reloo-hero-carousel {
     position: relative;
+    border-radius: 1rem;
     overflow: hidden;
-    background: var(--bg-canvas);
+    border: 1px solid var(--reloo-green-light);
+    background: var(--reloo-green-pale);
+    margin-bottom: 1.5rem;
 }
 
-.product-card-image img {
-    transition: transform 420ms var(--ease-reloo);
-}
-
-.product-card:hover .product-card-image img {
-    transform: scale(1.04);
-}
-
-.product-card-quick-overlay {
-    position: absolute;
-    inset-inline: .65rem;
-    bottom: .65rem;
+.reloo-hero-track {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: .4rem;
-    opacity: 0;
-    transform: translateY(6px);
-    transition: opacity 220ms var(--ease-reloo), transform 220ms var(--ease-reloo);
-    pointer-events: none;
+    transition: transform 480ms var(--ease-reloo);
+    will-change: transform;
 }
 
-.product-card:hover .product-card-quick-overlay,
-.product-card:focus-within .product-card-quick-overlay {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-.product-card-condition-pill {
-    padding: .25rem .6rem;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(8px);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-primary);
-    font-size: .68rem;
-    font-weight: 650;
-}
-
-/* 6. Home Bento Grid & Interactive 3D Showcase ---------------------------- */
-.reloo-bento-hero {
+.reloo-hero-slide {
+    flex: 0 0 100%;
+    width: 100%;
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: 1.25rem;
-    margin-bottom: 2rem;
-}
-
-.reloo-bento-main {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, .75fr);
+    align-items: center;
     gap: 1.5rem;
-    padding: clamp(1.5rem, 3vw, 2.25rem);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--reloo-radius-panel);
-    background: linear-gradient(145deg, #FFFFFF 0%, #F8FAFC 100%);
-    box-shadow: var(--shadow-card);
-    overflow: hidden;
+    padding: clamp(1.25rem, 2.8vw, 2.15rem) clamp(1.25rem, 3vw, 2.5rem);
 }
 
-.reloo-bento-main::after {
-    content: "";
-    position: absolute;
-    top: -4rem;
-    right: -4rem;
-    width: 14rem;
-    height: 14rem;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(37, 99, 235, 0.08) 0%, rgba(37, 99, 235, 0) 70%);
-    pointer-events: none;
-}
-
-.reloo-bento-eyebrow {
+.reloo-hero-pill {
     display: inline-flex;
     align-items: center;
-    gap: .45rem;
-    width: fit-content;
-    padding: .35rem .75rem;
+    padding: .24rem .65rem;
     border-radius: 999px;
-    background: var(--color-primary-soft);
-    color: var(--color-primary);
+    background: #FFFFFF;
+    border: 1px solid var(--reloo-green-light);
+    color: var(--reloo-green-dark);
     font-size: .72rem;
     font-weight: 700;
-    letter-spacing: .04em;
-    text-transform: uppercase;
+    white-space: nowrap;
 }
 
-.reloo-bento-title {
-    margin: .75rem 0 .6rem;
+.reloo-hero-title {
+    margin: .6rem 0 .45rem;
     color: var(--text-primary);
-    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-size: clamp(1.4rem, 2.6vw, 2.05rem);
     font-weight: 800;
-    letter-spacing: -.035em;
-    line-height: 1.15;
+    letter-spacing: -.03em;
+    line-height: 1.18;
+    text-wrap: balance;
 }
 
-.reloo-bento-title span {
-    color: var(--color-primary);
+.reloo-hero-title span {
+    color: var(--reloo-green);
 }
 
-.reloo-bento-lead {
-    margin: 0;
+.reloo-hero-desc {
+    margin: 0 0 1.1rem;
     max-width: 34rem;
-    color: var(--text-secondary);
-    font-size: .96rem;
-    line-height: 1.6;
-}
-
-.reloo-bento-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .75rem;
-}
-
-.reloo-bento-side {
-    display: grid;
-    grid-template-rows: 1fr auto;
-    gap: 1rem;
-}
-
-.reloo-tilt-stage {
-    perspective: 900px;
-}
-
-.reloo-interactive-showcase {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: 100%;
-    min-height: 13.5rem;
-    padding: 1.35rem;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--reloo-radius-panel);
-    background: var(--bg-surface);
-    box-shadow: var(--shadow-card);
-    transform-style: preserve-3d;
-    transition: transform 220ms var(--ease-reloo), box-shadow 240ms var(--ease-reloo), border-color 240ms var(--ease-reloo);
-    overflow: hidden;
-}
-
-.reloo-interactive-showcase:hover {
-    border-color: var(--border-strong);
-    box-shadow: var(--shadow-card-hover);
-}
-
-.reloo-showcase-layer {
-    transform: translateZ(18px);
-}
-
-.reloo-showcase-badges {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: .5rem;
-}
-
-.reloo-showcase-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: .35rem;
-    padding: .3rem .65rem;
-    border-radius: 999px;
-    background: var(--bg-canvas);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-primary);
-    font-size: .74rem;
-    font-weight: 650;
-}
-
-.reloo-showcase-visual {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    gap: 1rem;
-    margin-top: 1rem;
-}
-
-.reloo-showcase-illustration {
-    display: grid;
-    place-items: center;
-    width: 4.5rem;
-    height: 4.5rem;
-    border-radius: 1rem;
-    background: var(--color-primary-soft);
-    color: var(--color-primary);
-    transition: transform 300ms var(--ease-reloo);
-}
-
-.reloo-interactive-showcase:hover .reloo-showcase-illustration {
-    transform: translateZ(26px) scale(1.06) rotate(-3deg);
-}
-
-.reloo-bento-mini-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-}
-
-.reloo-bento-card {
-    display: flex;
-    align-items: center;
-    gap: .75rem;
-    padding: 1rem;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--reloo-radius-card);
-    background: var(--bg-surface);
-    box-shadow: var(--shadow-card);
-}
-
-.reloo-bento-card__icon {
-    display: grid;
-    place-items: center;
-    width: 2.4rem;
-    height: 2.4rem;
-    flex: 0 0 2.4rem;
-    border-radius: .65rem;
-    background: var(--bg-canvas);
-    border: 1px solid var(--border-subtle);
-    color: var(--color-primary);
-}
-
-.reloo-bento-card__copy strong {
-    display: block;
-    color: var(--text-primary);
-    font-size: .85rem;
-    font-weight: 700;
-}
-
-.reloo-bento-card__copy span {
-    display: block;
-    color: var(--text-secondary);
-    font-size: .74rem;
-}
-
-@media (max-width: 991.98px) {
-    .reloo-bento-hero {
-        grid-template-columns: 1fr;
-    }
-}
-
-/* 7. Filter Chips & Tabs -------------------------------------------------- */
-.reloo-filter-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .5rem;
-}
-
-.reloo-filter-chip {
-    display: inline-flex;
-    align-items: center;
-    padding: .45rem .9rem;
-    border: 1px solid var(--border-subtle) !important;
-    border-radius: 999px !important;
-    background: var(--bg-surface) !important;
-    color: var(--text-secondary) !important;
-    font-size: .82rem;
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.reloo-filter-chip:hover {
-    border-color: var(--border-strong) !important;
-    color: var(--text-primary) !important;
-    background: var(--bg-canvas) !important;
-    transform: translateY(-1px);
-}
-
-.reloo-filter-chip.is-active {
-    background: var(--color-primary) !important;
-    border-color: var(--color-primary) !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.3) !important;
-}
-
-/* 8. Interactive Empty States --------------------------------------------- */
-.reloo-empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 3rem 1.5rem;
-    border: 1px dashed var(--border-strong);
-    border-radius: var(--reloo-radius-panel);
-    background: var(--bg-surface);
-    text-align: center;
-}
-
-.reloo-empty-state__visual {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 5.5rem;
-    height: 5.5rem;
-    margin-bottom: 1.15rem;
-    border-radius: 1.5rem;
-    background: linear-gradient(145deg, var(--color-primary-soft) 0%, #F1F5F9 100%);
-    color: var(--color-primary);
-    animation: relooFloatGentle 4s var(--ease-reloo) infinite;
-    transition: transform 260ms var(--ease-reloo);
-}
-
-.reloo-empty-state:hover .reloo-empty-state__visual {
-    transform: scale(1.06) rotate(-2deg);
-}
-
-.reloo-empty-state__title {
-    margin: 0 0 .4rem;
-    color: var(--text-primary);
-    font-size: 1.125rem;
-    font-weight: 750;
-}
-
-.reloo-empty-state__description {
-    margin: 0 0 1.25rem;
-    max-width: 28rem;
     color: var(--text-secondary);
     font-size: .9rem;
     line-height: 1.55;
 }
 
-/* 9. Skeleton Loader ------------------------------------------------------ */
-.reloo-skeleton {
-    background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 50%, #F1F5F9 75%);
-    background-size: 200% 100%;
-    animation: relooShimmer 1.4s var(--ease-reloo) infinite;
-    border-radius: .5rem;
+.reloo-hero-visual {
+    display: flex;
+    justify-content: flex-end;
 }
 
-.reloo-skeleton-card {
+.reloo-hero-editorial-card {
+    width: min(100%, 20rem);
+    padding: 1rem 1.1rem;
+    border-radius: .875rem;
+    background: #FFFFFF;
+    border: 1px solid var(--reloo-green-light);
+}
+
+.reloo-hero-ctrl {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2.15rem;
+    height: 2.15rem;
+    border-radius: 50%;
     border: 1px solid var(--border-subtle);
-    border-radius: var(--reloo-radius-card);
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--text-primary);
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    z-index: 4;
+}
+
+.reloo-hero-carousel:hover .reloo-hero-ctrl,
+.reloo-hero-ctrl:focus-visible {
+    opacity: 1;
+}
+
+.reloo-hero-ctrl--prev { left: .65rem; }
+.reloo-hero-ctrl--next { right: .65rem; }
+.reloo-hero-ctrl:hover {
+    background: var(--reloo-green);
+    border-color: var(--reloo-green);
+    color: #FFFFFF;
+}
+
+.reloo-hero-dots {
+    position: absolute;
+    bottom: .75rem;
+    right: 1.25rem;
+    display: flex;
+    gap: .35rem;
+    z-index: 4;
+}
+
+.reloo-hero-dot {
+    width: .45rem;
+    height: .45rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(45, 106, 79, 0.25);
+    transition: width 240ms var(--ease-reloo), background-color 200ms var(--ease-reloo);
+}
+
+.reloo-hero-dot.is-active {
+    width: 1.35rem;
+    background: var(--reloo-green);
+}
+
+/* Thin #2D6A4F Auto-Progress Bar */
+.reloo-hero-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: rgba(45, 106, 79, 0.14);
+    z-index: 5;
+}
+
+.reloo-hero-progress__bar {
+    height: 100%;
+    width: 0%;
+    background: var(--reloo-green);
+}
+
+@media (max-width: 991.98px) {
+    .reloo-hero-slide { grid-template-columns: 1fr; }
+    .reloo-hero-visual { display: none; }
+}
+
+/* 5. Section "Jelajahi RELOO" — Drag-to-Scroll + Edge Fades -------------- */
+.reloo-section-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: .85rem;
+}
+
+.reloo-section-title-row h2 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: clamp(1.15rem, 1.8vw, 1.35rem);
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+.reloo-cat-carousel-wrap {
+    position: relative;
+    margin-bottom: 2rem;
+}
+
+.reloo-cat-carousel-wrap::before,
+.reloo-cat-carousel-wrap::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2.5rem;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 200ms var(--ease-reloo);
+}
+
+.reloo-cat-carousel-wrap::before {
+    left: 0;
+    background: linear-gradient(90deg, var(--bg-canvas) 0%, rgba(248, 250, 252, 0) 100%);
+}
+
+.reloo-cat-carousel-wrap::after {
+    right: 0;
+    background: linear-gradient(270deg, var(--bg-canvas) 0%, rgba(248, 250, 252, 0) 100%);
+}
+
+.reloo-cat-carousel-wrap.is-can-scroll-left::before { opacity: 1; }
+.reloo-cat-carousel-wrap.is-can-scroll-right::after { opacity: 1; }
+
+.reloo-cat-track {
+    display: flex;
+    gap: .65rem;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding: .35rem .15rem .5rem;
+    cursor: grab;
+    user-select: none;
+}
+
+.reloo-cat-track.is-dragging {
+    cursor: grabbing;
+    scroll-behavior: auto;
+}
+
+.reloo-cat-track::-webkit-scrollbar {
+    display: none;
+}
+
+.reloo-cat-item {
+    flex: 0 0 auto;
+    width: 6.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .45rem;
+    padding: .55rem .35rem;
+    border-radius: .75rem;
+    border: 1px solid transparent;
+    text-decoration: none;
+    color: var(--text-primary);
+    text-align: center;
+    background: transparent;
+    cursor: pointer;
+}
+
+.reloo-cat-item:hover {
     background: var(--bg-surface);
+    border-color: var(--border-subtle);
+}
+
+.reloo-cat-item.is-active {
+    background: var(--reloo-green-pale);
+    border-color: var(--reloo-green-light);
+}
+
+.reloo-cat-icon-box {
+    width: 4.25rem;
+    height: 4.25rem;
+    display: grid;
+    place-items: center;
+    transition: transform 280ms var(--ease-reloo);
+}
+
+.reloo-cat-item:hover .reloo-cat-icon-box {
+    transform: translateY(-4px) rotate(3deg);
+}
+
+.reloo-cat-label {
+    color: var(--text-primary);
+    font-size: .78rem;
+    font-weight: 600;
+    line-height: 1.25;
+    max-width: 100%;
     overflow: hidden;
-    padding: .75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.reloo-skeleton-thumb {
-    width: 100%;
+.reloo-cat-item.is-active .reloo-cat-label,
+.reloo-cat-item:hover .reloo-cat-label {
+    color: var(--reloo-green);
+}
+
+.reloo-cat-arrow {
+    position: absolute;
+    top: 42%;
+    transform: translateY(-50%);
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    border: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--text-primary);
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    z-index: 3;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+}
+
+.reloo-cat-carousel-wrap:hover .reloo-cat-arrow,
+.reloo-cat-arrow:focus-visible {
+    opacity: 1;
+}
+
+.reloo-cat-arrow--prev { left: -.25rem; }
+.reloo-cat-arrow--next { right: -.25rem; }
+.reloo-cat-arrow:hover {
+    background: var(--reloo-green);
+    border-color: var(--reloo-green);
+    color: #FFFFFF;
+}
+
+/* 6. Filter Bar & Real-Time Product Discovery Grid ----------------------- */
+.reloo-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: 1rem;
+}
+
+.reloo-filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+}
+
+.reloo-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: .4rem .88rem;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 999px !important;
+    background: var(--bg-surface) !important;
+    color: var(--text-primary) !important;
+    font-size: .8rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.reloo-filter-chip:hover {
+    background: var(--reloo-green-pale) !important;
+    border-color: var(--reloo-green-light) !important;
+    color: var(--reloo-green-dark) !important;
+}
+
+.reloo-filter-chip.is-active {
+    background: var(--reloo-green) !important;
+    border-color: var(--reloo-green) !important;
+    color: #FFFFFF !important;
+}
+
+.reloo-product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .85rem;
+}
+
+@media (min-width: 768px) {
+    .reloo-product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+    }
+}
+
+@media (min-width: 1100px) {
+    .reloo-product-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.05rem;
+    }
+}
+
+/* 7. Precision Product Card (Text Hygiene + Dual-Photo Crossfade) --------- */
+.product-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: .875rem !important;
+    background: var(--bg-surface) !important;
+    overflow: hidden;
+    transition: border-color 200ms var(--ease-reloo), transform 220ms var(--ease-reloo) !important;
+}
+
+.product-card:hover {
+    transform: translateY(-2px) !important;
+    border-color: var(--reloo-green-light) !important;
+}
+
+.product-card-seller-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .45rem;
+    padding: .55rem .7rem;
+    border-bottom: 1px solid #F1F5F9;
+}
+
+.product-card-seller-info {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    min-width: 0;
+    flex: 1 1 auto;
+    text-decoration: none;
+}
+
+.product-card-avatar {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+    flex: 0 0 1.5rem;
+}
+
+.product-card-avatar-fallback {
+    display: grid;
+    place-items: center;
+    background: var(--reloo-green-pale);
+    color: var(--reloo-green-dark);
+    font-size: .65rem;
+    font-weight: 750;
+}
+
+.product-card-seller-name {
+    color: var(--text-primary);
+    font-size: .74rem;
+    font-weight: 650;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.product-card-verified {
+    color: var(--color-success);
+    flex-shrink: 0;
+    display: inline-flex;
+}
+
+.product-card-time {
+    color: var(--text-secondary);
+    font-size: .67rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.product-card-media {
+    position: relative;
     aspect-ratio: 4 / 5;
-    margin-bottom: .75rem;
+    overflow: hidden;
+    background: var(--bg-canvas);
 }
 
-.reloo-skeleton-line {
-    height: .85rem;
-    margin-bottom: .5rem;
+.product-card-image {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 
-.reloo-skeleton-line--short {
-    width: 55%;
+.product-card-img-primary,
+.product-card-img-secondary {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 320ms var(--ease-reloo), transform 380ms var(--ease-reloo);
 }
 
-.reloo-skeleton-line--medium {
-    width: 80%;
+.product-card-img-secondary {
+    opacity: 0;
 }
 
-/* 10. Semantic Status Badges & Alerts ------------------------------------- */
-.badge.text-bg-warning {
-    background-color: var(--color-warning) !important;
-    color: var(--color-warning-text) !important;
+.product-card:hover .product-card-img-primary {
+    transform: scale(1.03);
 }
 
-.badge.text-bg-danger {
-    background-color: var(--color-danger) !important;
-    color: #FFFFFF !important;
+.product-card:hover .product-card-img-secondary {
+    opacity: 1;
+    transform: scale(1.03);
 }
 
-.badge.text-bg-primary {
-    background-color: var(--color-primary) !important;
-    color: #FFFFFF !important;
+.product-card-wishlist-btn {
+    position: absolute;
+    top: .5rem;
+    right: .5rem;
+    width: 1.95rem;
+    height: 1.95rem;
+    border-radius: 50%;
+    border: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--text-secondary);
+    display: grid;
+    place-items: center;
+    z-index: 3;
+    cursor: pointer;
 }
 
-.alert-danger {
-    background-color: var(--color-danger-soft) !important;
-    border-color: var(--color-danger-border) !important;
-    color: var(--color-danger) !important;
-    border-radius: var(--reloo-radius-card) !important;
+.product-card-wishlist-btn:hover {
+    color: var(--color-danger);
+    border-color: var(--color-danger-border);
 }
 
-.alert-warning {
-    background-color: var(--color-warning-soft) !important;
-    border-color: var(--color-warning-border) !important;
-    color: var(--color-warning-text) !important;
-    border-radius: var(--reloo-radius-card) !important;
+.product-card-wishlist-btn.is-liked {
+    color: var(--color-danger);
+    border-color: var(--color-danger-border);
+    animation: relooHeartPop 320ms var(--ease-reloo);
 }
 
-/* 11. Modal & Confirmation Dialog Polish ---------------------------------- */
-.modal.fade .modal-dialog {
-    transition: transform 280ms var(--ease-reloo), opacity 220ms var(--ease-reloo);
-    transform: translateY(14px) scale(0.98);
+.product-card-wishlist-btn.is-liked svg {
+    fill: var(--color-danger);
 }
 
-.modal.show .modal-dialog {
-    transform: translateY(0) scale(1);
+.product-card-condition-badge {
+    position: absolute;
+    left: .5rem;
+    bottom: .5rem;
+    padding: .2rem .5rem;
+    border-radius: 999px;
+    font-size: .66rem;
+    font-weight: 700;
+    z-index: 2;
+}
+
+.product-card-condition-badge--like-new {
+    background: var(--reloo-green-pale);
+    color: var(--reloo-green-dark);
+    border: 1px solid var(--reloo-green-light);
+}
+
+.product-card-condition-badge--vintage {
+    background: #FEF3C7;
+    color: var(--color-warning-text);
+    border: 1px solid var(--color-warning-border);
+}
+
+.product-card-sold-badge {
+    position: absolute;
+    top: .5rem;
+    left: .5rem;
+    padding: .2rem .5rem;
+    border-radius: .4rem;
+    background: var(--color-danger);
+    color: #FFFFFF;
+    font-size: .66rem;
+    font-weight: 700;
+    z-index: 2;
+}
+
+.product-card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    padding: .7rem;
+    gap: .28rem;
+}
+
+/* Text Hygiene: fixed 2-line title height for horizontal alignment */
+.product-card-title {
+    color: var(--text-primary);
+    font-size: .84rem;
+    font-weight: 600;
+    line-height: 1.4;
+    min-height: 2.35rem;
+    text-decoration: none;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.product-card-title:hover {
+    color: var(--reloo-green);
+}
+
+.product-card-price {
+    margin: .05rem 0 0;
+    color: var(--reloo-green) !important;
+    font-size: .98rem;
+    font-weight: 800;
+}
+
+.product-card-footer-meta {
+    margin-top: auto;
+    padding-top: .4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .4rem;
+    min-width: 0;
+}
+
+.product-card-meta {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: .72rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.product-card-actions-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    flex-shrink: 0;
+}
+
+.product-card-quickview-btn,
+.product-card-chat-cta {
+    padding: .2rem .5rem;
+    border-radius: .38rem;
+    font-size: .69rem;
+    font-weight: 700;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.product-card-quickview-btn:hover,
+.product-card-chat-cta:hover {
+    background: var(--reloo-green);
+    border-color: var(--reloo-green);
+    color: #FFFFFF;
+}
+
+/* 8. Editor Curation Strip (Compact) -------------------------------------- */
+.reloo-curation-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .85rem;
+    margin-bottom: 2rem;
+}
+
+.reloo-curation-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: .65rem;
+    padding: 1.1rem 1.2rem;
+    border-radius: .875rem;
+    background: var(--reloo-green-pale);
+    border: 1px solid var(--reloo-green-light);
+    text-decoration: none;
+    transition: border-color 200ms var(--ease-reloo), transform 200ms var(--ease-reloo);
+}
+
+.reloo-curation-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--reloo-green);
+}
+
+.reloo-curation-badge {
+    display: inline-flex;
+    width: fit-content;
+    padding: .2rem .55rem;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid var(--reloo-green-light);
+    color: var(--reloo-green-dark);
+    font-size: .7rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.reloo-curation-card h3 {
+    margin: .45rem 0 .2rem;
+    color: var(--text-primary);
+    font-size: .98rem;
+    font-weight: 750;
+}
+
+.reloo-curation-card p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: .8rem;
+    line-height: 1.45;
+}
+
+.reloo-curation-cta {
+    color: var(--reloo-green);
+    font-size: .78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+@media (max-width: 991.98px) {
+    .reloo-curation-grid { grid-template-columns: 1fr; }
+}
+
+/* 9. Recently Viewed Strip ------------------------------------------------ */
+.reloo-recent-strip {
+    margin-top: 2.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.reloo-recent-track {
+    display: flex;
+    gap: .75rem;
+    overflow-x: auto;
+    padding-bottom: .4rem;
+    scrollbar-width: thin;
+}
+
+.reloo-recent-item {
+    flex: 0 0 11rem;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .5rem;
+    border-radius: .75rem;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    text-decoration: none;
+    color: var(--text-primary);
+}
+
+.reloo-recent-item:hover {
+    border-color: var(--reloo-green-light);
+    background: var(--reloo-green-pale);
+}
+
+.reloo-recent-item img {
+    width: 3rem;
+    height: 3.5rem;
+    border-radius: .45rem;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.reloo-recent-copy {
+    min-width: 0;
+}
+
+.reloo-recent-copy strong {
+    display: block;
+    font-size: .76rem;
+    font-weight: 650;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.reloo-recent-copy span {
+    display: block;
+    font-size: .74rem;
+    font-weight: 750;
+    color: var(--reloo-green);
+    white-space: nowrap;
+}
+
+/* 10. Quick-View Slide-Over Drawer ---------------------------------------- */
+.reloo-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.42);
+    z-index: 1070;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 260ms var(--ease-reloo);
+}
+
+.reloo-drawer-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.reloo-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(100vw, 27rem);
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border-subtle);
+    z-index: 1080;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 320ms var(--ease-reloo);
+}
+
+.reloo-drawer.is-open {
+    transform: translateX(0);
+}
+
+.reloo-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.reloo-drawer-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 1.25rem;
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+}
+
+.reloo-drawer-stage {
+    aspect-ratio: 4 / 4;
+    border-radius: .75rem;
+    overflow: hidden;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+}
+
+.reloo-drawer-stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.reloo-drawer-thumbs {
+    display: flex;
+    gap: .45rem;
+}
+
+.reloo-drawer-thumb {
+    width: 3.5rem;
+    height: 3.5rem;
+    padding: 0;
+    border-radius: .45rem;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-canvas);
+    cursor: pointer;
+}
+
+.reloo-drawer-thumb.is-active {
+    border: 2px solid var(--reloo-green);
+}
+
+.reloo-drawer-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 11. Minimalist Toast Stack ---------------------------------------------- */
+.reloo-toast-stack {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    z-index: 1090;
+    display: grid;
+    gap: .5rem;
+    max-width: min(22rem, calc(100vw - 2rem));
+}
+
+.reloo-toast {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .75rem 1rem;
+    border-radius: .75rem;
+    background: #FFFFFF;
+    border: 1px solid var(--reloo-green-light);
+    border-left: 4px solid var(--color-success);
+    box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.14);
+    color: var(--text-primary);
+    font-size: .82rem;
+    font-weight: 600;
+    animation: relooFadeSlideUp 220ms var(--ease-reloo) both;
+}
+
+/* 12. Footer & Shared Modals ---------------------------------------------- */
+.reloo-footer {
+    background: var(--bg-surface) !important;
+    border-top: 1px solid var(--border-subtle) !important;
+    padding: 2.25rem 0 2rem;
+}
+
+.reloo-footer-wordmark {
+    color: var(--reloo-green) !important;
+    font-weight: 850;
+    font-size: 1.2rem;
+    letter-spacing: -.04em;
+    text-decoration: none;
 }
 
 .reloo-confirm-modal {
     border: 1px solid var(--border-subtle) !important;
-    border-radius: var(--reloo-radius-panel) !important;
+    border-radius: 1rem !important;
     box-shadow: var(--shadow-modal) !important;
-    overflow: hidden;
 }
 
 .reloo-confirm-badge {
@@ -833,37 +1315,5 @@ button,
     border-radius: .75rem;
 }
 
-.reloo-confirm-badge--danger {
-    background: var(--color-danger-soft);
-    color: var(--color-danger);
-}
-
-.reloo-confirm-badge--warning {
-    background: var(--color-warning-soft);
-    color: var(--color-warning-text);
-}
-
-/* 12. Admin Dashboard & Sticky Topbar Polish ------------------------------ */
-.admin-shell .dashboard-topbar {
-    background: rgba(255, 255, 255, 0.88) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
-    border-bottom: 1px solid var(--border-subtle) !important;
-}
-
-.admin-shell .dashboard-nav-link {
-    transition: background-color 200ms var(--ease-reloo), color 200ms var(--ease-reloo), transform 180ms var(--ease-reloo);
-}
-
-.admin-shell .dashboard-nav-link:hover {
-    transform: translateX(2px);
-}
-
-.admin-shell .dashboard-nav-link.active {
-    background: var(--color-primary-soft) !important;
-    color: var(--color-primary) !important;
-}
-
-.admin-shell .dashboard-nav-link.active::before {
-    background: var(--color-primary) !important;
-}
+.reloo-confirm-badge--danger { background: var(--color-danger-soft); color: var(--color-danger); }
+.reloo-confirm-badge--warning { background: var(--color-warning-soft); color: var(--color-warning-text); }

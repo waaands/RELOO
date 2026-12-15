@@ -26,17 +26,19 @@
         <div class="container reloo-footer-inner">
             <div class="reloo-footer-brand">
                 <a class="reloo-footer-wordmark" href="{{ route('home') }}">RELOO</a>
-                <p>Temukan kembali gaya favoritmu. Jual dan beli fashion preloved dengan lebih mudah.</p>
+                <p>Beri gaya lama cerita baru. Marketplace fashion preloved kurasi komunitas mahasiswa Politeknik Caltex Riau.</p>
             </div>
-            <nav class="reloo-footer-links" aria-label="Tautan bantuan">
-                <a href="{{ route('catalog.index') }}">Jelajahi barang</a>
-                <a href="{{ route('catalog.index') }}">Cara kerja RELOO</a>
-                <a href="{{ route('catalog.index') }}">Bantuan &amp; rekber</a>
+            <nav class="reloo-footer-links" aria-label="Tautan kategori dan panduan">
+                <a href="{{ route('catalog.index') }}">Semua Produk</a>
+                <a href="{{ route('catalog.index', ['condition' => 'baru_dengan_tag']) }}">Kurasi Like New</a>
+                <a href="{{ route('catalog.index', ['max_price' => 150000]) }}">Under 150K Steals</a>
+                <a href="{{ route('catalog.index') }}">Panduan Jual-Beli Aman</a>
             </nav>
             <p class="reloo-footer-copyright">© {{ now()->year }} RELOO. Semua hak dilindungi.</p>
         </div>
     </footer>
 
+    <x-quickview-drawer />
     <x-confirm-modal />
 </body>
 </html>
