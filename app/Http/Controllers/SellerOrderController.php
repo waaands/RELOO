@@ -57,7 +57,13 @@ class SellerOrderController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'message' => 'Status pesanan berhasil diperbarui.',
-                'data' => ['order_id' => $updatedOrder->getKey(), 'status' => $updatedOrder->status->value],
+                'data' => [
+                    'order_id' => $updatedOrder->getKey(),
+                    'status' => $updatedOrder->status->value,
+                    'status_label' => $updatedOrder->status->label(),
+                    'changed_at' => $updatedOrder->updated_at->toIso8601String(),
+                    'reason' => $updatedOrder->cancellation_reason,
+                ],
             ]);
         }
 

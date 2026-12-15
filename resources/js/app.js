@@ -298,6 +298,7 @@ function initializeConfirmModal() {
     document.addEventListener('submit', (event) => {
         const form = event.target;
         if (!(form instanceof HTMLFormElement) || !form.matches('form[data-confirm]')) return;
+        if (form.dataset.confirmed === 'true') return;
 
         event.preventDefault();
         pendingForm = form;
@@ -352,8 +353,8 @@ function initializeConfirmModal() {
         const form = pendingForm;
         pendingForm = null;
         modal.hide();
-
-        HTMLFormElement.prototype.submit.call(form);
+        form.dataset.confirmed = 'true';
+        form.requestSubmit();
     });
 
     modalElement.addEventListener('shown.bs.modal', () => {
@@ -415,6 +416,23 @@ function initializeProductPhotoUpload() {
             reader.onload = () => { image.src = String(reader.result); };
             reader.readAsDataURL(file);
             tile.append(image);
+            const moveControls = document.createElement('div');
+            moveControls.className = 'd-flex gap-1 mt-2';
+            [['up', 'Naikkan', index > 0], ['down', 'Turunkan', index < files.length - 1]].forEach(([direction, label, enabled]) => {
+                const move = document.createElement('button');
+                move.type = 'button';
+                move.className = 'btn btn-sm btn-outline-secondary';
+                move.textContent = label;
+                move.disabled = !enabled;
+                move.setAttribute('aria-label', `${label} foto ${index + 1}`);
+                move.addEventListener('click', () => {
+                    const target = direction === 'up' ? index - 1 : index + 1;
+                    [files[index], files[target]] = [files[target], files[index]];
+                    syncInput();
+                });
+                moveControls.append(move);
+            });
+            tile.append(moveControls);
             if (index === 0) {
                 const badge = document.createElement('span');
                 badge.className = 'reloo-primary-photo-badge';
@@ -1677,6 +1695,232 @@ function initializeAjaxCatalog() {
     window.addEventListener('popstate', () => load(location.href, false));
 }
 
+function initializeCartPage() {
+    const page = document.querySelector('[data-reloo-cart-page]');
+    if (!page?.querySelector('#select-all-items')) return;
+
+    const formatPrice = (value) => `Rp${new Intl.NumberFormat('id-ID').format(value)}`;
+    const updateSummary = () => {
+        const items = [...page.querySelectorAll('.cart-item-checkbox:not(:disabled)')];
+        const selected = items.filter((item) => item.checked);
+        const total = selected.reduce((sum, item) => sum + Number(item.dataset.price) * Number(item.dataset.quantity), 0);
+        const sellers = new Set(selected.map((item) => item.dataset.sellerId));
+        const mixedSellers = sellers.size > 1;
+        const selectAll = page.querySelector('#select-all-items');
+        const submit = page.querySelector('#checkout-submit');
+        const sellerError = page.querySelector('#seller-selection-error');
+
+        page.querySelector('#selected-count').textContent = `${selected.length} produk dipilih`;
+        page.querySelector('#selected-total').textContent = formatPrice(total);
+        selectAll.checked = items.length > 0 && selected.length === items.length;
+        selectAll.indeterminate = selected.length > 0 && selected.length < items.length;
+        sellerError.hidden = !mixedSellers;
+        submit.disabled = mixedSellers || submit.dataset.meetingPointAvailable !== '1';
+    };
+
+    const updateBadge = (count) => {
+        const link = document.querySelector('[data-reloo-cart-link]');
+        if (!link) return;
+        link.setAttribute('aria-label', `Keranjang, ${count} barang`);
+        let badge = link.querySelector('[data-reloo-cart-count]');
+        if (count < 1) {
+            badge?.remove();
+            return;
+        }
+        if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'reloo-v2-badge';
+            badge.dataset.relooCartCount = '';
+            link.append(badge);
+        }
+        badge.textContent = String(count);
+    };
+
+    page.addEventListener('change', (event) => {
+        if (event.target.matches('.cart-item-checkbox')) updateSummary();
+        if (event.target.matches('#select-all-items')) {
+            page.querySelectorAll('.cart-item-checkbox:not(:disabled)').forEach((item) => {
+                item.checked = event.target.checked;
+            });
+            updateSummary();
+        }
+    });
+
+    page.addEventListener('submit', async (event) => {
+        const form = event.target.closest('form[data-cart-ajax]');
+        if (!form) return;
+        if (form.matches('form[data-confirm]') && form.dataset.confirmed !== 'true') return;
+        event.preventDefault();
+        if (form.dataset.pending === 'true') return;
+        form.dataset.pending = 'true';
+        const button = form.querySelector('button[type="submit"]');
+        if (button) button.disabled = true;
+        let succeeded = false;
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            });
+            const result = await response.json();
+            if (!response.ok) {
+                const validationMessage = Object.values(result.errors || {}).flat()[0];
+                throw new Error(validationMessage || result.message || 'Keranjang gagal diperbarui.');
+            }
+
+            const data = result.data || {};
+            succeeded = true;
+            const card = form.closest('[data-cart-item-card]');
+            if (form.dataset.cartAjax === 'delete') {
+                card.remove();
+                if (!page.querySelector('[data-cart-item-card]')) {
+                    page.querySelector('[data-reloo-cart-layout]').hidden = true;
+                    page.querySelector('[data-reloo-cart-empty]').hidden = false;
+                }
+            } else if (card) {
+                const quantity = Number(new FormData(form).get('quantity'));
+                const checkbox = card.querySelector('.cart-item-checkbox');
+                checkbox.dataset.quantity = String(quantity);
+                card.querySelector('[data-cart-quantity]').textContent = String(quantity);
+                card.querySelector('[data-cart-subtotal]').textContent = formatPrice(Number(checkbox.dataset.price) * quantity);
+                card.querySelectorAll('form[data-cart-ajax="update"]').forEach((quantityForm) => {
+                    const decrement = quantityForm.querySelector('[aria-label="Kurangi jumlah"]');
+                    const quantityInput = quantityForm.querySelector('input[name="quantity"]');
+                    const isDecrement = Boolean(decrement);
+                    quantityInput.value = String(isDecrement ? Math.max(1, quantity - 1) : quantity + 1);
+                    quantityForm.querySelector('button').disabled = isDecrement ? quantity <= 1 : quantity >= Number(card.dataset.stock);
+                });
+            }
+            updateBadge(Number(data.cart_count || 0));
+            updateSummary();
+            showRelooToast(result.message || 'Keranjang diperbarui.');
+        } catch (error) {
+            showRelooToast(error.message || 'Keranjang gagal diperbarui.');
+        } finally {
+            form.dataset.pending = 'false';
+            delete form.dataset.confirmed;
+            if (form.dataset.reasonAppended === 'true') {
+                form.querySelector('input[name="reason"]')?.remove();
+                delete form.dataset.reasonAppended;
+            }
+            if (button?.isConnected && (!succeeded || form.dataset.cartAjax === 'delete')) button.disabled = false;
+        }
+    });
+
+    updateSummary();
+}
+
+function initializeOrderStatusActions() {
+    const statusLabels = {
+        pending_confirmation: 'Menunggu Konfirmasi',
+        confirmed: 'Dikonfirmasi',
+        ready_for_handover: 'Siap Diserahkan',
+        completed: 'Selesai',
+        cancelled: 'Dibatalkan',
+    };
+    const badgeClasses = {
+        pending_confirmation: 'text-bg-warning',
+        confirmed: 'text-bg-primary',
+        ready_for_handover: 'text-bg-primary',
+        completed: 'text-bg-success',
+        cancelled: 'text-bg-secondary',
+    };
+
+    document.addEventListener('submit', async (event) => {
+        const form = event.target.closest('form[data-order-status-ajax]');
+        if (!form) return;
+        if (form.matches('form[data-confirm]') && form.dataset.confirmed !== 'true') return;
+        event.preventDefault();
+        if (form.dataset.pending === 'true') return;
+        form.dataset.pending = 'true';
+        const button = form.querySelector('button[type="submit"]');
+        if (button) button.disabled = true;
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            });
+            const result = await response.json();
+            if (!response.ok) {
+                const validationMessage = Object.values(result.errors || {}).flat()[0];
+                throw new Error(validationMessage || result.message || 'Status pesanan gagal diperbarui.');
+            }
+
+            const data = result.data;
+            const badge = document.querySelector('[data-order-status-badge]');
+            if (badge) {
+                badge.textContent = data.status_label || statusLabels[data.status] || data.status;
+                badge.classList.remove('text-bg-warning', 'text-bg-primary', 'text-bg-success', 'text-bg-secondary');
+                badge.classList.add(badgeClasses[data.status] || 'text-bg-light');
+            }
+
+            const timeline = document.querySelector('[data-order-timeline]');
+            if (timeline) {
+                const previous = timeline.lastElementChild;
+                previous?.querySelector('.timeline-marker')?.classList.replace('timeline-marker-active', 'timeline-marker-done');
+                previous?.classList.remove('fw-semibold');
+                previous?.querySelector('.timeline-status')?.classList.remove('fw-bold', 'text-primary');
+                if (previous && !previous.querySelector('.timeline-line')) {
+                    const line = document.createElement('span');
+                    line.className = 'timeline-line position-absolute';
+                    previous.append(line);
+                }
+
+                const item = document.createElement('div');
+                item.className = 'timeline-item d-flex align-items-start mb-4 position-relative fw-semibold';
+                const marker = document.createElement('span');
+                marker.className = 'timeline-marker flex-shrink-0 timeline-marker-active';
+                const content = document.createElement('div');
+                content.className = 'timeline-content ms-3';
+                const row = document.createElement('div');
+                row.className = 'd-flex justify-content-between align-items-baseline gap-2';
+                const label = document.createElement('span');
+                label.className = 'timeline-status fw-bold text-primary';
+                label.textContent = data.status_label || statusLabels[data.status] || data.status;
+                const time = document.createElement('time');
+                time.className = 'timeline-time small text-muted-reloo';
+                time.dateTime = data.changed_at || '';
+                time.textContent = new Intl.DateTimeFormat('id-ID', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(data.changed_at));
+                row.append(label, time);
+                content.append(row);
+                if (data.reason) {
+                    const reason = document.createElement('div');
+                    reason.className = 'timeline-reason small text-muted-reloo mt-1';
+                    reason.textContent = data.reason;
+                    content.append(reason);
+                }
+                item.append(marker, content);
+                timeline.append(item);
+            }
+
+            if (form.dataset.orderActor === 'seller' && data.status === 'confirmed') {
+                form.querySelector('[name="status"]').value = 'ready_for_handover';
+                button.textContent = 'Tandai Siap Diserahkan';
+            } else if (form.dataset.orderActor === 'seller' && data.status === 'ready_for_handover') {
+                form.remove();
+            } else {
+                document.querySelectorAll('form[data-order-status-ajax]').forEach((action) => action.remove());
+            }
+            showRelooToast(result.message || 'Status pesanan diperbarui.');
+        } catch (error) {
+            showRelooToast(error.message || 'Status pesanan gagal diperbarui.');
+        } finally {
+            form.dataset.pending = 'false';
+            delete form.dataset.confirmed;
+            if (form.dataset.reasonAppended === 'true') {
+                form.querySelector('input[name="reason"]')?.remove();
+                delete form.dataset.reasonAppended;
+            }
+            if (button?.isConnected) button.disabled = false;
+        }
+    });
+}
+
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
         initializeNavbarEffects();
@@ -1695,6 +1939,8 @@ if (document.readyState === 'loading') {
         initializeScrollReveal();
         initializeGlobalPolishControls();
         initializeAjaxCatalog();
+        initializeCartPage();
+        initializeOrderStatusActions();
     }, { once: true });
 } else {
     initializeNavbarEffects();
@@ -1713,4 +1959,6 @@ if (document.readyState === 'loading') {
     initializeScrollReveal();
     initializeGlobalPolishControls();
     initializeAjaxCatalog();
+    initializeCartPage();
+    initializeOrderStatusActions();
 }

@@ -14,16 +14,16 @@
         :description="$order->created_at->format('d/m/Y H:i').' · Penjual '.($order->seller?->name ?? 'Akun Tidak Ditemukan')"
     >
         <x-slot:actions>
-            <x-status-badge :status="$order->status" size="lg" />
+            <x-status-badge :status="$order->status" size="lg" data-order-status-badge />
             @if ($canCancel)
-                <form method="POST" action="{{ route('orders.update-status', $order) }}" class="order-header-action-form" data-confirm="Batalkan pesanan ini? Stok akan dikembalikan kepada penjual." data-confirm-reason="true" data-confirm-label="Batalkan Pesanan">
+                <form method="POST" action="{{ route('orders.update-status', $order) }}" class="order-header-action-form" data-order-status-ajax data-order-actor="buyer" data-confirm="Batalkan pesanan ini? Stok akan dikembalikan kepada penjual." data-confirm-reason="true" data-confirm-label="Batalkan Pesanan">
                     @csrf @method('PATCH')
                     <input type="hidden" name="status" value="cancelled">
                     <button type="submit" class="btn btn-outline-danger order-header-action-btn">Batalkan Pesanan</button>
                 </form>
             @endif
             @if($order->status === \App\Enums\OrderStatus::ReadyForHandover)
-                <form method="POST" action="{{ route('orders.update-status', $order) }}" class="order-header-action-form" data-confirm="Konfirmasi bahwa barang sudah diterima?" data-confirm-variant="primary" data-confirm-label="Ya, Konfirmasi">
+                <form method="POST" action="{{ route('orders.update-status', $order) }}" class="order-header-action-form" data-order-status-ajax data-order-actor="buyer" data-confirm="Konfirmasi bahwa barang sudah diterima?" data-confirm-variant="primary" data-confirm-label="Ya, Konfirmasi">
                     @csrf @method('PATCH')
                     <input type="hidden" name="status" value="completed">
                     <button type="submit" class="btn btn-primary order-header-action-btn">Konfirmasi Barang Diterima</button>
@@ -90,7 +90,7 @@
             <section class="card surface-card reloo-card mb-4">
                 <div class="card-body">
                     <h2 class="h5 fw-bold mb-3">Riwayat Status</h2>
-                    <div class="order-timeline">
+                    <div class="order-timeline" data-order-timeline>
                         @php
                             $history = $order->statusHistory();
                             $lastIndex = count($history) - 1;

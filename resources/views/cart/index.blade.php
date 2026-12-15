@@ -3,7 +3,7 @@
 @section('title', 'Keranjang Belanja — RELOO')
 
 @section('content')
-<main class="container py-5">
+<main class="container py-5" data-reloo-cart-page>
     <x-page-header
         eyebrow="RELOO"
         title="Keranjang Belanja"
@@ -27,7 +27,7 @@
             </x-slot:action>
         </x-empty-state>
     @else
-        <div class="row g-4 align-items-start">
+        <div class="row g-4 align-items-start" data-reloo-cart-layout>
             <div class="col-lg-8">
                 <div class="form-check mb-3">
                     <input class="form-check-input" type="checkbox" id="select-all-items" form="checkout-form">
@@ -51,7 +51,7 @@
                             };
                             $selected = in_array($item->id, old('item_ids', []));
                         @endphp
-                        <article class="card surface-card reloo-card p-3 p-md-4">
+                        <article class="card surface-card reloo-card p-3 p-md-4" data-cart-item-card data-stock="{{ $product?->stock ?? 0 }}">
                             <div class="row g-3 align-items-center">
                                 <div class="col-4 col-sm-3 col-md-2">
                                     @if($primaryImage)
@@ -77,25 +77,25 @@
                                         </div>
                                         <div class="text-md-end ms-md-auto">
                                             <div class="small text-muted-reloo">Subtotal</div>
-                                            <div class="fw-bold text-primary">Rp{{ number_format(($product?->price ?? 0) * $item->quantity, 0, ',', '.') }}</div>
+                                            <div class="fw-bold text-primary" data-cart-subtotal>Rp{{ number_format(($product?->price ?? 0) * $item->quantity, 0, ',', '.') }}</div>
                                         </div>
                                     </div>
                                     <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mt-3">
                                         <div>
                                             <div class="small text-muted-reloo mb-1">Jumlah barang</div>
                                             <div class="d-flex align-items-center gap-2">
-                                                <form method="POST" action="{{ route('cart.items.update', $item) }}">@csrf @method('PATCH')
+                                                <form method="POST" action="{{ route('cart.items.update', $item) }}" data-cart-ajax="update">@csrf @method('PATCH')
                                                     <input type="hidden" name="quantity" value="{{ max(1, min($item->quantity - 1, $product?->stock ?? 1)) }}">
                                                     <button class="btn btn-outline-secondary btn-sm" type="submit" aria-label="Kurangi jumlah" @disabled(! $canUpdateQuantity || $item->quantity <= 1)>−</button>
                                                 </form>
-                                                <span class="fw-semibold text-center" style="min-width: 2rem">{{ $item->quantity }}</span>
-                                                <form method="POST" action="{{ route('cart.items.update', $item) }}">@csrf @method('PATCH')
+                                                <span class="fw-semibold text-center" style="min-width: 2rem" data-cart-quantity>{{ $item->quantity }}</span>
+                                                <form method="POST" action="{{ route('cart.items.update', $item) }}" data-cart-ajax="update">@csrf @method('PATCH')
                                                     <input type="hidden" name="quantity" value="{{ $item->quantity + 1 }}">
                                                     <button class="btn btn-outline-secondary btn-sm" type="submit" aria-label="Tambah jumlah" @disabled(! $canUpdateQuantity || $item->quantity >= ($product?->stock ?? 0))>+</button>
                                                 </form>
                                             </div>
                                         </div>
-                                        <form method="POST" action="{{ route('cart.items.destroy', $item) }}" data-confirm="Hapus produk ini dari keranjang?">@csrf @method('DELETE')
+                                        <form method="POST" action="{{ route('cart.items.destroy', $item) }}" data-cart-ajax="delete" data-confirm="Hapus produk ini dari keranjang?">@csrf @method('DELETE')
                                             <button class="btn btn-link text-danger text-decoration-none px-0" type="submit">Hapus</button>
                                         </form>
                                     </div>
@@ -133,35 +133,11 @@
                 </section>
             </div>
         </div>
-        <script>
-            (() => {
-                const items = [...document.querySelectorAll('.cart-item-checkbox:not(:disabled)')];
-                const selectAll = document.getElementById('select-all-items');
-                const count = document.getElementById('selected-count');
-                const total = document.getElementById('selected-total');
-                const submit = document.getElementById('checkout-submit');
-                const sellerError = document.getElementById('seller-selection-error');
-                const formatPrice = (value) => new Intl.NumberFormat('id-ID').format(value);
-                const updateSummary = () => {
-                    const selected = items.filter((item) => item.checked);
-                    const sum = selected.reduce((carry, item) => carry + Number(item.dataset.price) * Number(item.dataset.quantity), 0);
-                    const sellers = new Set(selected.map((item) => item.dataset.sellerId));
-                    const mixedSellers = sellers.size > 1;
-                    count.textContent = `${selected.length} produk dipilih`;
-                    total.textContent = `Rp${formatPrice(sum)}`;
-                    selectAll.checked = items.length > 0 && selected.length === items.length;
-                    selectAll.indeterminate = selected.length > 0 && selected.length < items.length;
-                    sellerError.hidden = !mixedSellers;
-                    submit.disabled = mixedSellers || submit.dataset.meetingPointAvailable !== '1';
-                };
-                items.forEach((item) => item.addEventListener('change', updateSummary));
-                selectAll.addEventListener('change', () => {
-                    items.forEach((item) => { item.checked = selectAll.checked; });
-                    updateSummary();
-                });
-                updateSummary();
-            })();
-        </script>
+        <section class="reloo-empty-listing mt-4" data-reloo-cart-empty hidden>
+            <h2>Keranjang Anda masih kosong</h2>
+            <p>Temukan barang menarik dari sesama mahasiswa PCR.</p>
+            <a href="{{ route('catalog.index') }}" class="btn reloo-btn-primary">Mulai Berbelanja</a>
+        </section>
     @endif
 </main>
 @endsection

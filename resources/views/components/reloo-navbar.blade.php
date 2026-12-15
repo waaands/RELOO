@@ -50,10 +50,10 @@
                             <svg class="ic" aria-hidden="true"><use href="#chat"/></svg>
                         </a>
 
-                        <a class="reloo-v2-icon-btn" href="{{ route('cart.index') }}" aria-label="Keranjang, {{ $cartItemCount }} barang" title="Keranjang">
+                        <a class="reloo-v2-icon-btn" href="{{ route('cart.index') }}" aria-label="Keranjang, {{ $cartItemCount }} barang" title="Keranjang" data-reloo-cart-link>
                             <svg class="ic" aria-hidden="true"><use href="#cart"/></svg>
                             @if ($cartItemCount > 0)
-                                <span class="reloo-v2-badge">{{ $cartItemCount }}</span>
+                                <span class="reloo-v2-badge" data-reloo-cart-count>{{ $cartItemCount }}</span>
                             @endif
                         </a>
 

@@ -18,26 +18,26 @@
         :description="$order->created_at->format('d/m/Y H:i').' · Pembeli '.($buyer?->name ?? 'Akun Tidak Ditemukan')"
     >
         <x-slot:actions>
-            <x-status-badge :status="$order->status" size="lg" />
+            <x-status-badge :status="$order->status" size="lg" data-order-status-badge />
             @php
                 $sellerCanCancel = in_array($order->status, [\App\Enums\OrderStatus::PendingConfirmation, \App\Enums\OrderStatus::Confirmed, \App\Enums\OrderStatus::ReadyForHandover], true);
             @endphp
             @if ($order->status === \App\Enums\OrderStatus::PendingConfirmation)
-                <form method="POST" action="{{ route('seller.orders.update-status', $order) }}" class="order-header-action-form">
+                <form method="POST" action="{{ route('seller.orders.update-status', $order) }}" class="order-header-action-form" data-order-status-ajax data-order-actor="seller">
                     @csrf @method('PATCH')
                     <input type="hidden" name="status" value="confirmed">
                     <button type="submit" class="btn btn-primary order-header-action-btn">Konfirmasi Pesanan</button>
                 </form>
             @endif
             @if ($sellerCanCancel)
-                <form method="POST" action="{{ route('seller.orders.update-status', $order) }}" class="order-header-action-form" data-confirm="Batalkan pesanan ini? Stok akan dikembalikan kepada pembeli." data-confirm-reason="true" data-confirm-label="Batalkan Pesanan">
+                <form method="POST" action="{{ route('seller.orders.update-status', $order) }}" class="order-header-action-form" data-order-status-ajax data-order-actor="seller" data-confirm="Batalkan pesanan ini? Stok akan dikembalikan kepada pembeli." data-confirm-reason="true" data-confirm-label="Batalkan Pesanan">
                     @csrf @method('PATCH')
                     <input type="hidden" name="status" value="cancelled">
                     <button type="submit" class="btn btn-outline-danger order-header-action-btn">Batalkan Pesanan</button>
                 </form>
             @endif
             @if ($order->status === \App\Enums\OrderStatus::Confirmed)
-                <form method="POST" action="{{ route('seller.orders.update-status', $order) }}" class="order-header-action-form">
+                <form method="POST" action="{{ route('seller.orders.update-status', $order) }}" class="order-header-action-form" data-order-status-ajax data-order-actor="seller">
                     @csrf @method('PATCH')
                     <input type="hidden" name="status" value="ready_for_handover">
                     <button type="submit" class="btn btn-primary order-header-action-btn">Tandai Siap Diserahkan</button>
@@ -108,7 +108,7 @@
             <section class="card surface-card reloo-card mb-4">
                 <div class="card-body">
                     <h2 class="h5 fw-bold mb-3">Riwayat Status</h2>
-                    <div class="order-timeline">
+                    <div class="order-timeline" data-order-timeline>
                         @php
                             $history = $order->statusHistory();
                             $lastIndex = count($history) - 1;
