@@ -969,6 +969,12 @@ button,
 }
 
 /* Text Hygiene: fixed 2-line title height for horizontal alignment */
+.product-card-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
 .product-card-title {
     color: var(--text-primary);
     font-size: .84rem;

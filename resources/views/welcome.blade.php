@@ -82,14 +82,10 @@
                                 Pasang foto produk, tulis detail minus secara jujur, dan terima tawaran langsung lewat chat.
                             </p>
                             <div class="d-flex flex-wrap gap-2">
-                                @auth
-                                    @if (auth()->user()->role === \App\Enums\UserRole::User)
-                                        <a href="{{ route('my-products.create') }}" class="btn btn-primary px-4">Jual Barang</a>
-                                    @endif
-                                @else
-                                    <a href="{{ route('login') }}" class="btn btn-primary px-4">Jual Barang</a>
-                                @endauth
-                                <a href="{{ route('catalog.index') }}" class="btn btn-outline-primary px-4">Semua Katalog</a>
+                                @if (!auth()->check() || auth()->user()->role === \App\Enums\UserRole::User)
+                                    <a href="{{ route('my-products.create') }}" class="btn btn-primary px-4">Jual Barang</a>
+                                @endif
+                                <a href="{{ route('catalog.index') }}" class="btn btn-outline-primary px-4">Lihat Produk</a>
                             </div>
                         </div>
                         <div class="reloo-hero-visual" aria-hidden="true">
@@ -143,11 +139,23 @@
                 ['label' => 'Rumah Tangga', 'key' => 'rumah', 'type' => 'rumah'],
                 ['label' => 'Branded', 'key' => 'branded', 'type' => 'branded'],
             ];
+            $knownCatKeys = collect($exploreCategories)->pluck('key')->reject(fn ($k) => $k === 'all')->all();
+            foreach ($categories ?? [] as $dbCategory) {
+                $slug = (string) $dbCategory->slug;
+                $alreadyCovered = collect($knownCatKeys)->contains(fn ($k) => str_contains($slug, $k));
+                if (!$alreadyCovered) {
+                    $exploreCategories[] = [
+                        'label' => $dbCategory->name,
+                        'key' => $slug,
+                        'type' => 'untukmu',
+                    ];
+                }
+            }
         @endphp
 
         <section aria-labelledby="explore-categories-heading">
             <div class="reloo-section-title-row">
-                <h2 id="explore-categories-heading">Jelajahi RELOO</h2>
+                <h2 id="explore-categories-heading">Jelajahi kategori</h2>
                 <a href="{{ route('catalog.index') }}" class="small fw-bold text-decoration-none" style="color: var(--reloo-green);">Semua kategori &rarr;</a>
             </div>
 

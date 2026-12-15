@@ -102,7 +102,7 @@
 
     {{-- Detail Produk --}}
     <div class="product-card-body">
-        <a href="{{ route('products.show', $product) }}" class="product-card-title">{{ $product->title }}</a>
+        <a href="{{ route('products.show', $product) }}" class="product-card-link"><span class="product-card-title">{{ $product->title }}</span></a>
         <p class="product-card-price">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
         <div class="product-card-footer-meta">
             <p class="product-card-meta">{{ $categoryName }}</p>
