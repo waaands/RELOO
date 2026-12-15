@@ -22,6 +22,9 @@
             </div>
 
             <div class="acts">
+                <button type="button" class="reloo-v2-icon-btn reloo-theme-toggle" data-reloo-theme-toggle aria-label="Aktifkan tema terang" title="Ganti tema terang atau gelap" aria-pressed="true">
+                    <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5a8.5 8.5 0 1 0 12 12Z"/></svg>
+                </button>
                 <a class="reloo-v2-icon-btn" href="{{ route('catalog.index') }}" aria-label="Wishlist" title="Wishlist Saya" data-reloo-wishlist-link>
                     <svg class="ic" aria-hidden="true"><use href="#heart"/></svg>
                     <span class="reloo-v2-badge" data-reloo-wishlist-count hidden>0</span>

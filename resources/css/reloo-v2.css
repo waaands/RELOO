@@ -69,7 +69,7 @@ body {
     margin: 0;
     background: var(--bg) !important;
     color: var(--tx) !important;
-    font: 400 16px/1.55 'DM Sans', system-ui, sans-serif !important;
+    font: 400 16px/1.55 'Poppins', system-ui, sans-serif !important;
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
 }
@@ -86,7 +86,7 @@ button {
 }
 
 h1, h2, h3, .logo, .reloo-v2-heading {
-    font-family: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif !important;
+    font-family: 'Poppins', system-ui, sans-serif !important;
     letter-spacing: -0.035em;
     line-height: 1.05;
 }
@@ -829,7 +829,7 @@ textarea:focus-visible {
 }
 
 .item .p {
-    font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-weight: 800;
     font-size: 18px;
     margin-top: 10px;

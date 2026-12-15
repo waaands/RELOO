@@ -1,5 +1,19 @@
 import * as bootstrap from 'bootstrap';
 
+document.addEventListener('click', (event) => {
+    const toggle = event.target.closest('[data-reloo-theme-toggle]');
+    if (!toggle) return;
+
+    const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    toggle.setAttribute('aria-pressed', String(theme === 'dark'));
+    toggle.setAttribute('aria-label', `Aktifkan tema ${theme === 'dark' ? 'terang' : 'gelap'}`);
+
+    try {
+        window.localStorage.setItem('reloo_t', theme);
+    } catch {}
+});
+
 function initializeFlashAlerts() {
     document.querySelectorAll('[data-flash-alert]').forEach((element) => {
         const dismissAfter = Number(element.dataset.autoDismiss) || 4000;

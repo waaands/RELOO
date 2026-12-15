@@ -22,7 +22,7 @@
     ];
 @endphp
 
-<main class="reloo-catalog-page py-4">
+<main class="reloo-catalog-page reloo-reference-catalog py-4">
     <div class="container reloo-landing-container pt-1">
         {{-- Breadcrumb & Dynamic Header --}}
         <nav aria-label="Breadcrumb" class="reloo-breadcrumb mb-3">
