@@ -80,7 +80,7 @@ class CatalogController extends Controller
                 'isOwner' => $isOwner,
                 't' => $product->title,
                 'cat' => $product->category?->slug,
-                'icon' => 'branded',
+                'icon' => self::productIcon($product->title, $product->category?->slug, $product->category?->name),
                 'p' => (int) $product->price,
                 'c' => $conditionScores[$product->condition->value] ?? 6,
                 'nego' => $isDemo && $product->id % 2 === 0,
@@ -98,8 +98,58 @@ class CatalogController extends Controller
             'marketplaceCategories' => $categories->map(fn (Category $category) => [
                 'slug' => $category->slug,
                 'name' => $category->name,
+                'icon' => self::categoryIcon($category->slug, $category->name),
             ])->all(),
         ]);
+    }
+
+    private static function categoryIcon(?string $slug, ?string $name = null): string
+    {
+        $key = Str::slug($slug ?: $name ?: 'lainnya');
+
+        return match ($key) {
+            'elektronik' => 'elektronik',
+            'buku-dan-alat-tulis', 'buku' => 'buku',
+            'hobi-dan-olahraga', 'hobi' => 'hobi',
+            'kos-dan-rumah-tangga', 'rt', 'rumah-tangga' => 'rt',
+            'pria' => 'pria',
+            'wanita' => 'wanita',
+            'sepatu' => 'sepatu',
+            'tas' => 'tas',
+            'fashion' => 'fashion',
+            'branded' => 'branded',
+            default => 'lainnya',
+        };
+    }
+
+    private static function productIcon(string $title, ?string $slug, ?string $name): string
+    {
+        $title = Str::lower($title);
+
+        // Product names can be more specific than broad categories such as Fashion.
+        if (Str::contains($title, ['buku', 'novel', 'komik', 'kalkulator', 'alat tulis'])) {
+            return Str::contains($title, ['buku', 'novel', 'komik']) ? 'buku' : 'elektronik';
+        }
+        if (Str::contains($title, ['sepatu', 'sneakers', 'sandal'])) {
+            return 'sepatu';
+        }
+        if (Str::contains($title, ['rice cooker', 'panci', 'wajan', 'setrika', 'lampu'])) {
+            return 'rt';
+        }
+        if (Str::contains($title, ['gitar', 'bola', 'raket', 'hobi'])) {
+            return 'hobi';
+        }
+        if (Str::contains($title, ['headset', 'earphone', 'laptop', 'mouse', 'charger', 'kalkulator'])) {
+            return 'elektronik';
+        }
+        if (Str::contains($title, ['tas', 'totebag', 'ransel', 'backpack'])) {
+            return 'tas';
+        }
+        if (Str::contains($title, ['kemeja', 'jaket', 'cardigan', 'kaos', 'celana', 'dress', 'rok'])) {
+            return 'fashion';
+        }
+
+        return self::categoryIcon($slug, $name);
     }
 
     public function index(Request $request): View|JsonResponse
